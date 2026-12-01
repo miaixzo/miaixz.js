@@ -154,8 +154,7 @@ See the package documentation for authentication modes, API envelopes, service c
 │   ├── ui/             @miaixz/ui source and package configuration
 │   └── view/           @miaixz/view source and package configuration
 ├── examples/           One Next.js guide application
-│   ├── src/module/     UI, icons, SDK, and view guide modules
-│   └── miaixz.org/     Standalone public website example
+│   └── src/module/     UI, icons, SDK, and view guide modules
 ├── VERSION             Authoritative shared release version
 └── package.json        Private npm workspace root
 ```

@@ -136,6 +136,14 @@ for (const file of files) {
     }
   }
   if (isComponent) {
+    if (fileName === "src/styles/components/shell.css") {
+      inspect(
+        fileName,
+        source,
+        /\[\s*data-ui\s*[~|^$*]?=\s*["']?(?:shell-topbar(?:-brand|-search)?|shell-user-menu|shell-account|shell-content)(?=["'\s\]])/g,
+        "SHELL_APPLICATION_SELECTOR",
+      );
+    }
     inspect(fileName, source, /#[0-9a-f]{3,8}\b|\b(?:rgb|hsl|oklch)a?\(/gi, "THEME_DIRECT_COLOR");
     inspect(
       fileName,

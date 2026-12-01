@@ -32,6 +32,30 @@ import { renderWithLocale } from "../../test-utils.helper.js";
 afterEach(cleanup);
 
 describe("Shell", () => {
+  it("supports a fixed workspace with a caller-owned header and content", () => {
+    renderWithLocale(
+      <Shell
+        presentation="workspace"
+        header={<input type="search" aria-label="Search workspace" />}
+        headerBehavior="fixed"
+        desktopNavigation={{ mode: "rail", expanded: true }}
+        primaryNavigation={<nav aria-label="Workspace navigation" />}
+        slotProps={{ main: { "aria-label": "Workspace content" } }}
+      >
+        <article>Project overview</article>
+      </Shell>,
+    );
+
+    const header = screen.getByRole("banner");
+    const main = screen.getByRole("main", { name: "Workspace content" });
+    expect(header).toContainElement(screen.getByRole("searchbox", { name: "Search workspace" }));
+    expect(main).toContainElement(screen.getByRole("article"));
+    expect(main.parentElement).toHaveAttribute("data-presentation", "workspace");
+    expect(main.parentElement).toHaveAttribute("data-header-behavior", "fixed");
+    expect(main.parentElement).toHaveAttribute("data-navigation-expanded", "true");
+    expect(screen.getByRole("navigation", { name: "Workspace navigation" })).toBeVisible();
+  });
+
   it("keeps header, desktop navigation and main as distinct semantic owners", () => {
     renderWithLocale(
       <Shell

@@ -102,6 +102,7 @@ export {
   MiaixzConfigStore,
 } from "./runtime/config/index.js";
 export type { MiaixzLoadConfigOptions } from "./runtime/config/index.js";
+export { createObjectId } from "./runtime/object-id.js";
 export { miaixzDefaultRequestTimeoutMs, miaixzHeaders, miaixzStorageKeys } from "./constants.js";
 export {
   isMiaixzHostVersionCompatible,

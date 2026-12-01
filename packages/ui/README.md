@@ -411,6 +411,12 @@ intent. The intents API is intentionally absent from the package root and does n
 
 ## Height-aware application navigation
 
+`Shell` owns the layout regions, the header and main landmarks, sidebar overflow, and navigation
+state. For a workspace use `presentation="workspace"`. Supply the header and navigation content
+through `header` and `primaryNavigation`. Use `slotProps.header` and `slotProps.main` when a caller
+needs to bind its own layout classes. The application styles its top bar, brand, search, account
+controls and inner content with its own classes.
+
 Use structured `groups` when a shell rail must remain scrollbar-free at every viewport height.
 The rail first reduces row density, then collects lower-priority destinations under the localized
 overflow disclosure. Active destinations and items marked `overflow: "never"` remain visible while
@@ -726,11 +732,13 @@ Use `View preserveFrame` in a shared router layout and `View inheritFrame` in it
 `MiaixzLinkProvider refreshMode="content"` keeps the configured router adapter. Set `refreshMode="page"` to use native anchors and reload the browser document. `Navigation refreshMode` overrides the provider for one navigation region. The default is `content`. Modified clicks, download links and explicit targets retain native anchor behavior. Custom router click handlers must respect `data-miaixz-refresh-mode="page"` and leave those clicks to the browser.
 
 ```tsx
+import { MiaixzLinkProvider, View } from "@miaixz/ui";
+
 <MiaixzLinkProvider renderAnchor={renderRouterLink} refreshMode="content">
   <View aria-label="Module" preserveFrame title={null}>
     <AuthorizedRoute />
   </View>
-</MiaixzLinkProvider>
+</MiaixzLinkProvider>;
 ```
 
 The authorized route renders its ordinary `View` with `inheritFrame`. The application owns routing, catalog loading, authorization and the lifetime of the shared layout; the UI package does not bypass route guards.

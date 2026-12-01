@@ -415,7 +415,7 @@ describe("postMessage Host/Child integration", () => {
     const handshake: MiaixzBridgeEnvelope = {
       channel: "miaixz.bridge",
       protocolVersion: VERSION,
-      messageId: "11111111-1111-4111-8111-111111111111",
+      messageId: "111111111111411181111111",
       moduleId: "module-one",
       kind: "request",
       method: "bridge.handshake",
@@ -431,43 +431,43 @@ describe("postMessage Host/Child integration", () => {
     const requests: MiaixzBridgeEnvelope[] = [
       {
         ...handshake,
-        messageId: "22222222-2222-4222-8222-222222222222",
+        messageId: "222222222222422282222222",
         method: "context.get",
         payload: {},
       },
       {
         ...handshake,
-        messageId: "33333333-3333-4333-8333-333333333333",
+        messageId: "333333333333433383333333",
         method: "permissions.has",
         payload: {},
       },
       {
         ...handshake,
-        messageId: "44444444-4444-4444-8444-444444444444",
+        messageId: "444444444444444484444444",
         method: "i18n.register",
         payload: { namespace: "other", catalog: {} },
       },
       {
         ...handshake,
-        messageId: "55555555-5555-4555-8555-555555555555",
+        messageId: "555555555555455585555555",
         method: "events.emit",
         payload: {},
       },
       {
         ...handshake,
-        messageId: "66666666-6666-4666-8666-666666666666",
+        messageId: "666666666666466686666666",
         method: "events.subscribe",
         payload: {},
       },
       {
         ...handshake,
-        messageId: "77777777-7777-4777-8777-777777777777",
+        messageId: "777777777777477787777777",
         method: "events.unsubscribe",
         payload: {},
       },
       {
         ...handshake,
-        messageId: "88888888-8888-4888-8888-888888888888",
+        messageId: "888888888888488888888888",
         method: "bridge.dispose",
         payload: {},
       },
@@ -484,7 +484,7 @@ describe("postMessage Host/Child integration", () => {
 
   it("validates every Child response shape and ignores unrelated messages", async () => {
     const runtime = new LoopbackWindow();
-    const subscriptionId = "99999999-9999-4999-8999-999999999999";
+    const subscriptionId = "999999999999499989999999";
     let subscribeCount = 0;
     runtime.postMessage = ((data: MiaixzBridgeEnvelope, targetOrigin: string): void => {
       runtime.posted.push(data);
@@ -537,7 +537,7 @@ describe("postMessage Host/Child integration", () => {
       {
         channel: "miaixz.bridge",
         protocolVersion: VERSION,
-        messageId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        messageId: "aaaaaaaaaaaa4aaa8aaaaaaa",
         moduleId: "other-module",
         kind: "event",
         method: "events.message",
@@ -733,7 +733,7 @@ describe("postMessage caller-owned Context boundaries", () => {
         "module-one",
         "request",
         "bridge.handshake",
-        "11111111-1111-4111-8111-111111111111",
+        "111111111111411181111111",
         { moduleId: "module-one", moduleVersion: "1.2.3", protocolVersion: VERSION },
       ),
     );
@@ -742,7 +742,7 @@ describe("postMessage caller-owned Context boundaries", () => {
       "module-one",
       "request",
       "context.get",
-      "22222222-2222-4222-8222-222222222222",
+      "222222222222422282222222",
     );
     runtime.dispatch(request, "https://other.example");
     runtime.dispatch(request, origin, unrelated as unknown as Window);

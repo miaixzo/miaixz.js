@@ -22,6 +22,7 @@
  * Defines and validates bridge envelopes, origins, identifiers, and sanitized remote errors.
  */
 
+import { createObjectId, isObjectId } from "../object-id.js";
 import {
   getMiaixzSdkErrorMessageKey,
   miaixzSdkErrorMessageKeys,
@@ -94,12 +95,6 @@ export const moduleIdentifierPattern = /^[a-z][a-z0-9-]{1,63}$/;
  */
 export const semanticVersionPattern =
   /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*)(?:\.(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*))*))?$/;
-
-/**
- * Valid secure message and subscription identifier syntax.
- */
-export const uuidPattern =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 /**
  * Exact protocol envelope property allow-list.
@@ -253,14 +248,15 @@ export function parseTimeout(timeoutMs: number | undefined): number {
 /**
  * Produces one secure Bridge message or subscription identifier.
  *
- * @returns Cryptographically secure UUID.
- * @throws MiaixzSdkError When secure UUID generation is unavailable.
+ * @returns Canonical ObjectId.
+ * @throws MiaixzSdkError When ObjectId generation is unavailable.
  */
 export function createMessageId(): string {
-  if (typeof globalThis.crypto?.randomUUID !== "function") {
+  const id = createObjectId();
+  if (id === undefined) {
     throw bridgeError("BRIDGE_CRYPTO_UNAVAILABLE");
   }
-  return globalThis.crypto.randomUUID();
+  return id;
 }
 
 /**
@@ -275,8 +271,7 @@ export function parseEnvelope(value: unknown): MiaixzBridgeEnvelope | undefined 
     !hasOnlyKeys(value, envelopeKeys) ||
     value.channel !== "miaixz.bridge" ||
     value.protocolVersion !== MIAIXZ_MODULE_PROTOCOL_VERSION ||
-    typeof value.messageId !== "string" ||
-    !uuidPattern.test(value.messageId) ||
+    !isObjectId(value.messageId) ||
     typeof value.moduleId !== "string" ||
     !moduleIdentifierPattern.test(value.moduleId) ||
     typeof value.kind !== "string" ||

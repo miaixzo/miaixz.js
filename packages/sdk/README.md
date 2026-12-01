@@ -8,8 +8,6 @@ This is the official Miaixz browser SDK. It provides independent HTTP, session, 
 
 The SDK has no third-party runtime dependencies and can be built and published independently with npm.
 
-The Host Bridge protocol version is read from the root `VERSION`; repository checks keep this statement aligned with the exported protocol constant.
-
 ## Installation
 
 ```bash
@@ -118,6 +116,18 @@ const persistentSession = createMiaixzSessionManager({ persistence });
 ```
 
 Release owned subscriptions and call `session.destroy()` when its owner is disposed.
+
+The default session key remains `miaixz-session`. Applications with their own storage namespace may
+pass `storageKey` to the same public adapter. To rename an application key, read the current key
+first, validate any legacy session, write the current key before removing its alias, and clear
+both application keys on sign-out. Versioned context, appearance and preferences managed through
+`@miaixz/sdk/storage` keep the `miaixz:v1:` alias readable during migration.
+
+HTTP request IDs, the event bus, and the postMessage bridge generate 24-character lowercase
+ObjectIds with `crypto.getRandomValues()`. The event bus and bridge validate ObjectIds on incoming
+messages. Use the same SDK release on both ends of the bridge. If Web Crypto is unavailable, each
+mechanism returns its existing crypto error. The package root exports `createObjectId()` for
+consumers that need the same identifier format.
 
 ## HTTP response contract
 
@@ -441,6 +451,11 @@ short-circuits already frozen nodes. CSV only quotes and joins cells with the ex
 labels, BOM, MIME, filenames, and downloads remain with the consumer.
 
 ## Microfrontend module manifests
+
+The exported protocol identifier `MIAIXZ_MODULE_PROTOCOL_VERSION` is currently `0.8.6`. It is
+checked independently of the SDK package release, the module's release and the host version range.
+Use the exported identifier from `@miaixz/sdk/contracts` in manifests. A different protocol
+identifier is rejected. Existing root exports and published subpaths remain available.
 
 Independently deployed modules need only `@miaixz/sdk` to declare and validate pure JSON manifests:
 

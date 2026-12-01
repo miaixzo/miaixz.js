@@ -22,6 +22,7 @@
  * Validates host-side handshake messages and dispatches granted bridge capabilities.
  */
 
+import { isObjectId } from "../object-id.js";
 import {
   MIAIXZ_MODULE_PROTOCOL_VERSION,
   parseMiaixzModuleManifest,
@@ -57,7 +58,6 @@ import {
   parseTargetWindow,
   parseTimeout,
   serializeError,
-  uuidPattern,
   type SubscriptionResponse,
 } from "./post-message-protocol.js";
 
@@ -391,8 +391,7 @@ export class PostMessageHost<Context = unknown> implements MiaixzPostMessageHost
     if (
       !isPlainRecord(payload) ||
       !hasOnlyKeys(payload, new Set(["subscriptionId"])) ||
-      typeof payload.subscriptionId !== "string" ||
-      !uuidPattern.test(payload.subscriptionId)
+      !isObjectId(payload.subscriptionId)
     )
       throw bridgeError("BRIDGE_MESSAGE_INVALID");
     await this.#subscriptions.get(payload.subscriptionId)?.();

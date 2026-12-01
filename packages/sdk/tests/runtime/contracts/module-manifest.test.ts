@@ -24,9 +24,10 @@
 
 import { VERSION } from "../../../src/version.js";
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
+  MIAIXZ_MODULE_PROTOCOL_VERSION,
   isMiaixzHostVersionCompatible,
   parseMiaixzModuleManifest,
 } from "../../../src/runtime/contracts/module-manifest.js";
@@ -38,8 +39,10 @@ import {
   isMiaixzModulePermissionList,
 } from "../../../src/runtime/contracts/route.js";
 
+vi.mock("../../../src/version.js", () => ({ VERSION: "0.8.7" }));
+
 const validManifest = {
-  protocolVersion: VERSION,
+  protocolVersion: "0.8.6",
   id: "module-one",
   version: "1.2.3",
   hostVersion: "^1.2.0",
@@ -64,6 +67,16 @@ const validManifest = {
 } as const;
 
 describe("module manifest contract", () => {
+  it("accepts the existing protocol when the SDK release advances", () => {
+    const options = { environment: "production", hostVersion: "1.2.3" } as const;
+    expect(VERSION).toBe("0.8.7");
+    expect(MIAIXZ_MODULE_PROTOCOL_VERSION).toBe("0.8.6");
+    expect(parseMiaixzModuleManifest(validManifest, options).protocolVersion).toBe("0.8.6");
+    expect(() =>
+      parseMiaixzModuleManifest({ ...validManifest, protocolVersion: VERSION }, options),
+    ).toThrow(expect.objectContaining({ code: "MODULE_MANIFEST_INVALID" }));
+  });
+
   it("validates protocol atoms and semantic host compatibility", () => {
     for (const id of ["module-one", "a1"]) expect(isMiaixzModuleIdentifier(id)).toBe(true);
     for (const id of ["A", "a", "module_one", 1]) expect(isMiaixzModuleIdentifier(id)).toBe(false);

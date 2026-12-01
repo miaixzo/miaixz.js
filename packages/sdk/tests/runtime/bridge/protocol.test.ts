@@ -46,7 +46,7 @@ import {
   serializeError,
 } from "../../../src/runtime/bridge/post-message-protocol.js";
 
-const messageId = "123e4567-e89b-42d3-a456-426614174000";
+const messageId = "123e4567e89b42d3a4564266";
 
 /**
  * Defines one neutral caller-owned context used only by these protocol fixtures.
@@ -132,7 +132,7 @@ describe("postMessage protocol primitives", () => {
     expect(hasOnlyKeys({ c: 1 }, new Set(["a", "b"]))).toBe(false);
   });
 
-  it("validates runtime windows, exact origins, timeouts, and UUID capability", () => {
+  it("validates runtime windows, exact origins, timeouts, and ObjectId capability", () => {
     const target = { postMessage: vi.fn() } as unknown as Window;
     expect(parseTargetWindow(target)).toBe(target);
     expect(() => parseTargetWindow(null as unknown as Window)).toThrowError(
@@ -171,7 +171,7 @@ describe("postMessage protocol primitives", () => {
     expect(() => getRuntimeWindow()).toThrowError(
       expect.objectContaining({ code: "BRIDGE_CAPABILITY_UNAVAILABLE" }),
     );
-    expect(createMessageId()).toMatch(/^[0-9a-f-]{36}$/iu);
+    expect(createMessageId()).toMatch(/^[0-9a-f]{24}$/u);
     vi.stubGlobal("crypto", {});
     expect(() => createMessageId()).toThrowError(
       expect.objectContaining({ code: "BRIDGE_CRYPTO_UNAVAILABLE" }),

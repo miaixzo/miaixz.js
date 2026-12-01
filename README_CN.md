@@ -146,8 +146,7 @@ export function PreviewExample() {
 │   ├── ui/             @miaixz/ui 源码及包配置
 │   └── view/           @miaixz/view 源码及包配置
 ├── examples/           Next.js 指南应用
-│   ├── src/module/     UI、Icons、SDK 和 View 指南模块
-│   └── miaixz.org/     独立公共网站示例
+│   └── src/module/     UI、Icons、SDK 和 View 指南模块
 ├── VERSION             唯一权威共享发布版本
 └── package.json        私有 npm workspace 根配置
 ```

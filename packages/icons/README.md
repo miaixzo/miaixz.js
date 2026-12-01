@@ -78,6 +78,12 @@ Each catalog entry contains only `name` and `category`. The array and its entrie
 npm install lucide-react
 ```
 
+### Brand-named glyphs
+
+The font catalog contains `microsoft-entra` and `google-workspace` in [the symbol block](src/assets/icons/f0600-f06ff.json). The application uses Microsoft Entra in the IdP provider card and application wizard, and in the connector editor. It uses Google Workspace in the IdP provider card. The first repository record for both glyphs is commit `328336b53`. The upstream artwork source and any authorization to distribute these font glyphs remain unverified.
+
+Microsoft’s architecture-icon terms cover diagrams, training materials, and documentation. Google’s guidance directs product-icon users to its brand rules and prohibits implying affiliation or endorsement. Authorization for these specific font assets and application uses remains to be verified. [Microsoft Entra icon terms](https://learn.microsoft.com/en-us/entra/architecture/architecture-icons#icon-terms), [Google brand guidance](https://about.google/brand-resource-center/guidance/).
+
 ## Failure behavior and browser support
 
 When the font cannot load, the component renders a fixed-size safe placeholder instead of exposing a PUA/tofu glyph. One global loading Promise ensures that a page requests the complete font at most once.

@@ -22,6 +22,7 @@
  * Coordinates child handshake, correlated requests, subscriptions, and disconnection.
  */
 
+import { isObjectId } from "../object-id.js";
 import { MIAIXZ_MODULE_PROTOCOL_VERSION } from "../contracts/module-manifest.js";
 import type {
   MiaixzBridgeEnvelope,
@@ -51,7 +52,6 @@ import {
   parseTargetWindow,
   parseTimeout,
   semanticVersionPattern,
-  uuidPattern,
 } from "./post-message-protocol.js";
 
 /**
@@ -229,8 +229,7 @@ export class PostMessageChildBridge<Context = unknown> implements MiaixzHostBrid
     if (
       !isPlainRecord(payload) ||
       !hasOnlyKeys(payload, new Set(["subscriptionId"])) ||
-      typeof payload.subscriptionId !== "string" ||
-      !uuidPattern.test(payload.subscriptionId)
+      !isObjectId(payload.subscriptionId)
     )
       throw bridgeError("BRIDGE_MESSAGE_INVALID");
     const subscriptionId = payload.subscriptionId;
@@ -312,7 +311,7 @@ export class PostMessageChildBridge<Context = unknown> implements MiaixzHostBrid
       envelope.method !== "events.message" ||
       !isPlainRecord(envelope.payload) ||
       !hasOnlyKeys(envelope.payload, new Set(["subscriptionId", "type", "payload"])) ||
-      typeof envelope.payload.subscriptionId !== "string" ||
+      !isObjectId(envelope.payload.subscriptionId) ||
       typeof envelope.payload.type !== "string"
     )
       return;

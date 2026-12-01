@@ -22,8 +22,6 @@
  * Validates module manifests and semantic-version compatibility.
  */
 
-import { VERSION } from "../../version.js";
-
 import { MiaixzSdkError } from "../../errors/errors.js";
 import type { MiaixzEnvironment } from "../config/config.types.js";
 import { compareMiaixzModuleNavigation, type MiaixzModuleNavigationItem } from "./navigation.js";
@@ -35,11 +33,11 @@ import {
 } from "./route.js";
 
 /**
- * Version of the Miaixz micro-frontend manifest and lifecycle protocol.
+ * Compatibility identifier of the Miaixz micro-frontend manifest and lifecycle protocol.
  *
  * @public
  */
-export const MIAIXZ_MODULE_PROTOCOL_VERSION = VERSION;
+export const MIAIXZ_MODULE_PROTOCOL_VERSION = "0.8.6";
 
 /**
  * Identifies how a module is loaded and isolated by its host.
@@ -64,7 +62,7 @@ export interface MiaixzModuleManifest {
   /**
    * Protocol version understood by the module.
    */
-  readonly protocolVersion: typeof VERSION;
+  readonly protocolVersion: typeof MIAIXZ_MODULE_PROTOCOL_VERSION;
 
   /**
    * Globally stable kebab-case module identifier.

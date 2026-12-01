@@ -52,6 +52,7 @@
     "check:static": "npm run comments:check && npm run lockfile:check && npm run scripts:names:check && npm run tests:layout:check && npm run version:check && npm run plan:check && npm run typecheck && npm run lint:boundaries && npm run icons:dependencies:check && npm run audit:css && npm run test:coverage && npm run format:check",
     "check:browser": "node .github/scripts/miaixz.mjs test:browser --if-present",
     "check:package": "node .github/scripts/miaixz.mjs package:check --if-present && node .github/scripts/package/check-package-contracts.mjs",
+    "check:app-consumer": "node .github/scripts/package/check-app-consumer.mjs",
     "package:stage": "node .github/scripts/package/stage-workspace-builds.mjs",
     "release:verify": "node .github/scripts/release/check-release-metadata.mjs",
     "release:publish": "node .github/scripts/release/publish-package-tarballs.mjs",

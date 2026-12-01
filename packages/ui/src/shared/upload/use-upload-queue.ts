@@ -22,6 +22,7 @@
  * Implements the use upload queue React hook.
  */
 
+import { createObjectId } from "@miaixz/sdk";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { MiaixzUiError } from "../../errors/ui-error.js";
@@ -205,15 +206,19 @@ export function useUploadQueue(options: UseUploadQueueOptions): UploadQueueContr
   const add = useCallback(
     (files: readonly File[]): void => {
       if (files.length === 0) return;
-      const additions: LocalUploadFileRecord[] = files.map((file) => ({
-        id: crypto.randomUUID(),
-        name: file.name,
-        size: file.size,
-        lastModified: file.lastModified,
-        source: { kind: "local", file },
-        status: "queued",
-        progress: 0,
-      }));
+      const additions: LocalUploadFileRecord[] = files.map((file) => {
+        const id = createObjectId();
+        if (id === undefined) throw new Error("Web Crypto is required to identify upload files.");
+        return {
+          id,
+          name: file.name,
+          size: file.size,
+          lastModified: file.lastModified,
+          source: { kind: "local", file },
+          status: "queued",
+          progress: 0,
+        };
+      });
       commit([...recordsRef.current, ...additions]);
     },
     [commit],
