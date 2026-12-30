@@ -180,20 +180,6 @@ export const miaixzThemeTypographyDefaults = Object.freeze({
 });
 
 /**
- * Defines the immutable component base font size in pixels.
- *
- * @public
- */
-export const miaixzBaseFontSize = 14;
-
-/**
- * Defines the immutable component base line height in pixels.
- *
- * @public
- */
-export const miaixzBaseLineHeight = 22;
-
-/**
  * Defines the accepted font-family string length range.
  *
  * @public

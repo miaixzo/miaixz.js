@@ -22,7 +22,7 @@
  * Defines theme tokens, preset metadata, component overrides, and runtime state contracts.
  */
 
-import { VERSION } from "../version.js";
+import type { VERSION } from "../version.js";
 
 import type {
   MiaixzAppearanceManager,

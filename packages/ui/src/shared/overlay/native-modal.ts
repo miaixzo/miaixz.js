@@ -22,11 +22,30 @@
  * Implements shared native modal behavior for UI components.
  */
 
-import { useEffect, useRef, type RefObject } from "react";
+import { useEffect, useRef, type MouseEvent, type RefObject } from "react";
 
+import { isMiaixzFocusableReference } from "../../accessibility/focus-scope.js";
 import { useMiaixzLayoutEffect } from "../use-client-layout-effect.js";
 import { lockMiaixzDocumentScroll } from "./document-scroll-lock.js";
 import { registerMiaixzModal } from "./portal-target.js";
+
+/**
+ * Checks native dialog backdrop clicks without treating paper edges or bubbled clicks as outside.
+ *
+ * @param event - Click handled by the dialog element.
+ * @returns Whether the dialog itself received a click outside its paper.
+ */
+export function isMiaixzBackdropClick(event: MouseEvent<HTMLDialogElement>): boolean {
+  if (event.target !== event.currentTarget) return false;
+  const paper = event.currentTarget.firstElementChild?.getBoundingClientRect();
+  return (
+    paper === undefined ||
+    event.clientX < paper.left ||
+    event.clientX > paper.right ||
+    event.clientY < paper.top ||
+    event.clientY > paper.bottom
+  );
+}
 
 /**
  * Selects interactive elements that can initiate a controlled modal transition.
@@ -214,20 +233,4 @@ function findMiaixzModalInteractionTarget(value: unknown): HTMLElement | null {
   }
   const candidate = value.closest(miaixzModalTriggerSelector) as unknown;
   return isMiaixzFocusableReference(candidate) && candidate.isConnected ? candidate : null;
-}
-
-/**
- * Determines whether an active-element value can be retained as a focus restoration target.
- *
- * @param value - Candidate active element from the modal's document realm.
- * @returns Whether the candidate exposes a connected HTMLElement focus contract.
- */
-function isMiaixzFocusableReference(value: unknown): value is HTMLElement {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    "focus" in value &&
-    typeof value.focus === "function" &&
-    "isConnected" in value
-  );
 }

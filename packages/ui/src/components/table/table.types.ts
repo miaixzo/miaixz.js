@@ -158,12 +158,6 @@ export interface TableProps extends TableHTMLAttributes<HTMLTableElement> {
 }
 
 /**
- * Configures the table header section.
- *
- * @public
- */
-export type TableHeaderSlot = "root";
-/**
  * Empty owner-state contract for table-header slot overrides.
  */
 export type TableHeaderOwnerState = Record<never, never>;

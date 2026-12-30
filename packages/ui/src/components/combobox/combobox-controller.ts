@@ -22,7 +22,15 @@
  * Coordinates combobox queries, selection, asynchronous pages, and keyboard-active options.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  type KeyboardEvent,
+  type UIEventHandler,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
 import { MiaixzUiError } from "../../errors/ui-error.js";
 import { MiaixzCollectionController } from "../../shared/collection/controller.js";
@@ -234,4 +242,79 @@ export function validateMiaixzOptions<Value extends string>(
     })),
   );
   return options;
+}
+
+/**
+ * Handles listbox navigation for both single and multiple selection inputs.
+ *
+ * @typeParam Value - Stable string value carried by each option.
+ * @param controls - Current collection and the owning input's selection and focus actions.
+ * @returns Key handler that leaves ordinary text input and tab navigation to the browser.
+ */
+export function useComboboxKeyDown<Value extends string>(controls: {
+  readonly open: boolean;
+  readonly close: (restoreFocus: boolean) => void;
+  readonly openListbox: () => void;
+  readonly collection: MiaixzCollectionController;
+  readonly options: readonly MiaixzOption<Value>[];
+  readonly selectOption: (option: MiaixzOption<Value>) => void;
+  readonly setActiveValue: (value: Value | null) => void;
+}): (event: KeyboardEvent<HTMLInputElement>) => void {
+  const { open, close, openListbox, collection, options, selectOption, setActiveValue } = controls;
+  return useCallback(
+    (event: KeyboardEvent<HTMLInputElement>) => {
+      if (event.key === "Escape" && open) {
+        event.preventDefault();
+        close(true);
+        return;
+      }
+      if (event.key === "Tab" && open) {
+        close(false);
+        return;
+      }
+      if (!open) {
+        if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+          event.preventDefault();
+          openListbox();
+        }
+        return;
+      }
+      if (!["ArrowDown", "ArrowUp", "Home", "End", "Enter"].includes(event.key)) return;
+      const result = collection.handleKey(event.key, {
+        orientation: "vertical",
+        direction: "ltr",
+        loop: true,
+      });
+      if (!result.handled) return;
+      event.preventDefault();
+      setActiveValue(result.activeId as Value | null);
+      if (result.activate && result.activeId !== null) {
+        const option = options.find((candidate) => candidate.value === result.activeId);
+        if (option !== undefined) selectOption(option);
+      }
+    },
+    [close, collection, options, open, openListbox, selectOption, setActiveValue],
+  );
+}
+
+/**
+ * Loads the next page when the active scroll container reaches its bottom edge.
+ * Allow one pixel for fractional scroll positions and rounded layout dimensions.
+ *
+ * @param hasNextPage - Whether the current source has more results.
+ * @param onLoadNextPage - Requests the next page from the owning controller.
+ * @returns Scroll handler shared by the popup and its listbox.
+ */
+export function createPageScrollHandler(
+  hasNextPage: boolean,
+  onLoadNextPage: () => void,
+): UIEventHandler<HTMLDivElement> {
+  return ({ currentTarget }) => {
+    if (
+      hasNextPage &&
+      currentTarget.scrollHeight - currentTarget.scrollTop <= currentTarget.clientHeight + 1
+    ) {
+      onLoadNextPage();
+    }
+  };
 }

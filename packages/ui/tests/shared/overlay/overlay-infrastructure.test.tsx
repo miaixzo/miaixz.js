@@ -6,7 +6,10 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { useRef } from "react";
 import { describe, expect, it, vi } from "vitest";
 
-import { activateMiaixzFocusScope } from "../../../src/accessibility/focus-scope.js";
+import {
+  activateMiaixzFocusScope,
+  isMiaixzFocusableReference,
+} from "../../../src/accessibility/focus-scope.js";
 import { lockMiaixzDocumentScroll } from "../../../src/shared/overlay/document-scroll-lock.js";
 import { useMiaixzDismissibleLayer } from "../../../src/shared/overlay/dismissible-layer.js";
 import type { MiaixzDismissReason } from "../../../src/shared/overlay/types.js";
@@ -61,6 +64,20 @@ function LayerFixture({ label, onDismiss, cancelEscape = false }: LayerFixturePr
   );
 }
 describe("shared overlay infrastructure", () => {
+  it("recognizes focus references across documents without deciding when to restore focus", () => {
+    const frame = document.createElement("iframe");
+    document.body.append(frame);
+    try {
+      const button = frame.contentDocument!.createElement("button");
+      expect(button.isConnected).toBe(false);
+      expect(isMiaixzFocusableReference(button)).toBe(true);
+      expect(isMiaixzFocusableReference({ focus: null, isConnected: true })).toBe(false);
+      expect(isMiaixzFocusableReference({ focus: vi.fn() })).toBe(false);
+    } finally {
+      frame.remove();
+    }
+  });
+
   it("dismisses only layers above the pointer-owned nested branch", () => {
     const parentDismiss = vi.fn();
     const childDismiss = vi.fn();

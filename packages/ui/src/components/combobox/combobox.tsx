@@ -33,7 +33,6 @@ import {
   useState,
   type ForwardedRef,
   type HTMLAttributes,
-  type KeyboardEvent,
   type ReactElement,
   type RefAttributes,
 } from "react";
@@ -61,7 +60,7 @@ import { useFormReset } from "../../shared/use-form-reset.js";
 import { ComboboxInput } from "./combobox-input.js";
 import { ComboboxListbox } from "./combobox-listbox.js";
 import { ComboboxPopup } from "./combobox-popup.js";
-import { useComboboxController } from "./combobox-controller.js";
+import { useComboboxController, useComboboxKeyDown } from "./combobox-controller.js";
 import type {
   ComboboxOwnerState,
   ComboboxProps,
@@ -238,40 +237,15 @@ function ComboboxImplementation<Value extends string = string>(
     setOpen(true);
     inputRef.current?.focus({ preventScroll: true });
   }, [inputState, readOnly, reportFieldValidation, valueState]);
-  const handleKeyDown = useCallback(
-    (event: KeyboardEvent<HTMLInputElement>) => {
-      if (event.key === "Escape" && open) {
-        event.preventDefault();
-        close(true);
-        return;
-      }
-      if (event.key === "Tab" && open) {
-        close(false);
-        return;
-      }
-      if (!open) {
-        if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-          event.preventDefault();
-          openListbox();
-        }
-        return;
-      }
-      if (!["ArrowDown", "ArrowUp", "Home", "End", "Enter"].includes(event.key)) return;
-      const result = collection.handleKey(event.key, {
-        orientation: "vertical",
-        direction: "ltr",
-        loop: true,
-      });
-      if (!result.handled) return;
-      event.preventDefault();
-      setActiveValue(result.activeId as Value | null);
-      if (result.activate && result.activeId !== null) {
-        const option = data.options.find((candidate) => candidate.value === result.activeId);
-        if (option !== undefined) selectOption(option);
-      }
-    },
-    [close, collection, data.options, open, openListbox, selectOption, setActiveValue],
-  );
+  const handleKeyDown = useComboboxKeyDown({
+    open,
+    close,
+    openListbox,
+    collection,
+    options: data.options,
+    selectOption,
+    setActiveValue,
+  });
   useFormReset(inputRef, () => {
     valueState.resetValue(initialValue);
     inputState.resetValue(initialInputValue);

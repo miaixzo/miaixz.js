@@ -173,7 +173,7 @@ export function activateMiaixzFocusScope(
     document: ownerDocument,
     restoreTarget:
       restoreFocusTarget === undefined
-        ? isFocusableReference(activeElement)
+        ? isMiaixzFocusableReference(activeElement)
           ? activeElement
           : undefined
         : (restoreFocusTarget ?? undefined),
@@ -206,7 +206,7 @@ export function activateMiaixzFocusScope(
     const first = focusable[0];
     const last = focusable.at(-1);
     const current = ownerDocument.activeElement;
-    const currentIsInside = isFocusableReference(current) && container.contains(current);
+    const currentIsInside = isMiaixzFocusableReference(current) && container.contains(current);
     if (event.shiftKey && (!currentIsInside || current === first)) {
       event.preventDefault();
       if (last !== undefined) focusElement(last);
@@ -224,7 +224,7 @@ export function activateMiaixzFocusScope(
   const handleFocusIn = (event: FocusEvent): void => {
     if (getTopFocusScope(ownerDocument)?.id !== entry.id) return;
     const target = event.target;
-    if (!isFocusableReference(target) || !container.contains(target)) focusScopeEntry(entry);
+    if (!isMiaixzFocusableReference(target) || !container.contains(target)) focusScopeEntry(entry);
   };
 
   stack.push(entry);
@@ -357,12 +357,13 @@ function restoreContainerTabIndex(entry: FocusScopeEntry): void {
 }
 
 /**
- * Determines whether an unknown active-element value can safely receive focus.
+ * Recognizes focus targets across document realms without using the ambient HTMLElement.
+ * Each caller checks connectivity at the time it restores focus.
  *
  * @param value - Candidate active or restoration target.
  * @returns Whether the candidate exposes the required HTMLElement focus contract.
  */
-function isFocusableReference(value: unknown): value is HTMLElement {
+export function isMiaixzFocusableReference(value: unknown): value is HTMLElement {
   return (
     typeof value === "object" &&
     value !== null &&
