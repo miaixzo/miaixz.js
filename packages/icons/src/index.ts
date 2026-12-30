@@ -25,6 +25,19 @@
 export type { IconName } from "./values/icons.js";
 export type { IconSize } from "./values/design.js";
 export { VERSION } from "./version.js";
-export { Icon } from "./react/index.js";
-export type { IconMotion, IconProps } from "./react/index.js";
-export { isIconName, parseIconName, preloadIconFont } from "./runtime/index.js";
+export { IconScope, Icon } from "./react/index.js";
+export type {
+  IconDefaults,
+  IconTone,
+  IconTrigger,
+  IconVariant,
+  IconMotion,
+  IconProps,
+} from "./react/index.js";
+export {
+  iconAction,
+  preloadIcon,
+  isIconName,
+  parseIconName,
+  preloadIconFont,
+} from "./runtime/index.js";

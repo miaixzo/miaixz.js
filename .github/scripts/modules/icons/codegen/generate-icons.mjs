@@ -19,13 +19,20 @@
 */
 
 /**
- * Generates three deterministic projections exclusively from canonical JSON.
+ * Generates three deterministic projections from validated catalogs and release history.
  */
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { resolve } from "node:path";
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
+import { dirname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { format, resolveConfig } from "prettier";
-import { loadIconSource, packageRoot } from "../source.mjs";
+import { parseXml, parseGlif, parsePlist, secureSourcePath } from "../fonts/read-font-source.mjs";
+import {
+  assetsRoot,
+  loadIconSource,
+  packageRoot,
+  releaseCatalogs,
+  resolveAliases,
+} from "../source.mjs";
 const header =
   '/*\n ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~\n ~                                                                           ~\n ~ Copyright (c) 2015-2026 miaixz.org and other contributors.                ~\n ~                                                                           ~\n ~ Licensed under the Apache License, Version 2.0 (the "License");           ~\n ~ you may not use this file except in compliance with the License.          ~\n ~ You may obtain a copy of the License at                                   ~\n ~                                                                           ~\n ~      https://www.apache.org/licenses/LICENSE-2.0                          ~\n ~                                                                           ~\n ~ Unless required by applicable law or agreed to in writing, software       ~\n ~ distributed under the License is distributed on an "AS IS" BASIS,         ~\n ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  ~\n ~ See the License for the specific language governing permissions and       ~\n ~ limitations under the License.                                            ~\n ~                                                                           ~\n ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~\n*/';
 /**
@@ -42,20 +49,48 @@ const literal = (value) => JSON.stringify(value, null, 2);
  */
 export async function generateIcons(options = {}) {
   const source = await loadIconSource(options);
-  const icons =
-    "/**\n * Immutable name-to-codepoint and RTL tuples.\n */\nexport const ICON_NAMES = Object.freeze({\n" +
-    source.icons
-      .map(
-        (i) =>
-          JSON.stringify(i.name) +
-          ": Object.freeze([" +
-          i.codepoint +
-          ", " +
-          (i.rtl === "mirror" ? 1 : 0) +
-          "] as const),",
-      )
-      .join("\n") +
-    "\n} as const);\n/**\n * Canonical icon name, derived from the keys of the generated mapping.\n */\nexport type IconName = keyof typeof ICON_NAMES;\n";
+  const aliases =
+    resolve(options.assetsRoot ?? assetsRoot) === assetsRoot
+      ? resolveAliases(source.icons, releaseCatalogs())
+      : {};
+  /**
+   * loadIconSource verifies a gapless codepoint sequence across all shards.
+   */
+  const names = source.icons.map((icon) => icon.name);
+  const mirrored = source.icons.flatMap((icon, index) => (icon.rtl === "mirror" ? [index] : []));
+  const icons = `/**
+ * Canonical names in validated codepoint order.
+ */
+const names = ${literal(names)} as const;
+/**
+ * Names retained by the public API, separate from the canonical inventory.
+ */
+export const ICON_ALIASES = Object.freeze(${literal(aliases)} as const satisfies Record<string,(typeof names)[number]>);
+/**
+ * Accepted icon names, including published spellings.
+ */
+export type IconName = (typeof names)[number] | keyof typeof ICON_ALIASES;
+/**
+ * Expand the ordered names and sparse mirror indices once per module instance.
+ *
+ * @returns Frozen codepoint and RTL tuples indexed by canonical name.
+ */
+function buildMapping() {
+  const mirrored: readonly number[] = ${literal(mirrored)};
+  const result = {} as Record<(typeof names)[number], readonly [number, 0 | 1]>;
+  let next = 0;
+  for (const [index, name] of names.entries()) {
+    const mirror = mirrored[next] === index;
+    if (mirror) next++;
+    result[name] = Object.freeze([${source.icons[0].codepoint} + index, mirror ? 1 : 0] as const);
+  }
+  return Object.freeze(result);
+}
+/**
+ * Immutable name-to-codepoint and RTL tuples.
+ */
+export const ICON_NAMES = buildMapping();
+`;
   const metadata =
     '/**\n * Defines the public icon directory names and categories.\n */\nimport type { IconName } from "./icons.js";\n' +
     "/**\n * Category identifiers declared by the canonical icon manifest.\n */\nexport type IconCategory = " +
@@ -92,6 +127,11 @@ export async function generateIcons(options = {}) {
     ";\n" +
     "/**\n * Shared variable-font axis bounds.\n */\nexport const ICON_AXES = " +
     freezeObject(axes) +
+    (source.design.appearance
+      ? ";\n/**\n * Shared rendering defaults for compiled glyphs.\n */\nexport const ICON_APPEARANCE = Object.freeze(" +
+        literal(source.design.appearance) +
+        " as const)"
+      : "") +
     ";\n" +
     "/**\n * Shared semantic size tokens.\n */\nexport const ICON_SIZES = " +
     freezeObject(source.design.sizes) +
@@ -130,12 +170,95 @@ export async function processGeneratedIcons({
       throw new Error(filename + " is stale; run icons:generate.");
   }
 }
+/**
+ * Reconcile UFO indexes only on explicit membership changes. Inspect every
+ * master before writing, preserving plist headers, unrelated keys and filenames.
+ * @param {{root?:string,write?:boolean}} options Source directory and opt-in write.
+ * @returns {Promise<string[]>} Changed index paths.
+ */
+export async function syncIndexes({ root = assetsRoot, write = false } = {}) {
+  const { icons } = await loadIconSource({ assetsRoot: root });
+  const expected = new Map([
+    [".notdef", []],
+    ...icons.map((i) => ["miaixz." + i.name, [i.codepoint]]),
+  ]);
+  const order = [...expected.keys()];
+  const updates = new Map();
+  const file = async (path) => readFile(await secureSourcePath(root, path), "utf8");
+  const space = parseXml(await file("fonts/miaixz-icons.designspace"));
+  const masters =
+    space.children.find((n) => n.name === "sources")?.children.map((n) => n.attributes.filename) ??
+    [];
+  if (masters.length !== 6 || new Set(masters).size !== masters.length)
+    throw new Error("Expected six different masters.");
+  for (const master of masters) {
+    const base = "fonts/" + master + "/",
+      paths = new Map();
+    const dir = await secureSourcePath(root, base + "glyphs/contents.plist");
+    for (const filename of (await readdir(dirname(dir)))
+      .filter((x) => x.endsWith(".glif"))
+      .sort()) {
+      if (!/^[\w.-]+\.glif$/u.test(filename)) throw new Error("Unsafe glyph filename " + filename);
+      const glyph = parseGlif(await file(base + "glyphs/" + filename), filename);
+      if (
+        paths.has(glyph.glyphName) ||
+        JSON.stringify(expected.get(glyph.glyphName)) !== JSON.stringify(glyph.codepoints)
+      )
+        throw new Error("Incorrect glyph identity: " + filename);
+      paths.set(glyph.glyphName, filename);
+    }
+    if (paths.size !== expected.size) throw new Error("Missing glyph in " + master);
+    const lib = base + "lib.plist",
+      contents = base + "glyphs/contents.plist";
+    const contentText = await file(contents),
+      libText = await file(lib);
+    const index = parsePlist(contentText);
+    if (Object.keys(index).length !== paths.size || [...paths].some(([k, v]) => index[k] !== v)) {
+      const dict = parseXml(contentText).children[0];
+      if (dict.name !== "dict") throw new Error("Invalid glyph index.");
+      const lines = [...paths.keys()]
+        .sort()
+        .map((k) => "  <key>" + k + "</key>\n  <string>" + paths.get(k) + "</string>");
+      updates.set(
+        contents,
+        contentText.slice(0, dict.start) +
+          "<dict>\n" +
+          lines.join("\n") +
+          "\n</dict>" +
+          contentText.slice(dict.end),
+      );
+    }
+    if (JSON.stringify(parsePlist(libText)["public.glyphOrder"]) !== JSON.stringify(order)) {
+      const nodes = parseXml(libText).children[0].children;
+      const i = nodes.findIndex((n) => n.name === "key" && n.text === "public.glyphOrder");
+      if (i < 0 || nodes[i + 1]?.name !== "array") throw new Error("Missing glyph order.");
+      const array = nodes[i + 1];
+      updates.set(
+        lib,
+        libText.slice(0, array.start) +
+          "<array>\n" +
+          order.map((name) => "    <string>" + name + "</string>").join("\n") +
+          "\n  </array>" +
+          libText.slice(array.end),
+      );
+    }
+  }
+  if (write)
+    for (const [path, text] of updates) await writeFile(await secureSourcePath(root, path), text);
+  return [...updates.keys()];
+}
+
 if (
   process.argv[1] !== undefined &&
   import.meta.url === pathToFileURL(resolve(process.argv[1])).href
 ) {
   const args = process.argv.slice(2);
+  const indexes = args[1] === "--indexes" && args.pop();
   if (args.length !== 1 || !["--write", "--check"].includes(args[0]))
     throw new Error("Expected exactly --write or --check.");
-  await processGeneratedIcons({ mode: args[0].slice(2) });
+  if (indexes) {
+    const paths = await syncIndexes({ write: args[0] === "--write" });
+    if (paths.length) console.log(paths.join("\n"));
+    if (paths.length && args[0] === "--check") throw new Error("UFO indexes are stale.");
+  } else await processGeneratedIcons({ mode: args[0].slice(2) });
 }

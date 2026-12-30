@@ -102,7 +102,7 @@
     }
   },
   "limits": {
-    "fontBytes": 524288,
+    "fontBytes": 2097152,
     "runtimeBytes": 163840
   },
   "visual": {
@@ -133,5 +133,18 @@
       "compiledOutlineUnits": 1,
       "subdivisionUnits": 0.05
     }
+  },
+  "appearance": {
+    "duration": 320,
+    "light": [
+      0.24,
+      0.76
+    ],
+    "compact": 16
+  },
+  "directions": {
+    "drop": "down",
+    "lift": "up",
+    "push-right": "right"
   }
 }

@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
+ ~                                                                           ~
+ ~ Copyright (c) 2015-2026 miaixz.org and other contributors.                ~
+ ~                                                                           ~
+ ~ Licensed under the Apache License, Version 2.0 (the "License");           ~
+ ~ you may not use this file except in compliance with the License.          ~
+ ~ You may obtain a copy of the License at                                   ~
+ ~                                                                           ~
+ ~      https://www.apache.org/licenses/LICENSE-2.0                          ~
+ ~                                                                           ~
+ ~ Unless required by applicable law or agreed to in writing, software       ~
+ ~ distributed under the License is distributed on an "AS IS" BASIS,         ~
+ ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  ~
+ ~ See the License for the specific language governing permissions and       ~
+ ~ limitations under the License.                                            ~
+ ~                                                                           ~
+ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
+-->
+<glyph name="miaixz.gate-number" format="2">
+  <advance width="960"/>
+  <unicode hex="F0EA4"/>
+  <outline>
+    <contour>
+      <point x="179" y="22" type="qcurve"/>
+      <point x="179" y="618" type="line"/>
+      <point x="179" y="652"/>
+      <point x="145" y="652" type="qcurve"/>
+      <point x="111" y="652"/>
+      <point x="111" y="618" type="qcurve"/>
+      <point x="111" y="22" type="line"/>
+      <point x="111" y="-12"/>
+      <point x="145" y="-12" type="qcurve"/>
+      <point x="179" y="-12"/>
+    </contour>
+    <contour>
+      <point x="153" y="584" type="qcurve"/>
+      <point x="815" y="584" type="line"/>
+      <point x="849" y="584"/>
+      <point x="849" y="618" type="qcurve"/>
+      <point x="849" y="652"/>
+      <point x="815" y="652" type="qcurve"/>
+      <point x="153" y="652" type="line"/>
+      <point x="119" y="652"/>
+      <point x="119" y="618" type="qcurve"/>
+      <point x="119" y="584"/>
+    </contour>
+    <contour>
+      <point x="781" y="610" type="qcurve"/>
+      <point x="781" y="22" type="line"/>
+      <point x="781" y="-12"/>
+      <point x="815" y="-12" type="qcurve"/>
+      <point x="849" y="-12"/>
+      <point x="849" y="22" type="qcurve"/>
+      <point x="849" y="610" type="line"/>
+      <point x="849" y="644"/>
+      <point x="815" y="644" type="qcurve"/>
+      <point x="781" y="644"/>
+    </contour>
+    <contour>
+      <point x="145" y="435" type="qcurve"/>
+      <point x="815" y="435" type="line"/>
+      <point x="849" y="435"/>
+      <point x="849" y="469" type="qcurve"/>
+      <point x="849" y="503"/>
+      <point x="815" y="503" type="qcurve"/>
+      <point x="145" y="503" type="line"/>
+      <point x="111" y="503"/>
+      <point x="111" y="469" type="qcurve"/>
+      <point x="111" y="435"/>
+    </contour>
+    <contour>
+      <point x="368" y="286" type="qcurve"/>
+      <point x="592" y="286" type="line"/>
+      <point x="626" y="286"/>
+      <point x="626" y="320" type="qcurve"/>
+      <point x="626" y="354"/>
+      <point x="592" y="354" type="qcurve"/>
+      <point x="368" y="354" type="line"/>
+      <point x="334" y="354"/>
+      <point x="334" y="320" type="qcurve"/>
+      <point x="334" y="286"/>
+    </contour>
+    <contour>
+      <point x="559" y="332" type="qcurve"/>
+      <point x="414" y="116" type="line"/>
+      <point x="396" y="87"/>
+      <point x="424" y="68" type="qcurve"/>
+      <point x="452" y="50"/>
+      <point x="471" y="78" type="qcurve"/>
+      <point x="615" y="294" type="line"/>
+      <point x="634" y="323"/>
+      <point x="606" y="342" type="qcurve"/>
+      <point x="578" y="360"/>
+    </contour>
+  </outline>
+</glyph>

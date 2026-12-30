@@ -22,6 +22,8 @@
  * Verifies canonical lookup and the single-font loading state.
  */
 
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { isIconName, parseIconName, preloadIconFont } from "../../src/runtime/index.js";
@@ -35,6 +37,25 @@ afterEach(() => {
 });
 
 describe("font icon runtime", () => {
+  it("keeps every published name, codepoint and direction without duplicating the catalog", async () => {
+    Reflect.deleteProperty(document, "fonts");
+    const { releaseCatalogs } = await import(
+      pathToFileURL(resolve(process.cwd(), "../../.github/scripts/modules/icons/source.mjs")).href
+    );
+    const releases = releaseCatalogs() as { name: string; codepoint: number; rtl: string }[][];
+    const byCode = new Map(Object.entries(ICON_NAMES).map(([name, [code]]) => [code, name]));
+    expect(releases.length).toBeGreaterThan(0);
+    const seen = new Set<string>();
+    for (const release of releases)
+      for (const { name, codepoint, rtl } of release) {
+        if (seen.has(name)) continue;
+        seen.add(name);
+        expect(isIconName(name)).toBe(true);
+        expect(parseIconName(name)).toBe(byCode.get(codepoint));
+        expect(readIcon(parseIconName(name))).toMatchObject({ codepoint, rtl });
+      }
+    expect(readIcon("align-center-horizontal")!.glyph).toBe(readIcon("align-h-center")!.glyph);
+  });
   it("constructs frozen glyph and direction records on demand", () => {
     Reflect.deleteProperty(document, "fonts");
     for (const name of ["search", "arrow-left"] as const) {
@@ -107,4 +128,41 @@ describe("font icon runtime", () => {
     await expect(preloadIconFont()).rejects.toThrow("Unable to load the icon font");
     expect(load).toHaveBeenCalledTimes(1);
   });
+});
+
+it("uses the same address for actions, preload, aliases and reads with a different page capacity", async () => {
+  const names = Object.keys(ICON_NAMES) as (keyof typeof ICON_NAMES)[];
+  const capacity = 3;
+  const loaders = Array.from({ length: Math.ceil(names.length / capacity) }, (_, i) =>
+    vi.fn(async () => ({
+      default: names.slice(i * capacity, (i + 1) * capacity).map((n) => [[n], { groups: [] }]),
+    })),
+  );
+  vi.resetModules();
+  vi.doMock("../../src/runtime/routes.js", () => ({
+    pageSize: capacity,
+    actions: names,
+    pages: loaders,
+  }));
+  try {
+    const api = await import("../../src/runtime/font.js");
+    for (const name of [
+      names[0]!,
+      names[2]!,
+      names[3]!,
+      names[255]!,
+      names[256]!,
+      names.at(-1)!,
+      "align-center-horizontal",
+    ] as const) {
+      const canonical = parseIconName(name);
+      await api.preloadIcon(name);
+      expect(api.iconAction(name)).toBe(canonical);
+      expect(api.readIcon(name, true)?.parts?.[0][0]).toBe(canonical);
+    }
+    expect(loaders[0]).toHaveBeenCalledTimes(1);
+  } finally {
+    vi.doUnmock("../../src/runtime/routes.js");
+    vi.resetModules();
+  }
 });

@@ -22,6 +22,22 @@
  * Defines the Miaixz icon renderer styles.
  */
 
+/**
+ * Interpolate the compact SVG artwork before rasterization. Scaling a
+ * cached 12px bitmap blurs the strokes until the last transition frame.
+ */
+@property --miaixz-icon-art-pose {
+  syntax: "<transform-list>";
+  inherits: false;
+  initial-value: translate(0, 0) rotate(0deg) scale(1, 1);
+}
+
+@property --miaixz-icon-art-strength {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
 @layer miaixz.icons {
   .miaixz-icon {
     position: relative;
@@ -80,5 +96,330 @@
 @media (prefers-reduced-motion: reduce) {
   .miaixz-icon-glyph {
     transition: none !important;
+  }
+}
+
+@layer miaixz.icons {
+  .miaixz-icon-art {
+    --miaixz-icon-art-light: var(
+      --miaixz-icon-secondary,
+      color-mix(in srgb, currentcolor 48%, white)
+    );
+    --miaixz-icon-art-glow: color-mix(in srgb, currentcolor 76%, white);
+    --miaixz-icon-art-deep: color-mix(in srgb, currentcolor 63%, #151535);
+    --miaixz-icon-art-shine: color-mix(in srgb, currentcolor 16%, white);
+    --miaixz-icon-art-edge: color-mix(in srgb, currentcolor 72%, #151535);
+
+    display: block;
+    flex: none;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    vertical-align: -0.125em;
+    isolation: isolate;
+  }
+
+  :where([data-miaixz-color-mode="dark"]) {
+    --miaixz-icon-art-tint: #151a2e;
+    --miaixz-icon-art-tint-weight: 56%;
+    --miaixz-icon-art-shine-weight: 48%;
+    --miaixz-icon-art-border: white;
+  }
+
+  :where([data-miaixz-color-mode="light"]) {
+    --miaixz-icon-art-tint: white;
+    --miaixz-icon-art-tint-weight: 48%;
+    --miaixz-icon-art-shine-weight: 16%;
+    --miaixz-icon-art-border: #151535;
+  }
+
+  [data-miaixz-color-mode] .miaixz-icon-art {
+    --miaixz-icon-art-light: var(
+      --miaixz-icon-secondary,
+      color-mix(
+        in srgb,
+        currentcolor var(--miaixz-icon-art-tint-weight),
+        var(--miaixz-icon-art-tint)
+      )
+    );
+    --miaixz-icon-art-shine: color-mix(
+      in srgb,
+      currentcolor var(--miaixz-icon-art-shine-weight),
+      white
+    );
+    --miaixz-icon-art-edge: color-mix(in srgb, currentcolor 67%, var(--miaixz-icon-art-border));
+  }
+
+  .miaixz-icon-art[data-variant="layered"]:not([data-small]) .miaixz-icon-art-object {
+    filter: drop-shadow(
+      0 0.85px 0.65px color-mix(in srgb, var(--miaixz-icon-art-deep) 30%, transparent)
+    );
+  }
+
+  [data-miaixz-theme="contrast"] .miaixz-icon-art[data-variant="layered"] .miaixz-icon-art-object {
+    filter: none;
+  }
+
+  .miaixz-icon-art[data-small] :is(.miaixz-icon-art-side, .miaixz-icon-art-highlight) {
+    display: none;
+  }
+
+  .miaixz-icon-art[data-mirror]:dir(rtl) .miaixz-icon-art-direction {
+    transform: scaleX(-1);
+    transform-origin: center;
+  }
+
+  .miaixz-icon-art
+    :is(
+      .miaixz-icon-art-part,
+      .miaixz-icon-art-object,
+      .miaixz-icon-art-cover,
+      .miaixz-icon-art-paper,
+      .miaixz-icon-art-accent
+    ) {
+    transform-origin: center;
+    transform-box: fill-box;
+    transition:
+      transform var(--miaixz-icon-art-speed) cubic-bezier(0.22, 0.76, 0.18, 1.16),
+      opacity var(--miaixz-icon-art-speed) ease;
+  }
+
+  .miaixz-icon-art .miaixz-icon-art-cover {
+    transform-origin: 50% 100%;
+  }
+
+  .miaixz-icon-art .miaixz-icon-art-paper {
+    transform-origin: 50% 90%;
+  }
+
+  .miaixz-icon-art[data-play] .miaixz-icon-art-part {
+    --miaixz-icon-art-delay: calc(
+      var(--miaixz-icon-art-order) * var(--miaixz-icon-art-speed) * 0.06
+    );
+
+    transition-delay: var(--miaixz-icon-art-delay);
+  }
+
+  .miaixz-icon-art[data-play][data-action="open"] .miaixz-icon-art-paper {
+    transform: translateY(-17%) rotate(-7deg);
+  }
+
+  .miaixz-icon-art[data-play][data-action="open"] .miaixz-icon-art-cover {
+    transform: skewX(-8deg) scaleY(0.7);
+  }
+
+  .miaixz-icon-art[data-variant="filled"][data-action="unseal"]
+    .miaixz-icon-art-object
+    [data-part="1"] {
+    opacity: 0;
+  }
+
+  .miaixz-icon-art[data-play][data-variant="filled"][data-action="unseal"]
+    .miaixz-icon-art-object
+    [data-part="1"] {
+    opacity: 1;
+  }
+
+  .miaixz-icon-art-accent[data-inset] {
+    --miaixz-icon-art-strength: 0.78;
+
+    opacity: var(--miaixz-icon-art-strength);
+  }
+
+  .miaixz-icon-art[data-play] :is(.miaixz-icon-art-part[data-moving], .miaixz-icon-art-accent) {
+    opacity: var(--miaixz-icon-art-fade, 1);
+    transform: var(--miaixz-icon-art-move);
+  }
+
+  /**
+   * Clipped accents must use the same drawing-space interpolation as moving
+   * parts. Direct transforms can promote an accent to a separate layer and
+   * change how Chromium paints its neighbours, including stationary glyphs.
+   * Locally filtered groups already isolate their parts. Keep direct transitions
+   * there so WebKit repaints intermediate transforms as well as the endpoints.
+   */
+  .miaixz-icon-art:where([data-compact][data-motion="auto"]:not([data-local-raster="filter"]))
+    :is(.miaixz-icon-art-part[data-moving], .miaixz-icon-art-accent) {
+    opacity: var(--miaixz-icon-art-strength, 1);
+    transform: var(--miaixz-icon-art-pose, none);
+    transition-property: --miaixz-icon-art-pose, --miaixz-icon-art-strength;
+  }
+
+  .miaixz-icon-art:where(
+      [data-compact][data-motion="auto"]:not([data-local-raster="filter"])
+    )[data-play]
+    :is(.miaixz-icon-art-part[data-moving], .miaixz-icon-art-accent) {
+    --miaixz-icon-art-pose: var(--miaixz-icon-art-move);
+    --miaixz-icon-art-strength: var(--miaixz-icon-art-fade, 1);
+
+    opacity: var(--miaixz-icon-art-strength);
+    transform: var(--miaixz-icon-art-pose);
+  }
+
+  .miaixz-icon-art[data-compact] {
+    --miaixz-icon-art-light: var(
+      --miaixz-icon-secondary,
+      color-mix(in srgb, currentcolor 68%, var(--miaixz-icon-art-tint, white))
+    );
+    --miaixz-icon-art-shine: color-mix(in srgb, currentcolor 63%, white);
+    --miaixz-icon-art-glow: color-mix(in srgb, currentcolor 89%, white);
+  }
+
+  /**
+   * Keep marked edges on a local surface even at rest. In Chromium a partial
+   * repaint of the next column can otherwise change a stationary edge.
+   */
+  .miaixz-icon-art[data-local-raster] {
+    will-change: transform;
+  }
+
+  .miaixz-icon-art[data-compact] .miaixz-icon-art-trace {
+    display: none;
+  }
+
+  /**
+   * The transparent background gives the SVG a full viewport paint record.
+   * Without it a sparse grid can repaint just the ink bounds and leave a
+   * one-channel edge residue, even on monochrome strokes.
+   * Avoid transforming the SVG itself because
+   * changes to adjacent layers can then affect antialiasing. A linear
+   * dash offset invalidates paint throughout both directions, including the
+   * slow end of each part's easing curve. Compact strokes are solid and the
+   * dashed trace is hidden, so this does not alter the visible geometry.
+   * Count stagger delays against the forward duration.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    .miaixz-icon-art[data-compact][data-motion="auto"] {
+      overflow: clip;
+      background-image: linear-gradient(transparent, transparent);
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset var(--miaixz-icon-art-speed) linear;
+
+      &[data-play] {
+        stroke-dashoffset: 1;
+
+        & .miaixz-icon-art-part[data-moving] {
+          transition-duration: calc(var(--miaixz-icon-art-speed) - var(--miaixz-icon-art-delay));
+        }
+      }
+    }
+  }
+
+  @keyframes miaixz-icon-art-spin {
+    from {
+      transform: rotate(0);
+    }
+
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .miaixz-icon-art[data-loop] .miaixz-icon-art-object {
+    animation: miaixz-icon-art-spin calc(var(--miaixz-icon-art-speed) * 3) linear infinite;
+  }
+
+  .miaixz-icon-art[data-motion="none"]
+    :is(
+      .miaixz-icon-art-object,
+      .miaixz-icon-art-part,
+      .miaixz-icon-art-cover,
+      .miaixz-icon-art-paper,
+      .miaixz-icon-art-accent,
+      .miaixz-icon-art-trace
+    ) {
+    transition: none;
+    animation: none;
+  }
+
+  /**
+   * Suppress the reverse transition even after the trigger clears data-play.
+   * A controlled active icon still owns its pose.
+   */
+  :is(:disabled, [aria-disabled="true"], [inert])
+    .miaixz-icon-art[data-motion]:not([data-play="active"]) {
+    &,
+    &
+      :is(
+        .miaixz-icon-art-object,
+        .miaixz-icon-art-part,
+        .miaixz-icon-art-cover,
+        .miaixz-icon-art-paper,
+        .miaixz-icon-art-accent,
+        .miaixz-icon-art-trace
+      ) {
+      transition: none;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .miaixz-icon-art
+    :is(
+      .miaixz-icon-art-part,
+      .miaixz-icon-art-object,
+      .miaixz-icon-art-cover,
+      .miaixz-icon-art-paper,
+      .miaixz-icon-art-accent
+    ) {
+    transition: none;
+    animation: none;
+  }
+
+  .miaixz-icon-art[data-play="auto"]
+    :is(
+      .miaixz-icon-art-part,
+      .miaixz-icon-art-object,
+      .miaixz-icon-art-cover,
+      .miaixz-icon-art-paper,
+      .miaixz-icon-art-accent
+    ) {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .miaixz-icon-art mask {
+    forced-color-adjust: none;
+  }
+
+  .miaixz-icon-art .miaixz-icon-art-object {
+    filter: none;
+  }
+
+  .miaixz-icon-art .miaixz-icon-art-face,
+  .miaixz-icon-art .miaixz-icon-art-cover {
+    fill: currentcolor;
+    stroke: none;
+  }
+
+  .miaixz-icon-art
+    :is(
+      .miaixz-icon-art-side,
+      .miaixz-icon-art-highlight,
+      .miaixz-icon-art-accent,
+      .miaixz-icon-art-paper,
+      .miaixz-icon-art-part > path:not(.miaixz-icon-art-face)
+    ) {
+    display: none;
+  }
+}
+
+@layer miaixz.icons {
+  .miaixz-icon-art-trace {
+    stroke-dasharray: 0.26 1;
+    stroke-dashoffset: 0.26;
+    transition: stroke-dashoffset var(--miaixz-icon-art-speed) ease-in-out;
+  }
+
+  .miaixz-icon-art[data-play][data-motion="auto"] .miaixz-icon-art-trace {
+    stroke-dashoffset: -0.72;
+  }
+}
+
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .miaixz-icon-art-trace {
+    display: none;
   }
 }

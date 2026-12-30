@@ -32,12 +32,7 @@ import {
   canonicalJson,
   shardPathFor,
 } from "../source.mjs";
-import {
-  inspectFontSource,
-  parseXml,
-  parsePlist,
-  secureSourcePath,
-} from "../fonts/read-font-source.mjs";
+import { inspectFontSource, parseXml, secureSourcePath } from "../fonts/read-font-source.mjs";
 import { validateFontProjection } from "../fonts/validate-icon-font.mjs";
 
 /**
@@ -70,9 +65,9 @@ export async function assignIconCodepoints({ assetsRoot = defaultAssetsRoot, mod
   if (!["check", "write"].includes(mode))
     throw new Error("Assignment requires check or write mode.");
   const root = resolve(assetsRoot),
-    fontRoot = resolve(root, "fonts");
+    fontRoot = await secureSourcePath(root, "fonts");
   const source = await readIconRecords({ assetsRoot: root }),
-    font = await inspectFontSource({ fontsRoot: fontRoot });
+    font = await inspectFontSource({ fontsRoot: fontRoot, forAssignment: true });
   validateFontProjection(source, font, { mapping: false });
   const records = assignCodepoints(source.icons),
     order = [".notdef", ...records.map((i) => "miaixz." + i.name)];
@@ -90,7 +85,16 @@ export async function assignIconCodepoints({ assetsRoot = defaultAssetsRoot, mod
     canonicalJson({ ...source.manifest, shards: [...shards.keys()] }, "manifest"),
   );
   for (const [path, icons] of shards) updates.set(path, canonicalJson({ icons }, "shard"));
-  for (const master of font.masters) {
+  for (const [path, text] of updates) {
+    let existing;
+    try {
+      existing = await readFile(resolve(root, path), "utf8");
+    } catch (error) {
+      if (error.code !== "ENOENT") throw error;
+    }
+    if (existing === text) updates.delete(path);
+  }
+  for (const [index, master] of font.masters.entries()) {
     const base = "fonts/" + master.relativePath;
     const libPath = base + "/lib.plist",
       libText = await readFile(await secureSourcePath(root, libPath), "utf8"),
@@ -116,56 +120,34 @@ export async function assignIconCodepoints({ assetsRoot = defaultAssetsRoot, mod
       "\n" +
       indent +
       "</array>";
-    updates.set(libPath, libText.slice(0, array.start) + replacement + libText.slice(array.end));
-    const contents = parsePlist(
-      await readFile(await secureSourcePath(root, base + "/glyphs/contents.plist"), "utf8"),
-    );
-    for (const [name, filename] of Object.entries(contents)) {
+    const nextLib = libText.slice(0, array.start) + replacement + libText.slice(array.end);
+    if (nextLib !== libText) updates.set(libPath, nextLib);
+    for (const [name, glyph] of font.rawMasters[index]) {
       if (name === ".notdef") continue;
-      const path = base + "/glyphs/" + filename,
-        text = await readFile(await secureSourcePath(root, path), "utf8"),
-        glyph = parseXml(text, path);
-      const unicodes = glyph.children.filter((n) => n.name === "unicode"),
-        hex = byName.get(name).toString(16).toUpperCase();
-      if (unicodes.length === 1) {
-        const node = unicodes[0],
-          current = text.slice(node.start, node.end);
-        const replacement = current.replace(
+      const { text, start, end } = glyph.edit;
+      const hex = byName.get(name).toString(16).toUpperCase();
+      let next;
+      if (glyph.codepoints.length) {
+        const current = text.slice(start, end);
+        const unicode = current.replace(
           /\bhex\s*=\s*(["'])(?:[^"']*)\1/u,
           (_match, quote) => "hex=" + quote + hex + quote,
         );
-        updates.set(path, text.slice(0, node.start) + replacement + text.slice(node.end));
+        if (unicode === current) continue;
+        next = text.slice(0, start) + unicode + text.slice(end);
       } else {
-        const advance = glyph.children.find((n) => n.name === "advance");
-        const prefix = text.slice(text.lastIndexOf("\n", advance.start) + 1, advance.start);
+        const prefix = text.slice(text.lastIndexOf("\n", start) + 1, start);
         const lineIndent = /^\s*$/u.test(prefix) ? prefix : "  ";
-        updates.set(
-          path,
-          text.slice(0, advance.end) +
-            "\n" +
-            lineIndent +
-            '<unicode hex="' +
-            hex +
-            '"/>' +
-            text.slice(advance.end),
-        );
+        next =
+          text.slice(0, end) + "\n" + lineIndent + '<unicode hex="' + hex + '"/>' + text.slice(end);
       }
+      updates.set("fonts/" + glyph.sourcePath, next);
     }
   }
   /**
    * All reads, structural checks and target calculations finish before the first write.
    */
-  const changedFiles = [];
-  for (const [path, text] of updates) {
-    let existing;
-    try {
-      existing = await readFile(resolve(root, path), "utf8");
-    } catch (error) {
-      if (error.code !== "ENOENT") throw error;
-    }
-    if (existing !== text) changedFiles.push(path);
-  }
-  changedFiles.push(...removals);
+  const changedFiles = [...updates.keys(), ...removals];
   if (mode === "check") {
     if (changedFiles.length)
       throw new Error("Unpublished mapping differs: " + changedFiles.join(", "));

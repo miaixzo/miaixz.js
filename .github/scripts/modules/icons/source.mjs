@@ -21,11 +21,13 @@
 /**
  * Loads canonical icon data without generated modules or persistent audit records.
  */
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { readFile, readdir, realpath, stat } from "node:fs/promises";
-import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
-import { isAbsolute, relative, resolve, sep } from "node:path";
+import { relative, resolve, sep } from "node:path";
 import {
+  readRepositoryVersion,
   loadWorkspaceRepository,
   repositoryRoot as sharedRepositoryRoot,
   requireWorkspace,
@@ -75,93 +77,41 @@ export async function measureIconRuntime(distRoot) {
 
 const requirePackage = createRequire(resolve(packageRoot, "package.json"));
 const Ajv2020 = requirePackage("ajv/dist/2020").default;
-const classNames = ["regular", "wide", "tall", "directional", "compound", "line-symbol"];
-const sizeNames = ["indicator", "inline", "control", "navigation", "feature", "display"];
 /**
- * Constructs an object in the required source key order.
- * @param {object} value Source object whose fields are projected.
- * @param {string[]} order Required output field sequence.
- * @returns {object} A new object containing only the requested fields in that order.
+ * Keep required keys in schema order and append optional keys in ASCII order.
+ * Ordering must never filter unrecognized inputs or reorder arrays.
+ * @param {any} value Parsed source value.
+ * @param {any} rule Local schema fragment.
+ * @param {any} schema Source schema with local definitions.
+ * @returns {any} Lossless canonical value.
  */
-const keys = (value, order) => Object.fromEntries(order.map((k) => [k, value[k]]));
-/**
- * Recursively sorts Schema object keys without reordering arrays.
- * @param {unknown} value JSON value to canonicalize recursively.
- * @returns {unknown} Sorted object or array projection; scalar values remain unchanged.
- */
-const sortObject = (value) =>
-  Array.isArray(value)
-    ? value.map(sortObject)
-    : value && typeof value === "object"
-      ? Object.fromEntries(
-          Object.keys(value)
-            .sort()
-            .map((k) => [k, sortObject(value[k])]),
-        )
-      : value;
+function orderedValue(value, rule, schema) {
+  if (value === null || typeof value !== "object") return value;
+  const resolved = rule?.$ref ? schema.$defs[rule.$ref.split("/").at(-1)] : rule;
+  if (Array.isArray(value)) return value.map((item) => orderedValue(item, resolved?.items, schema));
+  const keys = new Set([...(resolved?.required ?? []), ...Object.keys(value).sort()]);
+  return Object.fromEntries(
+    [...keys]
+      .filter((key) => Object.hasOwn(value, key))
+      .map((key) => [key, orderedValue(value[key], resolved?.properties?.[key], schema)]),
+  );
+}
 
 /**
- * Canonicalizes one source document.
- * @param {any} value JSON value.
+ * Formats an input document using the same schema that validated it.
+ * @param {any} value Parsed document.
  * @param {"schema"|"manifest"|"shard"|"design"} kind Document kind.
+ * @param {object} schema Optional isolated schema.
  * @returns {string} Canonical UTF-8/LF text.
  */
-export function canonicalJson(value, kind) {
-  let ordered;
-  if (kind === "schema") ordered = sortObject(value);
-  else if (kind === "manifest")
-    ordered = {
-      categories: value.categories.map((c) => keys(c, ["id", "description"])),
-      shards: value.shards,
-    };
-  else if (kind === "shard")
-    ordered = {
-      icons: value.icons.map((i) =>
-        keys(i, ["name", "codepoint", "category", "opticalClass", "rtl"]),
-      ),
-    };
-  else if (kind === "design")
-    ordered = {
-      font: keys(value.font, ["familyName", "outputFile", "unitsPerEm"]),
-      axes: Object.fromEntries(
-        ["fill", "opticalSize"].map((k) => [
-          k,
-          keys(value.axes[k], ["tag", "minimum", "default", "maximum"]),
-        ]),
-      ),
-      sizes: Object.fromEntries(
-        sizeNames.map((k) => [k, keys(value.sizes[k], ["pixels", "opticalSize"])]),
-      ),
-      grid: keys(value.grid, ["safeBounds", "opticalCenter", "lengthTolerance"]),
-      opticalClasses: Object.fromEntries(
-        classNames.map((k) => [
-          k,
-          keys(value.opticalClasses[k], ["longestEdge", "centerTolerance"]),
-        ]),
-      ),
-      limits: keys(value.limits, ["fontBytes", "runtimeBytes"]),
-      visual: {
-        strokeWidths: Object.fromEntries(
-          ["compact", "standard", "display"].map((k) => [
-            k,
-            keys(value.visual.strokeWidths[k], ["target", "tolerance"]),
-          ]),
-        ),
-        frameCornerRadius: keys(value.visual.frameCornerRadius, ["standard"]),
-        circleApproximationError: value.visual.circleApproximationError,
-        comparison: keys(value.visual.comparison, [
-          "alphaThreshold",
-          "boundaryPixels",
-          "areaRelativeError",
-          "centroidPixels",
-          "paddingCssPixels",
-          "compiledOutlineUnits",
-          "subdivisionUnits",
-        ]),
-      },
-    };
-  else throw new Error("Unknown JSON document kind: " + kind);
-  return JSON.stringify(ordered, null, 2) + "\n";
+export function canonicalJson(
+  value,
+  kind,
+  schema = JSON.parse(readFileSync(resolve(assetsRoot, "schema.json"), "utf8")),
+) {
+  const rule = kind === "schema" ? null : schema.$defs[kind];
+  if (rule === undefined) throw new Error("Unknown JSON document kind: " + kind);
+  return JSON.stringify(orderedValue(value, rule, schema), null, 2) + "\n";
 }
 
 /**
@@ -244,7 +194,7 @@ async function readProjection(options, strict) {
   validate("design", design, "design.json");
   for (const [i, kind] of ["schema", "manifest", "design"].entries())
     requireCondition(
-      documents[i].text === canonicalJson(documents[i].value, kind),
+      documents[i].text === canonicalJson(documents[i].value, kind, schema),
       ["schema.json", "icons.json", "design.json"][i] + " is not canonical JSON.",
     );
   const categories = manifest.categories.map((c) => c.id);
@@ -280,7 +230,7 @@ async function readProjection(options, strict) {
     const doc = await readDocument(root, pathname);
     validate("shard", doc.value, pathname);
     requireCondition(
-      doc.text === canonicalJson(doc.value, "shard"),
+      doc.text === canonicalJson(doc.value, "shard", schema),
       pathname + " is not canonical JSON.",
     );
     icons.push(...doc.value.icons);
@@ -301,6 +251,32 @@ async function readProjection(options, strict) {
       icons.some((i) => i.category === id),
       "Unused category: " + id,
     );
+  for (const icon of icons) {
+    if (root === assetsRoot || icon.action || icon.motion || icon.paint) {
+      requireCondition(icon.action && icon.motion, icon.name + " requires an action and movement.");
+      if (typeof icon.motion === "number")
+        requireCondition(
+          Object.hasOwn(design.directions ?? {}, icon.action),
+          "Missing direction: " + icon.name,
+        );
+      else
+        for (const move of [icon.motion].flat()) {
+          requireCondition(
+            ["x", "y", "angle", "sx", "sy", "scale", "fade", "level", "sweep"].some((k) =>
+              Object.hasOwn(move, k),
+            ),
+            icon.name + " requires an effective movement.",
+          );
+          requireCondition(
+            !(move.scale && (move.sx || move.sy)) &&
+              move.sx !== 0 &&
+              move.sy !== 0 &&
+              move.scale !== 0,
+            icon.name + " has conflicting scales.",
+          );
+        }
+    }
+  }
   if (strict) {
     for (const [index, icon] of icons.entries())
       requireCondition(
@@ -350,113 +326,6 @@ export function readIconRecords(options = {}) {
 }
 
 /**
- * Checks a JSON value against a closed definition in the canonical source Schema.
- * @param {unknown} value Candidate data.
- * @param {string} definition Named Schema definition.
- * @param {string} [root] Allowed assets root, also used for isolated fixtures.
- * @returns {Promise<void>} Throws with actual schema diagnostics on failure.
- */
-export async function validateIconDocument(value, definition, root = assetsRoot) {
-  const { value: schema } = await readDocument(root, "schema.json");
-  requireCondition(
-    Object.hasOwn(schema.$defs, definition),
-    "Unknown source schema definition: " + definition,
-  );
-  const ajv = new Ajv2020({ allErrors: true, strict: true });
-  ajv.addSchema(schema);
-  const validate = ajv.compile({ $ref: schema.$id + "#/$defs/" + definition });
-  requireCondition(
-    validate(value),
-    "Invalid " + definition + ": " + ajv.errorsText(validate.errors),
-  );
-}
-
-/**
- * Hashes a confined collection using path, zero byte, big-endian byte length, and raw bytes.
- * @param {Array<{path:string,absolutePath?:string,bytes?:Buffer}>} files Actual files or the specified virtual rule projection.
- * @param {{root?:string,consumerRoot?:string}} options Two allowed repository roots.
- * @returns {Promise<string>} Collection SHA-256.
- */
-export async function hashIconCollection(
-  files,
-  { root = repositoryRoot, consumerRoot = resolve(root, "../miaixz") } = {},
-) {
-  const roots = await Promise.all([realpath(root), realpath(consumerRoot)]),
-    entries = new Map();
-  for (const file of files) {
-    requireCondition(
-      typeof file.path === "string" &&
-        file.path.length > 0 &&
-        !file.path.includes("\\") &&
-        !isAbsolute(file.path),
-      "Invalid collection path.",
-    );
-    if (file.bytes !== undefined) {
-      requireCondition(
-        file.path === "design-rules.json" && Buffer.isBuffer(file.bytes),
-        "Only the rule projection may be virtual.",
-      );
-      requireCondition(
-        !entries.has(file.path) || entries.get(file.path).equals(file.bytes),
-        "Conflicting virtual collection bytes.",
-      );
-      entries.set(file.path, file.bytes);
-      continue;
-    }
-    const absolute = resolve(file.absolutePath ?? resolve(root, file.path));
-    requireCondition(
-      relative(root, absolute).split(sep).join("/") === file.path,
-      "Collection path disagrees with actual file.",
-    );
-    const actual = await realpath(absolute);
-    requireCondition(
-      roots.some((base) => actual.startsWith(base + sep)),
-      "Collection symlink escapes allowed roots: " + file.path,
-    );
-    requireCondition(
-      actual.startsWith(roots[0] + sep)
-        ? !file.path.split("/").includes("..")
-        : file.path.startsWith("../miaixz/") && !file.path.slice(10).split("/").includes(".."),
-      "Collection lexical path escapes allowed roots: " + file.path,
-    );
-    requireCondition(
-      (await stat(absolute)).isFile(),
-      "Collection input is not a file: " + file.path,
-    );
-    const bytes = await readFile(absolute);
-    requireCondition(
-      !entries.has(file.path) || entries.get(file.path).equals(bytes),
-      "Conflicting duplicate collection input.",
-    );
-    entries.set(file.path, bytes);
-  }
-  const hash = createHash("sha256");
-  for (const [path, bytes] of [...entries].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
-    const length = Buffer.alloc(8);
-    length.writeBigUInt64BE(BigInt(bytes.length));
-    hash.update(path, "utf8");
-    hash.update(Buffer.from([0]));
-    hash.update(length);
-    hash.update(bytes);
-  }
-  return hash.digest("hex");
-}
-
-/**
- * Validates real calendar timestamps rather than accepting impossible dates.
- * @param {unknown} value Candidate UTC timestamp.
- * @returns {boolean} Whether the timestamp round-trips to the same real date.
- */
-export function validIconTime(value) {
-  return (
-    typeof value === "string" &&
-    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/u.test(value) &&
-    Number.isFinite(Date.parse(value)) &&
-    new Date(value).toISOString().replace(".000Z", "Z") === value.replace(".000Z", "Z")
-  );
-}
-
-/**
  * Merges sorted unique codepoints into exact CSS ranges.
  * @param {readonly {codepoint:number}[]} icons Icon records.
  * @returns {string} Uppercase merged Unicode ranges.
@@ -492,4 +361,168 @@ export function unicodeRangeFor(icons) {
   }
   emit();
   return ranges.join(", ");
+}
+
+/**
+ * Resolves the union of published names by their original codepoints.
+ * @param {object[]} icons Current validated records.
+ * @param {object[][]} releases Historical catalogs from verified releases.
+ * @returns {object} Direct alias targets, independent of tag enumeration order.
+ */
+export function resolveAliases(icons, releases) {
+  if (!releases.length) throw new Error("No published icon history.");
+  const current = new Map(icons.map((i) => [i.codepoint, i]));
+  const names = new Set(icons.map((i) => i.name));
+  const history = new Map();
+  for (const release of releases) {
+    const codes = new Set(),
+      seen = new Set();
+    if (!release.length) throw new Error("Empty historical icon catalog.");
+    for (const { name, codepoint, rtl } of release) {
+      const icon = current.get(codepoint);
+      if (
+        !/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u.test(name) ||
+        !icon ||
+        icon.rtl !== rtl ||
+        seen.has(name) ||
+        codes.has(codepoint) ||
+        (history.has(name) && history.get(name) !== codepoint) ||
+        (icon.name !== name && names.has(name))
+      )
+        throw new Error("Published identity conflict: " + name + " at " + codepoint);
+      history.set(name, codepoint);
+      codes.add(codepoint);
+      seen.add(name);
+    }
+  }
+  return Object.fromEntries(
+    [...history.keys()].sort().flatMap((name) => {
+      const target = current.get(history.get(name)).name;
+      return name === target ? [] : [[name, target]];
+    }),
+  );
+}
+
+/**
+ * Reject incomplete checkouts using the repository's release commits as
+ * independent witnesses. Never fetch history or execute historical code.
+ * @param {string[]} tags Locally available release tags.
+ * @param {string[]} expected Release markers on the checked-out branch.
+ * @param {boolean} shallow Whether Git history was truncated.
+ * @returns {void} Throws when release history cannot be verified.
+ */
+export function verifyReleaseHistory(tags, expected, shallow) {
+  if (shallow || !tags.length) throw new Error("Full Git history with release tags is required.");
+  const missing = expected.filter((tag) => !tags.includes(tag));
+  if (missing.length) throw new Error("Missing release tags: " + missing.join(", "));
+}
+
+/**
+ * Reads immutable Git blobs in request order. Git reports byte lengths, not UTF-16 offsets.
+ * Only the package manifest may be absent on tags predating the icon workspace.
+ *
+ * @param {string[]} keys Commit-qualified paths validated by the catalog reader.
+ * @param {boolean} [optional] Allow a missing package manifest.
+ * @returns {(string | undefined)[]} UTF-8 contents with one result per input.
+ */
+function readReleaseBlobs(keys, optional = false) {
+  const results = [];
+  const limit = 8 * 1024 * 1024;
+  const batchSize = 64;
+  for (let start = 0; start < keys.length; start += batchSize) {
+    const batch = keys.slice(start, start + batchSize);
+    const output = execFileSync("git", ["cat-file", "--batch"], {
+      cwd: repositoryRoot,
+      input: batch.join("\n") + "\n",
+      maxBuffer: (limit + 128) * batch.length,
+    });
+    let offset = 0;
+    for (const key of batch) {
+      const newline = output.indexOf(10, offset);
+      requireCondition(newline !== -1, "Missing Git object header: " + key);
+      const header = output.toString("utf8", offset, newline);
+      offset = newline + 1;
+      if (optional && header === key + " missing") {
+        results.push(undefined);
+        continue;
+      }
+      const match = /^[a-f0-9]+ blob ([0-9]+)$/u.exec(header);
+      requireCondition(match && Number(match[1]) <= limit, "Invalid release blob: " + key);
+      const end = offset + Number(match[1]);
+      requireCondition(output[end] === 10, "Truncated release blob: " + key);
+      results.push(output.toString("utf8", offset, end));
+      offset = end + 1;
+    }
+    requireCondition(offset === output.length, "Unexpected Git batch output.");
+  }
+  return results;
+}
+
+/**
+ * Read historical catalog JSON directly from immutable Git objects.
+ * Only mapping generation and compatibility tests need this projection.
+ * @returns {object[][]} Historical records by release, oldest first.
+ */
+export function releaseCatalogs() {
+  const git = (...args) =>
+    execFileSync("git", args, {
+      cwd: repositoryRoot,
+      encoding: "utf8",
+      maxBuffer: 8 * 1024 * 1024,
+    }).trim();
+  const version = readRepositoryVersion(repositoryRoot);
+  const earlier = (tag) =>
+    /^\d+\.\d+\.\d+$/u.test(tag) && tag.localeCompare(version, "en", { numeric: true }) < 0;
+  const tags = git("tag", "--list", "--sort=version:refname").split("\n").filter(earlier);
+  const expected = git("log", "--format=%s", "--", "VERSION")
+    .split("\n")
+    .filter((s) => s.startsWith(":bookmark: "))
+    .map((s) => s.slice(11))
+    .filter(earlier);
+  verifyReleaseHistory(tags, expected, git("rev-parse", "--is-shallow-repository") === "true");
+  const root = relative(repositoryRoot, packageRoot).split(sep).join("/");
+  const commits = git("rev-parse", ...tags.map((tag) => "refs/tags/" + tag + "^{commit}")).split(
+    "\n",
+  );
+  requireCondition(
+    commits.length === tags.length && commits.every((commit) => /^[a-f0-9]+$/u.test(commit)),
+    "Invalid release commits.",
+  );
+  const packages = readReleaseBlobs(
+    commits.map((commit) => commit + ":" + root + "/package.json"),
+    true,
+  );
+  const releases = commits.flatMap((commit, index) => {
+    if (packages[index] === undefined) return [];
+    const pkg = JSON.parse(packages[index]);
+    const tag = tags[index];
+    if (pkg.name !== "@miaixz/icons" || pkg.version !== tag)
+      throw new Error("Unverified icon release " + tag);
+    return [{ tag, commit, base: commit + ":" + root + "/src/assets/" }];
+  });
+  const versions = readReleaseBlobs(releases.map(({ commit }) => commit + ":VERSION"));
+  const manifests = readReleaseBlobs(releases.map(({ base }) => base + "icons.json"));
+  return releases.map(({ tag, base }, index) => {
+    if (versions[index].trim() !== tag) throw new Error("Unverified icon release " + tag);
+    const { shards } = JSON.parse(manifests[index]);
+    requireCondition(Array.isArray(shards) && shards.length, "Missing release shards: " + tag);
+    const paths = shards.map((path) => {
+      if (typeof path !== "string" || !/^icons\/[a-f0-9]+-[a-f0-9]+\.json$/u.test(path))
+        throw new Error("Invalid release shard " + path);
+      return base + path;
+    });
+    const records = readReleaseBlobs(paths).flatMap((text, shard) => {
+      const { icons } = JSON.parse(text);
+      if (
+        !Array.isArray(icons) ||
+        !icons.length ||
+        icons.some((icon) => shardPathFor(icon.codepoint) !== shards[shard])
+      )
+        throw new Error("Invalid release shard " + shards[shard]);
+      return icons;
+    });
+    if (records.some((item, index) => item.codepoint !== FIRST_CODEPOINT + index))
+      throw new Error("Incomplete historical catalog: " + tag);
+    return records;
+  });
 }

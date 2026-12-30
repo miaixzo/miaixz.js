@@ -1,0 +1,4792 @@
+{
+  "icons": [
+    {
+      "name": "tumbleweed",
+      "codepoint": 989952,
+      "category": "nature",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "reverse",
+      "motion": {
+        "angle": -8.39,
+        "origin": "center",
+        "target": [
+          "top",
+          "near 12 11",
+          "right",
+          "left"
+        ]
+      }
+    },
+    {
+      "name": "tundra",
+      "codepoint": 989953,
+      "category": "nature",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "swing",
+      "motion": {
+        "angle": -10.14,
+        "origin": [
+          9.45,
+          5.9
+        ],
+        "target": [
+          "left",
+          "center"
+        ]
+      }
+    },
+    {
+      "name": "tuning-fork",
+      "codepoint": 989954,
+      "category": "media",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "shake",
+      "motion": [
+        {
+          "angle": 6,
+          "origin": [
+            11,
+            14
+          ],
+          "target": "body"
+        },
+        {
+          "angle": -6,
+          "origin": [
+            11,
+            14
+          ],
+          "target": [
+            "top",
+            "left"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tunnel",
+      "codepoint": 989955,
+      "category": "buildings",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "right",
+      "motion": {
+        "origin": [
+          12,
+          20
+        ],
+        "sx": 1.21,
+        "sy": 1.16,
+        "target": [
+          "center",
+          "near 8 16"
+        ]
+      }
+    },
+    {
+      "name": "tunnel-network",
+      "codepoint": 989956,
+      "category": "development",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "flow",
+      "motion": [
+        {
+          "scale": 1.21,
+          "target": "body"
+        },
+        {
+          "delay": 1,
+          "scale": 0.81,
+          "target": "right"
+        }
+      ]
+    },
+    {
+      "name": "tuple",
+      "codepoint": 989957,
+      "category": "development",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "split",
+      "motion": {
+        "origin": [
+          12,
+          11.95
+        ],
+        "sx": 1.15,
+        "target": [
+          "body",
+          "near 8 12"
+        ]
+      }
+    },
+    {
+      "name": "turban",
+      "codepoint": 989958,
+      "category": "lifestyle",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "swing",
+      "motion": {
+        "angle": -9.73,
+        "origin": [
+          12,
+          14.3
+        ],
+        "target": [
+          "smallest",
+          "top"
+        ]
+      }
+    },
+    {
+      "name": "turbine",
+      "codepoint": 989959,
+      "category": "industry",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "rotate",
+      "motion": {
+        "angle": -28,
+        "origin": "center"
+      }
+    },
+    {
+      "name": "turbulence",
+      "codepoint": 989960,
+      "category": "transport",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "shake",
+      "motion": {
+        "angle": 8.3,
+        "origin": [
+          14,
+          12
+        ],
+        "target": [
+          "right",
+          "top",
+          "bottom"
+        ]
+      }
+    },
+    {
+      "name": "turkey",
+      "codepoint": 989961,
+      "category": "animals",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "blink",
+      "motion": {
+        "origin": [
+          12.22,
+          9.5
+        ],
+        "sy": 0.35,
+        "target": [
+          "top",
+          "smallest"
+        ]
+      }
+    },
+    {
+      "name": "turnaround",
+      "codepoint": 989962,
+      "category": "time",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "rotate",
+      "motion": {
+        "angle": 7.81,
+        "origin": "center",
+        "target": [
+          "left",
+          "widest"
+        ]
+      }
+    },
+    {
+      "name": "turnip",
+      "codepoint": 989963,
+      "category": "food",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "swing",
+      "motion": {
+        "angle": -7.58,
+        "origin": [
+          10.15,
+          2.75
+        ],
+        "target": [
+          "top",
+          "bottom"
+        ]
+      }
+    },
+    {
+      "name": "turnstile",
+      "codepoint": 989964,
+      "category": "buildings",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "rotate",
+      "motion": {
+        "angle": 23,
+        "origin": [
+          11,
+          13
+        ],
+        "target": [
+          "right",
+          "left"
+        ]
+      },
+      "paint": {
+        "ink": [
+          "right",
+          "left",
+          "smallest"
+        ]
+      }
+    },
+    {
+      "name": "tutorial-tip",
+      "codepoint": 989965,
+      "category": "feedback",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "swing",
+      "motion": {
+        "angle": -17.38,
+        "origin": [
+          18.62,
+          16.75
+        ],
+        "target": [
+          "falling",
+          "rising"
+        ]
+      }
+    },
+    {
+      "name": "tutoring",
+      "codepoint": 989966,
+      "category": "education",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "blink",
+      "motion": [
+        {
+          "target": "near 8 8",
+          "y": 1.37
+        },
+        {
+          "delay": 2,
+          "target": "right",
+          "y": 0.94
+        }
+      ],
+      "paint": {
+        "ink": [
+          "near 8 8",
+          "right"
+        ]
+      }
+    },
+    {
+      "name": "tuxedo",
+      "codepoint": 989967,
+      "category": "lifestyle",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "glint",
+      "motion": {
+        "origin": "base",
+        "sy": 1.56,
+        "target": "bottom"
+      }
+    },
+    {
+      "name": "tween",
+      "codepoint": 989968,
+      "category": "media",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "swing",
+      "motion": {
+        "target": [
+          "left",
+          "near 12 8"
+        ],
+        "x": 1.82
+      }
+    },
+    {
+      "name": "tweezers",
+      "codepoint": 989969,
+      "category": "lifestyle",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "flex",
+      "motion": {
+        "origin": [
+          9.32,
+          17.48
+        ],
+        "sx": 0.86,
+        "target": [
+          "near 12 16",
+          "left"
+        ]
+      }
+    },
+    {
+      "name": "twig",
+      "codepoint": 989970,
+      "category": "nature",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "wave",
+      "motion": [
+        {
+          "angle": -21,
+          "origin": [
+            12,
+            9
+          ],
+          "target": "right"
+        },
+        {
+          "angle": 16,
+          "origin": [
+            12,
+            14
+          ],
+          "target": "left"
+        }
+      ]
+    },
+    {
+      "name": "twig-bud",
+      "codepoint": 989971,
+      "category": "nature",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "sprout",
+      "motion": {
+        "y": -1.82
+      }
+    },
+    {
+      "name": "twin-towers",
+      "codepoint": 989972,
+      "category": "buildings",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "split",
+      "motion": {
+        "origin": "center",
+        "sx": 1.11,
+        "target": [
+          "body",
+          "near 16 12"
+        ]
+      }
+    },
+    {
+      "name": "twins",
+      "codepoint": 989973,
+      "category": "people",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "join",
+      "motion": {
+        "origin": [
+          13.23,
+          12.2
+        ],
+        "sx": 0.89,
+        "target": [
+          "near 8 8",
+          "right"
+        ]
+      }
+    },
+    {
+      "name": "two-finger-tap",
+      "codepoint": 989974,
+      "category": "actions",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "depress",
+      "motion": {
+        "target": [
+          "center",
+          "widest"
+        ],
+        "y": 1.67
+      }
+    },
+    {
+      "name": "type-cast",
+      "codepoint": 989975,
+      "category": "development",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "push-right",
+      "motion": {
+        "target": [
+          "near 10 8",
+          "near 10 6"
+        ],
+        "x": 1.43
+      }
+    },
+    {
+      "name": "type-inference",
+      "codepoint": 989976,
+      "category": "development",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "focus",
+      "motion": {
+        "origin": [
+          12,
+          9.65
+        ],
+        "sx": 0.9,
+        "target": [
+          "near 6 10",
+          "near 18 10"
+        ]
+      }
+    },
+    {
+      "name": "typewriter",
+      "codepoint": 989977,
+      "category": "devices",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "type",
+      "motion": [
+        {
+          "target": "near 6 14",
+          "y": 1.24
+        },
+        {
+          "delay": 1,
+          "target": "near 10 14",
+          "y": 1.24
+        },
+        {
+          "delay": 2,
+          "target": [
+            "body",
+            "near 12 8",
+            "top"
+          ],
+          "x": 1.53
+        }
+      ],
+      "paint": {
+        "ink": [
+          "body",
+          "near 12 8",
+          "top"
+        ]
+      }
+    },
+    {
+      "name": "typing-indicator",
+      "codepoint": 989978,
+      "category": "communication",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "light",
+      "motion": [
+        {
+          "target": "near 7 10",
+          "y": -2.8
+        },
+        {
+          "delay": 1,
+          "target": "near 13 10",
+          "y": -2.8
+        },
+        {
+          "delay": 2,
+          "target": "near 19 10",
+          "y": -2.8
+        }
+      ]
+    },
+    {
+      "name": "tyrannosaur",
+      "codepoint": 989979,
+      "category": "animals",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "jump",
+      "motion": {
+        "angle": 10,
+        "origin": [
+          10.5,
+          9.6
+        ],
+        "target": [
+          "top",
+          "right",
+          "near 17 10",
+          "near 11 5",
+          "near 15 5"
+        ]
+      },
+      "paint": {
+        "ink": [
+          "near 15 5",
+          "near 17 10",
+          "near 14 14",
+          "bottom"
+        ]
+      }
+    },
+    {
+      "name": "u-turn",
+      "codepoint": 989980,
+      "category": "navigation",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "reverse",
+      "motion": [
+        {
+          "origin": "cap",
+          "sy": 1.15,
+          "target": "near 17 16"
+        },
+        {
+          "target": [
+            "near 15 18",
+            "right"
+          ],
+          "y": 1.65
+        }
+      ],
+      "paint": {
+        "ink": [
+          "near 15 18",
+          "right"
+        ]
+      }
+    },
+    {
+      "name": "ufo",
+      "codepoint": 989981,
+      "category": "entertainment",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "rise",
+      "motion": [
+        {
+          "target": [
+            "body",
+            "top",
+            "left",
+            "near 14 14",
+            "right"
+          ],
+          "y": -1.48
+        },
+        {
+          "delay": 1,
+          "origin": [
+            12,
+            19
+          ],
+          "sx": 0.75,
+          "target": "bottom"
+        }
+      ],
+      "paint": {
+        "ink": [
+          "top",
+          "left",
+          "near 14 14",
+          "right"
+        ]
+      }
+    },
+    {
+      "name": "ukulele",
+      "codepoint": 989982,
+      "category": "media",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "flex",
+      "motion": {
+        "angle": 14.31,
+        "origin": [
+          10,
+          13
+        ],
+        "target": [
+          "near 16 8",
+          "right"
+        ]
+      }
+    },
+    {
+      "name": "ultrasound",
+      "codepoint": 989983,
+      "category": "health",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "sound",
+      "motion": {
+        "origin": [
+          11.28,
+          9.93
+        ],
+        "scale": 1.22,
+        "target": [
+          "center",
+          "top"
+        ]
+      }
+    },
+    {
+      "name": "ultrawide",
+      "codepoint": 989984,
+      "category": "devices",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "widen",
+      "motion": [
+        {
+          "origin": [
+            12,
+            10
+          ],
+          "sx": 1.14,
+          "target": "body"
+        },
+        {
+          "target": "left",
+          "x": -1.19
+        }
+      ],
+      "paint": {
+        "ink": [
+          "body",
+          "left"
+        ]
+      }
+    },
+    {
+      "name": "unavailable",
+      "codepoint": 989985,
+      "category": "feedback",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "slash",
+      "motion": {
+        "origin": [
+          9,
+          10
+        ],
+        "scale": 0.74,
+        "target": "left"
+      }
+    },
+    {
+      "name": "unconformity",
+      "codepoint": 989986,
+      "category": "science",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "flex",
+      "motion": {
+        "target": [
+          "left",
+          "near 12 14"
+        ],
+        "y": -1.5
+      }
+    },
+    {
+      "name": "underpass",
+      "codepoint": 989987,
+      "category": "transport",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "fall",
+      "motion": {
+        "origin": [
+          12,
+          19
+        ],
+        "sx": 0.76,
+        "target": [
+          "falling",
+          "tallest"
+        ]
+      },
+      "paint": {
+        "ink": [
+          "bottom",
+          "falling",
+          "tallest"
+        ]
+      }
+    },
+    {
+      "name": "understory",
+      "codepoint": 989988,
+      "category": "nature",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "sprout",
+      "motion": {
+        "origin": [
+          12,
+          21.75
+        ],
+        "sy": 1.1,
+        "target": [
+          "widest",
+          "near 8 8",
+          "near 8 16"
+        ]
+      }
+    },
+    {
+      "name": "underwear",
+      "codepoint": 989989,
+      "category": "lifestyle",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "widen",
+      "motion": {
+        "origin": [
+          12.08,
+          12
+        ],
+        "sx": 1.1,
+        "target": [
+          "left",
+          "right"
+        ]
+      }
+    },
+    {
+      "name": "unicast",
+      "codepoint": 989990,
+      "category": "development",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "right",
+      "motion": {
+        "target": [
+          "bottom",
+          "left",
+          "right"
+        ],
+        "x": 1.82
+      }
+    },
+    {
+      "name": "unicorn",
+      "codepoint": 989991,
+      "category": "entertainment",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "nod",
+      "motion": {
+        "angle": 10.94,
+        "origin": [
+          8.15,
+          8
+        ],
+        "target": [
+          "bottom",
+          "near 8 12"
+        ]
+      }
+    },
+    {
+      "name": "unicycle",
+      "codepoint": 989992,
+      "category": "transport",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "rotate",
+      "motion": {
+        "angle": 24,
+        "origin": [
+          12,
+          15
+        ],
+        "target": [
+          "body",
+          "right",
+          "left"
+        ]
+      }
+    },
+    {
+      "name": "union",
+      "codepoint": 989993,
+      "category": "science",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "join",
+      "motion": {
+        "origin": [
+          12,
+          8.28
+        ],
+        "sx": 0.9,
+        "target": [
+          "left",
+          "right"
+        ]
+      }
+    },
+    {
+      "name": "unique-index",
+      "codepoint": 989994,
+      "category": "data",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "light",
+      "motion": {
+        "origin": [
+          15.75,
+          12.93
+        ],
+        "scale": 1.17,
+        "target": [
+          "near 16 16",
+          "center"
+        ]
+      }
+    },
+    {
+      "name": "unit-cube",
+      "codepoint": 989995,
+      "category": "education",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "rotate",
+      "motion": {
+        "angle": 9.51,
+        "origin": "center",
+        "target": [
+          "top",
+          "left",
+          "near 6 6"
+        ]
+      }
+    },
+    {
+      "name": "unit-test",
+      "codepoint": 989996,
+      "category": "development",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "check",
+      "motion": {
+        "origin": [
+          14.85,
+          9.18
+        ],
+        "scale": 1.21,
+        "target": [
+          "top",
+          "right"
+        ]
+      }
+    },
+    {
+      "name": "unmount",
+      "codepoint": 989997,
+      "category": "actions",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "lift",
+      "motion": {
+        "target": [
+          "left",
+          "falling",
+          "center"
+        ],
+        "y": -1.61
+      }
+    },
+    {
+      "name": "unpair",
+      "codepoint": 989998,
+      "category": "actions",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "split",
+      "motion": {
+        "origin": [
+          17.6,
+          12.05
+        ],
+        "sx": 1.26,
+        "target": [
+          "center",
+          "right"
+        ]
+      }
+    },
+    {
+      "name": "unpublish",
+      "codepoint": 989999,
+      "category": "actions",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "drop",
+      "motion": 1.79
+    },
+    {
+      "name": "unread-divider",
+      "codepoint": 990000,
+      "category": "communication",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "lines",
+      "motion": {
+        "origin": [
+          12,
+          12.93
+        ],
+        "sx": 1.11,
+        "target": "center"
+      }
+    },
+    {
+      "name": "unsaved",
+      "codepoint": 990001,
+      "category": "feedback",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "shake",
+      "motion": [
+        {
+          "scale": 1.58,
+          "target": "bottom"
+        },
+        {
+          "delay": 1,
+          "target": [
+            "right",
+            "center"
+          ],
+          "x": 1.15,
+          "y": -1.37
+        }
+      ]
+    },
+    {
+      "name": "unsubscribe",
+      "codepoint": 990002,
+      "category": "communication",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "split",
+      "motion": {
+        "target": "near 16 16",
+        "y": 1.17
+      }
+    },
+    {
+      "name": "unsupported",
+      "codepoint": 990003,
+      "category": "feedback",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "narrow",
+      "motion": {
+        "origin": [
+          11.28,
+          12.97
+        ],
+        "sx": 0.89,
+        "target": [
+          "bottom",
+          "left",
+          "right"
+        ]
+      }
+    },
+    {
+      "name": "uphill",
+      "codepoint": 990004,
+      "category": "navigation",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "swing",
+      "motion": {
+        "target": [
+          "left",
+          "top",
+          "smallest"
+        ],
+        "x": 1.36,
+        "y": -1.36
+      }
+    },
+    {
+      "name": "upload-failed",
+      "codepoint": 990005,
+      "category": "feedback",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "slash",
+      "motion": {
+        "angle": 23,
+        "origin": [
+          17,
+          16
+        ],
+        "target": [
+          "ascending 16 16",
+          "descending 16 16"
+        ]
+      }
+    },
+    {
+      "name": "upright",
+      "codepoint": 990006,
+      "category": "commerce",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "rise",
+      "motion": {
+        "target": [
+          "near 8 12",
+          "right"
+        ],
+        "y": -1.82
+      }
+    },
+    {
+      "name": "ups",
+      "codepoint": 990007,
+      "category": "devices",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "fill",
+      "motion": {
+        "origin": [
+          11.1,
+          10.2
+        ],
+        "sy": 1.36,
+        "target": [
+          "left",
+          "right"
+        ]
+      }
+    },
+    {
+      "name": "uptime",
+      "codepoint": 990008,
+      "category": "development",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "lift",
+      "motion": {
+        "origin": [
+          7.35,
+          21.35
+        ],
+        "sy": 1.1,
+        "target": [
+          "smallest",
+          "left"
+        ]
+      }
+    },
+    {
+      "name": "urchin",
+      "codepoint": 990009,
+      "category": "animals",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "glint",
+      "motion": {
+        "angle": 12,
+        "origin": "center",
+        "target": "details"
+      }
+    },
+    {
+      "name": "url-fragment",
+      "codepoint": 990010,
+      "category": "development",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "light",
+      "motion": {
+        "target": "bottom",
+        "x": 1.82
+      }
+    },
+    {
+      "name": "usb-a-port",
+      "codepoint": 990011,
+      "category": "devices",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "push-right",
+      "motion": {
+        "target": [
+          "right",
+          "left"
+        ],
+        "x": 1.48
+      }
+    },
+    {
+      "name": "usb-b-port",
+      "codepoint": 990012,
+      "category": "devices",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "depress",
+      "motion": {
+        "sx": 0.61,
+        "target": "center"
+      }
+    },
+    {
+      "name": "usb-hub",
+      "codepoint": 990013,
+      "category": "devices",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "flow",
+      "motion": {
+        "target": "near 14 10",
+        "y": -2.08
+      },
+      "paint": {
+        "ink": [
+          "near 14 10",
+          "top",
+          "near 8 8"
+        ]
+      }
+    },
+    {
+      "name": "user-delegate",
+      "codepoint": 990014,
+      "category": "people",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "push-right",
+      "motion": {
+        "angle": 12,
+        "origin": [
+          16,
+          16
+        ],
+        "target": [
+          "right",
+          "smallest"
+        ]
+      }
+    },
+    {
+      "name": "user-switch",
+      "codepoint": 990015,
+      "category": "people",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "sort",
+      "motion": {
+        "target": [
+          "bottom",
+          "falling",
+          "right"
+        ],
+        "x": 1.52
+      }
+    },
+    {
+      "name": "utc",
+      "codepoint": 990016,
+      "category": "time",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "dial",
+      "motion": {
+        "angle": 30,
+        "origin": [
+          12,
+          11
+        ],
+        "target": [
+          "top",
+          "right"
+        ]
+      }
+    },
+    {
+      "name": "uterus",
+      "codepoint": 990017,
+      "category": "health",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "breathe",
+      "motion": {
+        "origin": [
+          9.28,
+          11.32
+        ],
+        "sx": 1.15,
+        "target": [
+          "tallest",
+          "near 4 8"
+        ]
+      }
+    },
+    {
+      "name": "utility-knife",
+      "codepoint": 990018,
+      "category": "tools",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "draw",
+      "motion": {
+        "target": "center",
+        "x": 1.62,
+        "y": -1.34
+      }
+    },
+    {
+      "name": "utility-room",
+      "codepoint": 990019,
+      "category": "buildings",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "depress",
+      "motion": [
+        {
+          "target": "near 6 14",
+          "y": -1.44
+        },
+        {
+          "delay": 1,
+          "origin": [
+            5,
+            11
+          ],
+          "sx": 0.73,
+          "target": "near 8 12"
+        }
+      ]
+    },
+    {
+      "name": "uv-index",
+      "codepoint": 990020,
+      "category": "nature",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "dial",
+      "motion": {
+        "origin": [
+          9,
+          9
+        ],
+        "scale": 1.22,
+        "target": [
+          "left",
+          "top"
+        ]
+      },
+      "paint": {
+        "ink": [
+          "body",
+          "left",
+          "top"
+        ]
+      }
+    },
+    {
+      "name": "uv-seam",
+      "codepoint": 990021,
+      "category": "editing",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "draw",
+      "motion": {
+        "target": "near 8 12",
+        "y": 1.5
+      }
+    },
+    {
+      "name": "uv-unwrap",
+      "codepoint": 990022,
+      "category": "editing",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "split",
+      "motion": {
+        "origin": [
+          9.22,
+          12
+        ],
+        "sx": 1.56,
+        "target": "left"
+      }
+    },
+    {
+      "name": "vacation",
+      "codepoint": 990023,
+      "category": "time",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "lift",
+      "motion": {
+        "target": [
+          "left",
+          "center"
+        ],
+        "y": -1.82
+      }
+    },
+    {
+      "name": "vacation-reply",
+      "codepoint": 990024,
+      "category": "communication",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "left",
+      "motion": {
+        "target": [
+          "center",
+          "near 8 16",
+          "near 8 8"
+        ],
+        "x": -1.82
+      }
+    },
+    {
+      "name": "vaccine",
+      "codepoint": 990025,
+      "category": "health",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "drop",
+      "motion": {
+        "target": [
+          "center",
+          "near 8 16"
+        ],
+        "y": 1.59
+      }
+    },
+    {
+      "name": "vacuum",
+      "codepoint": 990026,
+      "category": "devices",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "rotate",
+      "motion": {
+        "angle": -8,
+        "origin": [
+          11,
+          17
+        ],
+        "target": "right"
+      }
+    },
+    {
+      "name": "vacuum-form",
+      "codepoint": 990027,
+      "category": "industry",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "breathe",
+      "motion": {
+        "origin": [
+          12,
+          4
+        ],
+        "sy": 1.25,
+        "target": [
+          "near 8 8",
+          "near 16 8",
+          "smallest"
+        ]
+      }
+    },
+    {
+      "name": "vacuum-pump",
+      "codepoint": 990028,
+      "category": "industry",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "depress",
+      "motion": {
+        "target": "right",
+        "y": 1.17
+      }
+    },
+    {
+      "name": "valentine",
+      "codepoint": 990029,
+      "category": "entertainment",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "pulse",
+      "motion": {
+        "origin": [
+          12.12,
+          12.3
+        ],
+        "scale": 1.15,
+        "target": [
+          "near 16 16",
+          "near 16 8",
+          "bottom"
+        ]
+      }
+    },
+    {
+      "name": "validation-inline",
+      "codepoint": 990030,
+      "category": "feedback",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "check",
+      "motion": {
+        "origin": [
+          13.08,
+          15.05
+        ],
+        "scale": 1.28,
+        "target": [
+          "right",
+          "left"
+        ]
+      }
+    },
+    {
+      "name": "validity",
+      "codepoint": 990031,
+      "category": "time",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "check",
+      "motion": {
+        "angle": 10.94,
+        "origin": [
+          14.93,
+          10.32
+        ],
+        "target": [
+          "right",
+          "top"
+        ]
+      }
+    },
+    {
+      "name": "valley",
+      "codepoint": 990032,
+      "category": "nature",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "narrow",
+      "motion": {
+        "origin": [
+          10.77,
+          16.07
+        ],
+        "sx": 1.16,
+        "target": [
+          "widest",
+          "center"
+        ]
+      }
+    },
+    {
+      "name": "vampire",
+      "codepoint": 990033,
+      "category": "entertainment",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "blink",
+      "motion": [
+        {
+          "sy": 0.4,
+          "target": [
+            "near 14 12",
+            "near 8 12"
+          ]
+        },
+        {
+          "delay": 1,
+          "origin": [
+            12,
+            17
+          ],
+          "sy": 1.44,
+          "target": [
+            "near 8 16",
+            "bottom"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "vanilla",
+      "codepoint": 990034,
+      "category": "food",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "sprout",
+      "motion": {
+        "origin": [
+          14.82,
+          18.1
+        ],
+        "sy": 1.3,
+        "target": [
+          "right",
+          "near 12 16"
+        ]
+      }
+    },
+    {
+      "name": "variable-resistor",
+      "codepoint": 990035,
+      "category": "devices",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "dial",
+      "motion": {
+        "target": [
+          "body",
+          "top",
+          "smallest"
+        ],
+        "x": -1.29,
+        "y": 1.26
+      }
+    },
+    {
+      "name": "variance",
+      "codepoint": 990036,
+      "category": "data",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "draw",
+      "motion": {
+        "origin": [
+          15,
+          18
+        ],
+        "sy": 1.22,
+        "target": [
+          "near 10 12",
+          "near 18 8",
+          "near 15 15"
+        ]
+      },
+      "paint": {
+        "ink": [
+          "near 10 12",
+          "near 18 8"
+        ]
+      }
+    },
+    {
+      "name": "variant",
+      "codepoint": 990037,
+      "category": "editing",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "sort",
+      "motion": {
+        "target": "top",
+        "x": -1.51
+      }
+    },
+    {
+      "name": "vase",
+      "codepoint": 990038,
+      "category": "lifestyle",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "swing",
+      "motion": {
+        "angle": 7.56,
+        "origin": [
+          12,
+          18
+        ],
+        "target": [
+          "widest",
+          "left"
+        ]
+      }
+    },
+    {
+      "name": "vector",
+      "codepoint": 990039,
+      "category": "science",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "flow",
+      "motion": {
+        "origin": [
+          5,
+          20
+        ],
+        "scale": 0.79,
+        "target": [
+          "body",
+          "top",
+          "right"
+        ]
+      }
+    },
+    {
+      "name": "vector-embedding",
+      "codepoint": 990040,
+      "category": "development",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "shake",
+      "motion": [
+        {
+          "angle": -8,
+          "origin": [
+            4,
+            20
+          ],
+          "target": [
+            "near 8 12",
+            "top"
+          ]
+        },
+        {
+          "angle": 6,
+          "origin": [
+            4,
+            20
+          ],
+          "target": [
+            "body",
+            "right"
+          ]
+        }
+      ],
+      "paint": {
+        "ink": [
+          "top",
+          "right"
+        ]
+      }
+    },
+    {
+      "name": "vector-map",
+      "codepoint": 990041,
+      "category": "navigation",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "flow",
+      "motion": {
+        "origin": [
+          9.6,
+          20
+        ],
+        "sy": 1.12,
+        "target": [
+          "near 8 20",
+          "near 12 8"
+        ]
+      }
+    },
+    {
+      "name": "vector-store",
+      "codepoint": 990042,
+      "category": "data",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "draw",
+      "motion": {
+        "target": [
+          "tallest",
+          "near 16 16",
+          "right"
+        ],
+        "x": 1.7,
+        "y": -1.51
+      }
+    },
+    {
+      "name": "vectorscope",
+      "codepoint": 990043,
+      "category": "media",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "rotate",
+      "motion": {
+        "angle": -7.81,
+        "origin": "center",
+        "target": [
+          "center",
+          "right",
+          "left"
+        ]
+      }
+    },
+    {
+      "name": "vein",
+      "codepoint": 990044,
+      "category": "health",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "flow",
+      "motion": {
+        "angle": 12,
+        "origin": [
+          12,
+          9
+        ],
+        "target": [
+          "body",
+          "near 12 8"
+        ]
+      }
+    },
+    {
+      "name": "vending-machine",
+      "codepoint": 990045,
+      "category": "devices",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "depress",
+      "motion": [
+        {
+          "target": "smallest",
+          "y": 1.86
+        },
+        {
+          "delay": 2,
+          "sx": 0.66,
+          "target": "near 12 16"
+        }
+      ]
+    },
+    {
+      "name": "venn",
+      "codepoint": 990046,
+      "category": "shapes",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "orbit",
+      "motion": {
+        "origin": [
+          13.2,
+          12
+        ],
+        "scale": 0.82
+      }
+    },
+    {
+      "name": "ventilator",
+      "codepoint": 990047,
+      "category": "health",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "rotate",
+      "motion": [
+        {
+          "sy": 0.69,
+          "target": "left"
+        },
+        {
+          "delay": 1,
+          "origin": [
+            14,
+            14
+          ],
+          "sx": 1.13,
+          "target": [
+            "right",
+            "top"
+          ]
+        }
+      ],
+      "paint": {
+        "ink": [
+          "left",
+          "top"
+        ]
+      }
+    },
+    {
+      "name": "ventilator-bag",
+      "codepoint": 990048,
+      "category": "health",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "breathe",
+      "motion": {
+        "target": "right",
+        "y": 1.79
+      }
+    },
+    {
+      "name": "ventriloquist",
+      "codepoint": 990049,
+      "category": "entertainment",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "sound",
+      "motion": {
+        "origin": [
+          11.98,
+          13.78
+        ],
+        "sy": 0.35,
+        "target": [
+          "center",
+          "bottom"
+        ]
+      }
+    },
+    {
+      "name": "verified-identity",
+      "codepoint": 990050,
+      "category": "feedback",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "protect",
+      "motion": {
+        "target": [
+          "right",
+          "bottom"
+        ],
+        "x": 1.21,
+        "y": -1.36
+      }
+    },
+    {
+      "name": "verifying",
+      "codepoint": 990051,
+      "category": "feedback",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "focus",
+      "motion": {
+        "origin": [
+          9.95,
+          9.95
+        ],
+        "scale": 1.2,
+        "target": "body"
+      }
+    },
+    {
+      "name": "version-pin",
+      "codepoint": 990052,
+      "category": "development",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "pinpoint",
+      "motion": {
+        "target": "near 14 8",
+        "y": 1.28
+      }
+    },
+    {
+      "name": "versus",
+      "codepoint": 990053,
+      "category": "entertainment",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "join",
+      "motion": {
+        "origin": [
+          12,
+          9.22
+        ],
+        "sx": 0.9,
+        "target": [
+          "left",
+          "widest"
+        ]
+      }
+    },
+    {
+      "name": "vertex",
+      "codepoint": 990054,
+      "category": "editing",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "flex",
+      "motion": {
+        "angle": -12.59,
+        "origin": [
+          12,
+          5
+        ],
+        "target": "right"
+      }
+    },
+    {
+      "name": "vertex-select",
+      "codepoint": 990055,
+      "category": "editing",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "light",
+      "motion": {
+        "scale": 1.49,
+        "target": "bottom"
+      }
+    },
+    {
+      "name": "vertical-text",
+      "codepoint": 990056,
+      "category": "editing",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "drop",
+      "motion": {
+        "target": [
+          "top",
+          "near 16 8"
+        ],
+        "y": 1.38
+      }
+    },
+    {
+      "name": "vet",
+      "codepoint": 990057,
+      "category": "people",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "nod",
+      "motion": {
+        "angle": 12.02,
+        "origin": [
+          13.03,
+          15.68
+        ],
+        "target": [
+          "widest",
+          "near 16 16",
+          "bottom"
+        ]
+      }
+    },
+    {
+      "name": "vga",
+      "codepoint": 990058,
+      "category": "devices",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "light",
+      "motion": {
+        "origin": [
+          12.95,
+          11.1
+        ],
+        "scale": 1.45,
+        "target": [
+          "center",
+          "near 16 12"
+        ]
+      }
+    },
+    {
+      "name": "vial",
+      "codepoint": 990059,
+      "category": "health",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "pour",
+      "motion": {
+        "origin": [
+          10.18,
+          14.75
+        ],
+        "sx": 1.15,
+        "target": [
+          "near 10 14",
+          "smallest"
+        ]
+      }
+    },
+    {
+      "name": "vibrance",
+      "codepoint": 990060,
+      "category": "editing",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "glint",
+      "motion": {
+        "origin": [
+          12,
+          21.3
+        ],
+        "sy": 1.56,
+        "target": "bottom"
+      }
+    },
+    {
+      "name": "vibration-meter",
+      "codepoint": 990061,
+      "category": "tools",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "shake",
+      "motion": {
+        "origin": [
+          12,
+          13
+        ],
+        "sy": 1.42
+      }
+    },
+    {
+      "name": "video-conference",
+      "codepoint": 990062,
+      "category": "communication",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "light",
+      "motion": {
+        "origin": [
+          18.2,
+          13.3
+        ],
+        "scale": 1.36,
+        "target": [
+          "bottom",
+          "near 16 12"
+        ]
+      }
+    },
+    {
+      "name": "video-doorbell",
+      "codepoint": 990063,
+      "category": "devices",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "swing",
+      "motion": {
+        "scale": 0.7,
+        "target": "bottom"
+      }
+    },
+    {
+      "name": "video-message",
+      "codepoint": 990064,
+      "category": "communication",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "leaf",
+      "motion": {
+        "target": "center",
+        "x": 1.57
+      }
+    },
+    {
+      "name": "video-timeline",
+      "codepoint": 990065,
+      "category": "media",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "push-right",
+      "motion": {
+        "target": "center",
+        "x": 2.74
+      },
+      "paint": {
+        "ink": [
+          "center",
+          "falling"
+        ]
+      }
+    },
+    {
+      "name": "view-bookmark",
+      "codepoint": 990066,
+      "category": "actions",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "pinpoint",
+      "motion": {
+        "target": "left",
+        "y": 1.82
+      }
+    },
+    {
+      "name": "viewport",
+      "codepoint": 990067,
+      "category": "interface",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "zoom",
+      "motion": {
+        "origin": [
+          11.12,
+          6.55
+        ],
+        "sx": 1.56,
+        "target": "top"
+      }
+    },
+    {
+      "name": "viewshed",
+      "codepoint": 990068,
+      "category": "navigation",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "point",
+      "motion": {
+        "origin": [
+          11.97,
+          11.8
+        ],
+        "sx": 1.1,
+        "target": [
+          "tallest",
+          "top",
+          "right"
+        ]
+      }
+    },
+    {
+      "name": "vignette",
+      "codepoint": 990069,
+      "category": "editing",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "iris",
+      "motion": {
+        "scale": 0.74,
+        "target": "body"
+      }
+    },
+    {
+      "name": "vinegar",
+      "codepoint": 990070,
+      "category": "food",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "pour",
+      "motion": {
+        "angle": -7.56,
+        "origin": [
+          6,
+          18
+        ],
+        "target": "all"
+      },
+      "paint": {
+        "ink": [
+          "left",
+          "near 12 8"
+        ]
+      }
+    },
+    {
+      "name": "vineyard",
+      "codepoint": 990071,
+      "category": "buildings",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "flex",
+      "motion": {
+        "target": [
+          "left",
+          "right"
+        ],
+        "y": -1.21
+      }
+    },
+    {
+      "name": "vintage-car",
+      "codepoint": 990072,
+      "category": "transport",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "drive",
+      "motion": [
+        {
+          "target": [
+            "body",
+            "tallest",
+            "left",
+            "near 8 12",
+            "right",
+            "near 18 10",
+            "top",
+            "smallest"
+          ],
+          "x": 1.65
+        },
+        {
+          "angle": 17.19,
+          "origin": [
+            7.35,
+            17.35
+          ],
+          "target": "near 8 16",
+          "x": 1.65
+        },
+        {
+          "angle": 17.27,
+          "origin": [
+            16.42,
+            17.35
+          ],
+          "target": "near 16 16",
+          "x": 1.65
+        }
+      ],
+      "paint": {
+        "ink": [
+          "near 8 16",
+          "near 16 16"
+        ]
+      }
+    },
+    {
+      "name": "violin",
+      "codepoint": 990073,
+      "category": "media",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "flex",
+      "motion": {
+        "angle": -10.62,
+        "origin": "center",
+        "target": [
+          "center",
+          "near 14 10"
+        ]
+      }
+    },
+    {
+      "name": "violin-plot",
+      "codepoint": 990074,
+      "category": "data",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "wave",
+      "motion": {
+        "origin": [
+          13,
+          12
+        ],
+        "sx": 0.66,
+        "target": [
+          "body",
+          "left",
+          "right",
+          "near 15.5 12.5"
+        ]
+      }
+    },
+    {
+      "name": "virtual-background",
+      "codepoint": 990075,
+      "category": "communication",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "iris",
+      "motion": [
+        {
+          "origin": [
+            12,
+            18
+          ],
+          "sy": 1.13,
+          "target": [
+            "near 11 12",
+            "right",
+            "near 16 12",
+            "near 14 12"
+          ]
+        },
+        {
+          "target": "left",
+          "x": 1.85
+        }
+      ]
+    },
+    {
+      "name": "virtual-card",
+      "codepoint": 990076,
+      "category": "commerce",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "push-right",
+      "motion": {
+        "target": [
+          "right",
+          "bottom"
+        ],
+        "x": 1.71
+      }
+    },
+    {
+      "name": "virtual-list",
+      "codepoint": 990077,
+      "category": "interface",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "fall",
+      "motion": {
+        "target": [
+          "near 8 12",
+          "left"
+        ],
+        "y": 1.41
+      }
+    },
+    {
+      "name": "virtual-machine",
+      "codepoint": 990078,
+      "category": "development",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "depress",
+      "motion": {
+        "target": "right",
+        "y": 1.16
+      }
+    },
+    {
+      "name": "virus",
+      "codepoint": 990079,
+      "category": "science",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "rotate",
+      "motion": {
+        "angle": 13.33,
+        "origin": "center",
+        "target": [
+          "center",
+          "near 6 6",
+          "top"
+        ]
+      }
+    },
+    {
+      "name": "visa",
+      "codepoint": 990080,
+      "category": "transport",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "check",
+      "motion": {
+        "angle": 16.13,
+        "origin": [
+          12.38,
+          13.5
+        ],
+        "target": [
+          "bottom",
+          "right"
+        ]
+      }
+    },
+    {
+      "name": "vise",
+      "codepoint": 990081,
+      "category": "tools",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "narrow",
+      "motion": {
+        "target": [
+          "bottom",
+          "tallest"
+        ],
+        "x": -1.82
+      }
+    },
+    {
+      "name": "vision-test",
+      "codepoint": 990082,
+      "category": "health",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "blink",
+      "motion": {
+        "target": "falling",
+        "x": 2.01
+      }
+    },
+    {
+      "name": "visit-history",
+      "codepoint": 990083,
+      "category": "navigation",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "rotate",
+      "motion": {
+        "angle": -46,
+        "origin": "center",
+        "target": [
+          "near 14 12",
+          "smallest"
+        ]
+      }
+    },
+    {
+      "name": "visitor",
+      "codepoint": 990084,
+      "category": "people",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "right",
+      "motion": {
+        "target": [
+          "widest",
+          "right",
+          "smallest"
+        ],
+        "x": 1.82
+      }
+    },
+    {
+      "name": "visual-alert",
+      "codepoint": 990085,
+      "category": "feedback",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "glint",
+      "motion": [
+        {
+          "target": "center",
+          "y": -1.18
+        },
+        {
+          "delay": 1,
+          "scale": 1.42,
+          "target": "smallest"
+        }
+      ]
+    },
+    {
+      "name": "visual-inspect",
+      "codepoint": 990086,
+      "category": "industry",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "focus",
+      "motion": {
+        "origin": [
+          11,
+          9.3
+        ],
+        "scale": 1.31,
+        "target": "body"
+      }
+    },
+    {
+      "name": "vlan",
+      "codepoint": 990087,
+      "category": "development",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "flow",
+      "motion": {
+        "target": "center",
+        "y": 1.89
+      }
+    },
+    {
+      "name": "vocabulary",
+      "codepoint": 990088,
+      "category": "education",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "light",
+      "motion": {
+        "target": [
+          "right",
+          "smallest"
+        ],
+        "x": 1.81
+      }
+    },
+    {
+      "name": "vocal-isolate",
+      "codepoint": 990089,
+      "category": "media",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "join",
+      "motion": {
+        "origin": [
+          12,
+          12.03
+        ],
+        "sx": 0.9,
+        "target": [
+          "bottom",
+          "top"
+        ]
+      }
+    },
+    {
+      "name": "voice-bridge",
+      "codepoint": 990090,
+      "category": "communication",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "sound",
+      "motion": {
+        "origin": [
+          14.1,
+          14.85
+        ],
+        "sy": 1.19,
+        "target": [
+          "center",
+          "widest"
+        ]
+      }
+    },
+    {
+      "name": "voice-menu",
+      "codepoint": 990091,
+      "category": "communication",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "flow",
+      "motion": [
+        {
+          "origin": [
+            14,
+            4
+          ],
+          "sx": 0.57,
+          "target": "top"
+        },
+        {
+          "delay": 1,
+          "origin": [
+            14,
+            9
+          ],
+          "sx": 0.72,
+          "target": "near 16 8"
+        },
+        {
+          "delay": 2,
+          "origin": [
+            14,
+            15
+          ],
+          "sx": 0.62,
+          "target": "near 16 16"
+        }
+      ]
+    },
+    {
+      "name": "voiceprint",
+      "codepoint": 990092,
+      "category": "security",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "sound",
+      "motion": [
+        {
+          "origin": [
+            12.03,
+            21.35
+          ],
+          "sy": 1.17,
+          "target": "bottom"
+        },
+        {
+          "origin": [
+            7.22,
+            16.6
+          ],
+          "sy": 0.79,
+          "target": "left"
+        }
+      ]
+    },
+    {
+      "name": "volcano",
+      "codepoint": 990093,
+      "category": "nature",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "steam",
+      "motion": {
+        "target": [
+          "near 14 10",
+          "center"
+        ],
+        "y": -1.5
+      }
+    },
+    {
+      "name": "volume-mount",
+      "codepoint": 990094,
+      "category": "development",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "lift",
+      "motion": {
+        "target": [
+          "smallest",
+          "top"
+        ],
+        "y": -1.82
+      }
+    },
+    {
+      "name": "volumetric-flask",
+      "codepoint": 990095,
+      "category": "science",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "breathe",
+      "motion": {
+        "sx": 0.85,
+        "target": "widest",
+        "y": -1.38
+      }
+    },
+    {
+      "name": "volunteer",
+      "codepoint": 990096,
+      "category": "people",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "lift",
+      "motion": {
+        "target": [
+          "widest",
+          "right"
+        ],
+        "y": -1.71
+      }
+    },
+    {
+      "name": "vomit",
+      "codepoint": 990097,
+      "category": "health",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "flex",
+      "motion": {
+        "target": [
+          "near 10 14",
+          "rising"
+        ],
+        "y": 1.5
+      }
+    },
+    {
+      "name": "voronoi",
+      "codepoint": 990098,
+      "category": "shapes",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "flow",
+      "motion": {
+        "origin": "center",
+        "sx": 0.77
+      }
+    },
+    {
+      "name": "voting-group",
+      "codepoint": 990099,
+      "category": "people",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "check",
+      "motion": [
+        {
+          "target": "right",
+          "y": 1.17
+        },
+        {
+          "target": "top",
+          "y": -1.17
+        }
+      ]
+    },
+    {
+      "name": "voucher",
+      "codepoint": 990100,
+      "category": "commerce",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "pinpoint",
+      "motion": {
+        "origin": [
+          12.03,
+          12.03
+        ],
+        "scale": 1.16,
+        "target": [
+          "near 20 12",
+          "near 4 12"
+        ]
+      }
+    },
+    {
+      "name": "vpn",
+      "codepoint": 990101,
+      "category": "security",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "protect",
+      "motion": {
+        "target": "center",
+        "y": -1.52
+      }
+    },
+    {
+      "name": "vr-controller",
+      "codepoint": 990102,
+      "category": "entertainment",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "flex",
+      "motion": {
+        "angle": 12.7,
+        "origin": [
+          12.05,
+          15.6
+        ],
+        "target": [
+          "left",
+          "center"
+        ]
+      }
+    },
+    {
+      "name": "vr-headset",
+      "codepoint": 990103,
+      "category": "devices",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "shake",
+      "motion": {
+        "angle": 12.64,
+        "origin": [
+          15.72,
+          18.75
+        ],
+        "target": [
+          "near 20 12",
+          "near 16 16"
+        ]
+      }
+    },
+    {
+      "name": "vulnerability-report",
+      "codepoint": 990104,
+      "category": "security",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "lines",
+      "motion": [
+        {
+          "target": "center",
+          "y": -1.27
+        },
+        {
+          "delay": 1,
+          "scale": 1.53,
+          "target": "smallest"
+        }
+      ]
+    },
+    {
+      "name": "vulture",
+      "codepoint": 990105,
+      "category": "animals",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "nod",
+      "motion": {
+        "angle": 11.73,
+        "origin": [
+          9.92,
+          2.7
+        ],
+        "target": [
+          "near 10 8",
+          "near 14 6 6 6"
+        ]
+      }
+    },
+    {
+      "name": "waffle",
+      "codepoint": 990106,
+      "category": "food",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "flow",
+      "motion": {
+        "target": [
+          "right",
+          "left"
+        ],
+        "x": 1.79
+      }
+    },
+    {
+      "name": "waffle-chart",
+      "codepoint": 990107,
+      "category": "data",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "sprout",
+      "motion": [
+        {
+          "origin": [
+            12,
+            18.52
+          ],
+          "sx": 1.1,
+          "target": "bottom"
+        },
+        {
+          "delay": 1,
+          "origin": [
+            18.52,
+            5.5
+          ],
+          "sx": 1.35,
+          "target": "top"
+        }
+      ]
+    },
+    {
+      "name": "waist",
+      "codepoint": 990108,
+      "category": "health",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "shake",
+      "motion": {
+        "origin": [
+          11.93,
+          14.88
+        ],
+        "sx": 0.9,
+        "target": [
+          "center",
+          "left"
+        ]
+      }
+    },
+    {
+      "name": "waist-bag",
+      "codepoint": 990109,
+      "category": "lifestyle",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "hinge-right",
+      "motion": {
+        "target": [
+          "center",
+          "near 16 12"
+        ],
+        "y": -1.4
+      }
+    },
+    {
+      "name": "waiter",
+      "codepoint": 990110,
+      "category": "people",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "swing",
+      "motion": {
+        "angle": 10.74,
+        "origin": [
+          9.55,
+          21.4
+        ],
+        "target": [
+          "center",
+          "bottom"
+        ]
+      }
+    },
+    {
+      "name": "waiting-hall",
+      "codepoint": 990111,
+      "category": "buildings",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "swing",
+      "motion": [
+        {
+          "target": "near 8 8",
+          "y": 1.24
+        },
+        {
+          "delay": 2,
+          "target": "body",
+          "y": 1.24
+        }
+      ]
+    },
+    {
+      "name": "waiting-room",
+      "codepoint": 990112,
+      "category": "communication",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "light",
+      "motion": {
+        "origin": [
+          10.4,
+          9.07
+        ],
+        "scale": 1.32,
+        "target": "top"
+      }
+    },
+    {
+      "name": "waitlist",
+      "codepoint": 990113,
+      "category": "time",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "dial",
+      "motion": {
+        "angle": 50,
+        "origin": [
+          16,
+          12
+        ],
+        "target": [
+          "right",
+          "smallest"
+        ]
+      }
+    },
+    {
+      "name": "wakeboard",
+      "codepoint": 990114,
+      "category": "sports",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "wave",
+      "motion": {
+        "angle": 8.25,
+        "origin": [
+          12.9,
+          16.85
+        ],
+        "target": [
+          "left",
+          "right"
+        ]
+      }
+    },
+    {
+      "name": "walk-through",
+      "codepoint": 990115,
+      "category": "navigation",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "right",
+      "motion": {
+        "target": [
+          "center",
+          "near 16 8"
+        ],
+        "x": 1.82
+      }
+    },
+    {
+      "name": "walker",
+      "codepoint": 990116,
+      "category": "health",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "jump",
+      "motion": {
+        "target": [
+          "center",
+          "near 12 4"
+        ],
+        "y": -1.68
+      }
+    },
+    {
+      "name": "walkie-talkie",
+      "codepoint": 990117,
+      "category": "devices",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "sound",
+      "motion": {
+        "target": "left",
+        "y": -1.48
+      }
+    },
+    {
+      "name": "walking",
+      "codepoint": 990118,
+      "category": "sports",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "jump",
+      "motion": [
+        {
+          "angle": 27,
+          "origin": [
+            12,
+            14
+          ],
+          "target": "near 15 17"
+        },
+        {
+          "angle": -23,
+          "origin": [
+            12,
+            14
+          ],
+          "target": "near 10 17"
+        },
+        {
+          "angle": 22,
+          "origin": [
+            12,
+            11
+          ],
+          "target": "widest"
+        },
+        {
+          "angle": -35,
+          "origin": [
+            11,
+            11
+          ],
+          "target": "left"
+        }
+      ],
+      "paint": {
+        "ink": [
+          "top",
+          "near 12 11",
+          "near 15 17",
+          "left"
+        ]
+      }
+    },
+    {
+      "name": "walking-aid",
+      "codepoint": 990119,
+      "category": "health",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "flex",
+      "motion": {
+        "angle": 10.39,
+        "origin": [
+          13.03,
+          11.65
+        ],
+        "target": [
+          "widest",
+          "near 12 16"
+        ]
+      }
+    },
+    {
+      "name": "wall-hook",
+      "codepoint": 990120,
+      "category": "lifestyle",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "swing",
+      "motion": {
+        "angle": 15.05,
+        "origin": [
+          16,
+          16
+        ],
+        "target": "right"
+      }
+    },
+    {
+      "name": "wall-plug",
+      "codepoint": 990121,
+      "category": "tools",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "depress",
+      "motion": {
+        "target": "widest",
+        "y": 1.17
+      }
+    },
+    {
+      "name": "wall-section",
+      "codepoint": 990122,
+      "category": "buildings",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "hinge-right",
+      "motion": {
+        "origin": [
+          12.17,
+          13.05
+        ],
+        "sx": 1.1,
+        "target": [
+          "right",
+          "center"
+        ]
+      }
+    },
+    {
+      "name": "walnut",
+      "codepoint": 990123,
+      "category": "food",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "swing",
+      "motion": {
+        "angle": -9.97,
+        "origin": [
+          12.62,
+          3.65
+        ],
+        "target": [
+          "near 16 8",
+          "top"
+        ]
+      }
+    },
+    {
+      "name": "walrus",
+      "codepoint": 990124,
+      "category": "animals",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "wings",
+      "motion": [
+        {
+          "origin": [
+            12,
+            11
+          ],
+          "sy": 1.41,
+          "target": [
+            "near 10 16",
+            "near 16 16"
+          ]
+        },
+        {
+          "delay": 1,
+          "sy": 0.44,
+          "target": [
+            "near 16 8",
+            "left"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ward",
+      "codepoint": 990125,
+      "category": "buildings",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "light",
+      "motion": {
+        "origin": [
+          11.07,
+          12
+        ],
+        "scale": 1.16,
+        "target": [
+          "near 16 8",
+          "bottom"
+        ]
+      }
+    },
+    {
+      "name": "wardrobe",
+      "codepoint": 990126,
+      "category": "lifestyle",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "drop",
+      "motion": {
+        "target": [
+          "near 11 12",
+          "near 7 12",
+          "near 15 12"
+        ],
+        "x": 2.15
+      }
+    },
+    {
+      "name": "warehouse-in",
+      "codepoint": 990127,
+      "category": "commerce",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "drop",
+      "motion": {
+        "target": [
+          "near 12 16",
+          "top"
+        ],
+        "y": 1.81
+      }
+    },
+    {
+      "name": "warehouse-out",
+      "codepoint": 990128,
+      "category": "commerce",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "lift",
+      "motion": {
+        "target": [
+          "center",
+          "top"
+        ],
+        "x": 1.82,
+        "y": -1.41
+      }
+    },
+    {
+      "name": "warm-pool",
+      "codepoint": 990129,
+      "category": "development",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "steam",
+      "motion": [
+        {
+          "target": "center",
+          "y": -1.71
+        },
+        {
+          "delay": 1,
+          "target": "near 4 8",
+          "y": -1.7
+        },
+        {
+          "delay": 2,
+          "target": "top",
+          "y": -1.71
+        }
+      ]
+    },
+    {
+      "name": "warranty",
+      "codepoint": 990130,
+      "category": "commerce",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "protect",
+      "motion": {
+        "origin": [
+          12.9,
+          17.8
+        ],
+        "scale": 1.17,
+        "target": [
+          "near 18 18",
+          "near 8 16"
+        ]
+      }
+    },
+    {
+      "name": "warranty-period",
+      "codepoint": 990131,
+      "category": "time",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "check",
+      "motion": {
+        "angle": 42,
+        "origin": [
+          15,
+          15
+        ],
+        "target": [
+          "near 16 16",
+          "center"
+        ]
+      },
+      "paint": {
+        "ink": [
+          "body",
+          "near 16 16",
+          "center"
+        ]
+      }
+    },
+    {
+      "name": "wash-bottle",
+      "codepoint": 990132,
+      "category": "science",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "pour",
+      "motion": {
+        "target": [
+          "right",
+          "left"
+        ],
+        "y": 1.59
+      }
+    },
+    {
+      "name": "washboard",
+      "codepoint": 990133,
+      "category": "lifestyle",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "shake",
+      "motion": [
+        {
+          "target": "center",
+          "y": -1.42
+        },
+        {
+          "delay": 1,
+          "target": "bottom",
+          "y": -1.69
+        }
+      ],
+      "paint": {
+        "ink": [
+          "bottom",
+          "near 12 8",
+          "center"
+        ]
+      }
+    },
+    {
+      "name": "washer",
+      "codepoint": 990134,
+      "category": "tools",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "rotate",
+      "motion": {
+        "sx": 0.66,
+        "target": "center"
+      }
+    },
+    {
+      "name": "wasp",
+      "codepoint": 990135,
+      "category": "animals",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "wings",
+      "motion": [
+        {
+          "angle": 12,
+          "origin": [
+            12,
+            9
+          ],
+          "target": [
+            "tallest",
+            "near 8 4"
+          ]
+        },
+        {
+          "angle": -12,
+          "origin": [
+            12,
+            9
+          ],
+          "target": [
+            "near 16 4",
+            "right"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "watch-expression",
+      "codepoint": 990136,
+      "category": "development",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "focus",
+      "motion": {
+        "fade": 0.76,
+        "origin": [
+          11.1,
+          11.1
+        ],
+        "scale": 1.65,
+        "target": "smallest"
+      }
+    },
+    {
+      "name": "watch-glass",
+      "codepoint": 990137,
+      "category": "science",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "swing",
+      "motion": {
+        "angle": 9.1,
+        "origin": [
+          10.58,
+          12.43
+        ]
+      }
+    },
+    {
+      "name": "watchtower",
+      "codepoint": 990138,
+      "category": "buildings",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "blink",
+      "motion": {
+        "target": [
+          "near 12.11 3.82",
+          "smallest"
+        ],
+        "x": 1.74
+      }
+    },
+    {
+      "name": "water-bladder",
+      "codepoint": 990139,
+      "category": "lifestyle",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "drip",
+      "motion": [
+        {
+          "origin": [
+            18,
+            4
+          ],
+          "sy": 0.75,
+          "target": "right"
+        },
+        {
+          "delay": 1,
+          "target": [
+            "falling",
+            "left"
+          ],
+          "y": 1.39
+        }
+      ]
+    },
+    {
+      "name": "water-cycle",
+      "codepoint": 990140,
+      "category": "nature",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "rotate",
+      "motion": {
+        "angle": 8.02,
+        "origin": "center",
+        "target": [
+          "widest",
+          "near 16 8",
+          "near 8 16"
+        ]
+      }
+    },
+    {
+      "name": "water-dispenser",
+      "codepoint": 990141,
+      "category": "devices",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "drip",
+      "motion": {
+        "target": "bottom",
+        "y": 1.5
+      }
+    },
+    {
+      "name": "water-filter",
+      "codepoint": 990142,
+      "category": "devices",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "drip",
+      "motion": [
+        {
+          "origin": [
+            10,
+            12
+          ],
+          "sx": 0.56,
+          "target": "center"
+        },
+        {
+          "delay": 1,
+          "origin": [
+            7,
+            20
+          ],
+          "sx": 0.68,
+          "target": "bottom"
+        }
+      ]
+    },
+    {
+      "name": "water-heater",
+      "codepoint": 990143,
+      "category": "devices",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "fill",
+      "motion": {
+        "angle": 21,
+        "origin": [
+          10,
+          13
+        ],
+        "target": "center"
+      },
+      "paint": {
+        "ink": [
+          "rising",
+          "center"
+        ]
+      }
+    },
+    {
+      "name": "water-meter",
+      "codepoint": 990144,
+      "category": "industry",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "rotate",
+      "motion": {
+        "angle": 34,
+        "origin": [
+          11,
+          12
+        ],
+        "target": "top"
+      }
+    },
+    {
+      "name": "water-polo",
+      "codepoint": 990145,
+      "category": "sports",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "bounce",
+      "motion": {
+        "target": "right",
+        "x": 1.87,
+        "y": -1.48
+      }
+    },
+    {
+      "name": "water-ski",
+      "codepoint": 990146,
+      "category": "sports",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "right",
+      "motion": {
+        "target": [
+          "right",
+          "center"
+        ],
+        "x": 1.52
+      }
+    },
+    {
+      "name": "water-slide",
+      "codepoint": 990147,
+      "category": "entertainment",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "glint",
+      "motion": {
+        "target": "right",
+        "y": 1.78
+      }
+    },
+    {
+      "name": "water-tower",
+      "codepoint": 990148,
+      "category": "industry",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "fill",
+      "motion": {
+        "origin": [
+          6,
+          4
+        ],
+        "sx": 2.16,
+        "target": "top"
+      }
+    },
+    {
+      "name": "water-turbine",
+      "codepoint": 990149,
+      "category": "industry",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "rotate",
+      "motion": {
+        "angle": 33,
+        "origin": [
+          11,
+          11
+        ]
+      }
+    },
+    {
+      "name": "watercolor",
+      "codepoint": 990150,
+      "category": "education",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "drip",
+      "motion": {
+        "target": "bottom",
+        "y": 1.35
+      }
+    },
+    {
+      "name": "waterfall",
+      "codepoint": 990151,
+      "category": "nature",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "rain",
+      "motion": [
+        {
+          "target": "bottom",
+          "y": 2.2
+        },
+        {
+          "delay": 1,
+          "target": "near 16 16",
+          "y": 1.75
+        },
+        {
+          "delay": 2,
+          "target": "right",
+          "y": 1.38
+        }
+      ]
+    },
+    {
+      "name": "watering-can",
+      "codepoint": 990152,
+      "category": "tools",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "pour",
+      "motion": {
+        "angle": -7.49,
+        "origin": [
+          4,
+          11
+        ]
+      }
+    },
+    {
+      "name": "waterjet",
+      "codepoint": 990153,
+      "category": "industry",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "right",
+      "motion": {
+        "target": [
+          "bottom",
+          "right",
+          "rising"
+        ],
+        "x": 1.82
+      }
+    },
+    {
+      "name": "watermark",
+      "codepoint": 990154,
+      "category": "editing",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "scan",
+      "motion": {
+        "target": [
+          "body",
+          "near 16 20"
+        ],
+        "y": -1.91
+      }
+    },
+    {
+      "name": "watermelon",
+      "codepoint": 990155,
+      "category": "food",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "rotate",
+      "motion": {
+        "angle": 7.77,
+        "origin": [
+          12,
+          17
+        ],
+        "target": "all"
+      },
+      "paint": {
+        "ink": [
+          "rising",
+          "near 5 13"
+        ]
+      }
+    },
+    {
+      "name": "watermill",
+      "codepoint": 990156,
+      "category": "buildings",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "rotate",
+      "motion": {
+        "angle": 48,
+        "origin": [
+          16,
+          14
+        ],
+        "target": [
+          "bottom",
+          "near 16 14"
+        ]
+      },
+      "paint": {
+        "ink": [
+          "falling",
+          "bottom",
+          "near 16 14"
+        ]
+      }
+    },
+    {
+      "name": "waterproof",
+      "codepoint": 990157,
+      "category": "industry",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "protect",
+      "motion": {
+        "target": "body",
+        "y": -1.82
+      }
+    },
+    {
+      "name": "watershed",
+      "codepoint": 990158,
+      "category": "science",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "wave",
+      "motion": [
+        {
+          "target": "bottom",
+          "y": -2.04
+        },
+        {
+          "delay": 1,
+          "sx": 1.36,
+          "target": "near 10 6"
+        }
+      ]
+    },
+    {
+      "name": "wave-crest",
+      "codepoint": 990159,
+      "category": "nature",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "wave",
+      "motion": {
+        "target": [
+          "right",
+          "top"
+        ],
+        "x": 1.68
+      }
+    },
+    {
+      "name": "waveform-monitor",
+      "codepoint": 990160,
+      "category": "media",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "wave",
+      "motion": {
+        "origin": "center",
+        "sy": 1.34
+      }
+    },
+    {
+      "name": "waveform-saw",
+      "codepoint": 990161,
+      "category": "development",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "wave",
+      "motion": [
+        {
+          "origin": [
+            11,
+            19.8
+          ],
+          "sy": 1.12,
+          "target": [
+            "left",
+            "near 11 12"
+          ]
+        },
+        {
+          "delay": 1,
+          "origin": [
+            20,
+            19.8
+          ],
+          "sy": 0.8,
+          "target": [
+            "body",
+            "right"
+          ]
+        }
+      ],
+      "paint": {
+        "ink": [
+          "left",
+          "body"
+        ]
+      }
+    },
+    {
+      "name": "waveform-square",
+      "codepoint": 990162,
+      "category": "development",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "wave",
+      "motion": {
+        "origin": [
+          11,
+          17.6
+        ],
+        "sy": 1.19,
+        "target": [
+          "body",
+          "near 7 12",
+          "top"
+        ]
+      },
+      "paint": {
+        "ink": "top"
+      }
+    },
+    {
+      "name": "waveform-triangle",
+      "codepoint": 990163,
+      "category": "development",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "wave",
+      "motion": {
+        "origin": [
+          11.8,
+          12
+        ],
+        "sx": 0.83,
+        "target": "all"
+      },
+      "paint": {
+        "ink": [
+          "left",
+          "near 15 12"
+        ]
+      }
+    },
+    {
+      "name": "wavelength",
+      "codepoint": 990164,
+      "category": "science",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "wave",
+      "motion": {
+        "origin": [
+          11.1,
+          17.2
+        ],
+        "sy": 1.21,
+        "target": [
+          "right",
+          "left"
+        ]
+      }
+    },
+    {
+      "name": "wavy-underline",
+      "codepoint": 990165,
+      "category": "editing",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "wave",
+      "motion": {
+        "target": [
+          "left",
+          "right"
+        ],
+        "x": 1.82
+      }
+    },
+    {
+      "name": "wax-seal",
+      "codepoint": 990166,
+      "category": "tools",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "depress",
+      "motion": {
+        "target": "widest",
+        "y": 1.51
+      }
+    },
+    {
+      "name": "wax-stick",
+      "codepoint": 990167,
+      "category": "tools",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "rotate",
+      "motion": {
+        "angle": -7.55,
+        "origin": [
+          8,
+          18
+        ],
+        "target": "all"
+      },
+      "paint": {
+        "ink": [
+          "near 16 16",
+          "center"
+        ]
+      }
+    },
+    {
+      "name": "way-in",
+      "codepoint": 990168,
+      "category": "navigation",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "push-right",
+      "motion": {
+        "target": [
+          "left",
+          "top",
+          "bottom"
+        ],
+        "x": 1.82
+      }
+    },
+    {
+      "name": "way-out",
+      "codepoint": 990169,
+      "category": "navigation",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "push-left",
+      "motion": {
+        "target": [
+          "center",
+          "falling",
+          "right"
+        ],
+        "x": 1.78
+      }
+    },
+    {
+      "name": "waybill",
+      "codepoint": 990170,
+      "category": "commerce",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "lines",
+      "motion": [
+        {
+          "origin": [
+            8,
+            12
+          ],
+          "sy": 0.69,
+          "target": [
+            "near 4 16",
+            "near 8 16"
+          ]
+        },
+        {
+          "delay": 1,
+          "origin": [
+            16,
+            12
+          ],
+          "sy": 0.69,
+          "target": [
+            "near 16 16",
+            "near 20 16"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "waypoint-pass",
+      "codepoint": 990171,
+      "category": "navigation",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "flow",
+      "motion": {
+        "target": [
+          "bottom",
+          "right"
+        ],
+        "x": 1.59,
+        "y": -1.04
+      }
+    },
+    {
+      "name": "wear",
+      "codepoint": 990172,
+      "category": "industry",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "rotate",
+      "motion": {
+        "origin": [
+          12,
+          16.75
+        ],
+        "sy": 0.86,
+        "target": [
+          "left",
+          "widest"
+        ]
+      }
+    },
+    {
+      "name": "weather-vane",
+      "codepoint": 990173,
+      "category": "nature",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "rotate",
+      "motion": {
+        "origin": [
+          11,
+          11
+        ],
+        "sx": 0.69
+      }
+    },
+    {
+      "name": "weaving",
+      "codepoint": 990174,
+      "category": "education",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "wave",
+      "motion": [
+        {
+          "target": "body",
+          "y": 1.45
+        },
+        {
+          "delay": 1,
+          "target": "near 12 16",
+          "y": -1.65
+        },
+        {
+          "delay": 2,
+          "target": "smallest",
+          "y": 1.17
+        }
+      ]
+    },
+    {
+      "name": "web-filter",
+      "codepoint": 990175,
+      "category": "security",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "fold",
+      "motion": {
+        "origin": [
+          11.92,
+          21.65
+        ],
+        "sy": 0.83,
+        "target": [
+          "left",
+          "center",
+          "bottom"
+        ]
+      }
+    },
+    {
+      "name": "websocket",
+      "codepoint": 990176,
+      "category": "development",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "flow",
+      "motion": {
+        "target": [
+          "left",
+          "right"
+        ],
+        "x": 1.82
+      }
+    },
+    {
+      "name": "wedding-cake",
+      "codepoint": 990177,
+      "category": "entertainment",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "steam",
+      "motion": {
+        "target": "near 12 6",
+        "y": -1.36
+      }
+    },
+    {
+      "name": "wedding-rings",
+      "codepoint": 990178,
+      "category": "entertainment",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "join",
+      "motion": {
+        "origin": [
+          12,
+          13.73
+        ],
+        "sx": 0.9,
+        "target": [
+          "body",
+          "near 14 14"
+        ]
+      }
+    },
+    {
+      "name": "wedge",
+      "codepoint": 990179,
+      "category": "shapes",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "flex",
+      "motion": {
+        "target": [
+          "rising",
+          "center"
+        ],
+        "y": 1.96
+      }
+    },
+    {
+      "name": "week-picker",
+      "codepoint": 990180,
+      "category": "interface",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "dial",
+      "motion": {
+        "target": [
+          "near 8 12",
+          "right",
+          "falling"
+        ],
+        "x": 1.56
+      }
+    },
+    {
+      "name": "weekdays",
+      "codepoint": 990181,
+      "category": "time",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "fall",
+      "motion": [
+        {
+          "target": [
+            "bottom",
+            "right"
+          ],
+          "x": 1.26,
+          "y": -1.33
+        },
+        {
+          "delay": 1,
+          "origin": [
+            5,
+            13
+          ],
+          "sx": 1.3,
+          "target": "near 8 12"
+        }
+      ]
+    },
+    {
+      "name": "weekly",
+      "codepoint": 990182,
+      "category": "time",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "sort",
+      "motion": {
+        "target": "near 12 16",
+        "x": 1.78
+      }
+    },
+    {
+      "name": "weighing-bridge",
+      "codepoint": 990183,
+      "category": "industry",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "flex",
+      "motion": {
+        "target": [
+          "body",
+          "near 10 10",
+          "right"
+        ],
+        "y": 1.7
+      }
+    },
+    {
+      "name": "weight-belt",
+      "codepoint": 990184,
+      "category": "sports",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "latch",
+      "motion": {
+        "origin": [
+          12.03,
+          10.2
+        ],
+        "sx": 0.87,
+        "target": [
+          "left",
+          "right"
+        ]
+      }
+    },
+    {
+      "name": "weight-plate",
+      "codepoint": 990185,
+      "category": "sports",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "rotate",
+      "motion": {
+        "angle": 10.74,
+        "origin": "center"
+      }
+    },
+    {
+      "name": "weighted-vest",
+      "codepoint": 990186,
+      "category": "sports",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "protect",
+      "motion": {
+        "origin": [
+          11.9,
+          14.68
+        ],
+        "sx": 0.82,
+        "target": [
+          "near 8 16",
+          "bottom"
+        ]
+      }
+    },
+    {
+      "name": "weld-defect",
+      "codepoint": 990187,
+      "category": "industry",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "draw",
+      "motion": {
+        "origin": [
+          13.15,
+          11.2
+        ],
+        "scale": 1.25,
+        "target": [
+          "top",
+          "right"
+        ]
+      }
+    },
+    {
+      "name": "weld-symbol",
+      "codepoint": 990188,
+      "category": "editing",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "flex",
+      "motion": {
+        "target": [
+          "rising",
+          "right"
+        ],
+        "y": 1.49
+      }
+    },
+    {
+      "name": "weld-vertices",
+      "codepoint": 990189,
+      "category": "editing",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "join",
+      "motion": {
+        "origin": [
+          12.03,
+          11.95
+        ],
+        "sx": 0.89
+      }
+    },
+    {
+      "name": "welder",
+      "codepoint": 990190,
+      "category": "people",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "glint",
+      "motion": {
+        "origin": [
+          11.35,
+          10.38
+        ],
+        "scale": 1.31,
+        "target": [
+          "top",
+          "near 12 11"
+        ]
+      }
+    },
+    {
+      "name": "welding",
+      "codepoint": 990191,
+      "category": "industry",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "glint",
+      "motion": {
+        "origin": [
+          10.2,
+          12.18
+        ],
+        "scale": 1.19,
+        "target": [
+          "near 12 16",
+          "left"
+        ]
+      }
+    },
+    {
+      "name": "welding-mask",
+      "codepoint": 990192,
+      "category": "security",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "hinge-right",
+      "motion": {
+        "origin": [
+          11.05,
+          11.07
+        ],
+        "sx": 0.79,
+        "target": "body"
+      }
+    },
+    {
+      "name": "well-plate",
+      "codepoint": 990193,
+      "category": "science",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "bars",
+      "motion": [
+        {
+          "scale": 1.27,
+          "target": [
+            "near 8 8",
+            "near 8 12"
+          ]
+        },
+        {
+          "delay": 1,
+          "scale": 1.28,
+          "target": [
+            "center",
+            "near 12 8"
+          ]
+        },
+        {
+          "delay": 2,
+          "scale": 1.29,
+          "target": [
+            "near 16 8",
+            "near 16 12"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "werewolf",
+      "codepoint": 990194,
+      "category": "entertainment",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "blink",
+      "motion": [
+        {
+          "sy": 0.56,
+          "target": [
+            "near 8 12",
+            "near 16 12"
+          ]
+        },
+        {
+          "angle": -18,
+          "origin": [
+            14,
+            9
+          ],
+          "target": "near 14 10"
+        },
+        {
+          "angle": 18,
+          "origin": [
+            12,
+            9
+          ],
+          "target": "smallest"
+        }
+      ],
+      "paint": {
+        "ink": [
+          "near 14 10",
+          "smallest",
+          "near 8 12",
+          "near 16 12"
+        ]
+      }
+    },
+    {
+      "name": "wet-wipes",
+      "codepoint": 990195,
+      "category": "lifestyle",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "pour",
+      "motion": {
+        "target": "left",
+        "y": -1.6
+      }
+    },
+    {
+      "name": "whale",
+      "codepoint": 990196,
+      "category": "animals",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "swim",
+      "motion": {
+        "angle": -13,
+        "origin": [
+          6,
+          11
+        ],
+        "target": [
+          "near 6 8",
+          "left",
+          "top"
+        ]
+      }
+    },
+    {
+      "name": "wheel",
+      "codepoint": 990197,
+      "category": "transport",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "rotate",
+      "motion": {
+        "angle": 24,
+        "origin": "center",
+        "target": [
+          "near 11 11",
+          "bottom",
+          "left",
+          "near 8 8",
+          "top"
+        ]
+      }
+    },
+    {
+      "name": "wheel-scroll",
+      "codepoint": 990198,
+      "category": "interface",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "rotate",
+      "motion": {
+        "target": "smallest",
+        "y": 1.58
+      }
+    },
+    {
+      "name": "wheel-stop",
+      "codepoint": 990199,
+      "category": "transport",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "split",
+      "motion": {
+        "angle": 9.48,
+        "origin": [
+          9.18,
+          10.05
+        ],
+        "target": [
+          "rising",
+          "left"
+        ]
+      }
+    },
+    {
+      "name": "wheelbarrow",
+      "codepoint": 990200,
+      "category": "tools",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "drive",
+      "motion": [
+        {
+          "target": [
+            "body",
+            "near 12 16",
+            "bottom",
+            "tallest",
+            "top",
+            "right"
+          ],
+          "x": 1.65
+        },
+        {
+          "angle": 16.66,
+          "origin": [
+            5.5,
+            16.68
+          ],
+          "target": "near 4 16",
+          "x": 1.65
+        }
+      ],
+      "paint": {
+        "ink": "near 4 16"
+      }
+    },
+    {
+      "name": "wheelchair",
+      "codepoint": 990201,
+      "category": "health",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "drive",
+      "motion": {
+        "angle": 10,
+        "origin": [
+          10.2,
+          14.8
+        ],
+        "target": [
+          "body",
+          "near 10 11",
+          "near 13 11"
+        ]
+      },
+      "paint": {
+        "ink": [
+          "body",
+          "near 10 11",
+          "near 13 11",
+          "near 14 15",
+          "right"
+        ]
+      }
+    },
+    {
+      "name": "wheelchair-ramp",
+      "codepoint": 990202,
+      "category": "health",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "right",
+      "motion": {
+        "target": [
+          "top",
+          "right"
+        ],
+        "y": -1.82
+      }
+    },
+    {
+      "name": "whetstone",
+      "codepoint": 990203,
+      "category": "tools",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "shake",
+      "motion": {
+        "target": [
+          "center",
+          "bottom"
+        ],
+        "x": -1.82
+      }
+    },
+    {
+      "name": "whirlpool",
+      "codepoint": 990204,
+      "category": "nature",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "rotate",
+      "motion": {
+        "angle": -7.7,
+        "origin": [
+          12,
+          11.97
+        ],
+        "target": "all"
+      },
+      "paint": {
+        "ink": [
+          "left",
+          "right",
+          "bottom"
+        ]
+      }
+    },
+    {
+      "name": "whisk",
+      "codepoint": 990205,
+      "category": "food",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "rotate",
+      "motion": {
+        "angle": 7.49,
+        "origin": [
+          11,
+          9
+        ]
+      }
+    },
+    {
+      "name": "whisky",
+      "codepoint": 990206,
+      "category": "food",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "fill",
+      "motion": [
+        {
+          "angle": 14,
+          "origin": [
+            11,
+            11
+          ],
+          "target": "near 12 8",
+          "y": 1.25
+        },
+        {
+          "delay": 2,
+          "target": "smallest",
+          "y": -0.82
+        }
+      ]
+    },
+    {
+      "name": "whistle",
+      "codepoint": 990207,
+      "category": "sports",
+      "opticalClass": "regular",
+      "rtl": "none",
+      "action": "sound",
+      "motion": {
+        "origin": [
+          16.75,
+          8.33
+        ],
+        "scale": 1.29,
+        "target": [
+          "top",
+          "right"
+        ]
+      }
+    }
+  ]
+}

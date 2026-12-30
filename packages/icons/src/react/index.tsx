@@ -19,10 +19,15 @@
 */
 
 /**
- * Owns the React font renderer, accessibility, sizing, and motion behavior.
+ * Owns icon presentation, accessibility, sizing, and motion behavior.
  */
 
+"use client";
 import {
+  createContext,
+  useContext,
+  useEffect,
+  type ReactNode,
   forwardRef,
   Suspense,
   type ComponentPropsWithoutRef,
@@ -31,30 +36,78 @@ import {
 } from "react";
 
 import type { IconName } from "../values/icons.js";
-import { ICON_AXES, ICON_SIZES, type IconSize } from "../values/design.js";
-import { readIcon } from "../runtime/font.js";
+import { ICON_APPEARANCE, ICON_AXES, ICON_SIZES, type IconSize } from "../values/design.js";
+import { readIcon, iconFailure, parseIconName } from "../runtime/font.js";
+import type { IconTrigger } from "./motion.js";
+import { Paint, type IconVariant, type PaintProps } from "./paint.js";
+
+export type { IconTrigger, IconVariant };
 
 export type { IconSize } from "../values/design.js";
 /**
  * Controls whether CSS icon motion follows user preferences or is disabled.
  */
 export type IconMotion = "auto" | "none";
+export type IconTone = "brand" | "success" | "warning" | "danger" | "info" | "disabled";
 
 /**
- * Configures a font-backed icon and its accessible label; children and ARIA roles are owned by the component.
+ * Defaults inherited by icons within an optional scope.
  */
-export interface IconProps extends Omit<
-  ComponentPropsWithoutRef<"span">,
-  "children" | "role" | "aria-label" | "aria-hidden" | "name"
-> {
+export interface IconDefaults {
+  readonly variant?: IconVariant;
+  readonly tone?: IconTone;
+  readonly color?: string | undefined;
+  readonly secondary?: string;
+  readonly motion?: IconMotion;
+  readonly trigger?: IconTrigger;
+  readonly duration?: number;
+}
+
+const Defaults = createContext<IconDefaults>({});
+
+/**
+ * Shares themes without requiring a DOM wrapper or a UI package.
+ * @param props - The scope defaults and its child controls.
+ * @returns The nested theme provider.
+ */
+export function IconScope({ children, ...scope }: IconDefaults & { readonly children: ReactNode }) {
+  const parent = useContext(Defaults);
+  const value = { ...parent, ...scope };
+  if (scope.tone && !scope.color) delete value.color;
+  if (parent.motion === "none") value.motion = "none";
+  return <Defaults.Provider value={value}>{children}</Defaults.Provider>;
+}
+
+/**
+ * Configures an icon and its accessible label; children and ARIA roles are owned by the component.
+ */
+export interface IconProps
+  extends
+    IconDefaults,
+    Omit<
+      ComponentPropsWithoutRef<"span">,
+      "children" | "role" | "aria-label" | "aria-hidden" | "name" | "color"
+    > {
   /**
-   * Canonical font-backed name from the generated mapping.
+   * Canonical or compatible name from the generated mapping.
    */
   readonly name: IconName;
   /**
-   * Default FILL-axis endpoint when no explicit fill is provided; defaults to outline.
+   * Controlled pose. Takes precedence over interaction triggers.
    */
-  readonly variant?: "outline" | "filled";
+  readonly active?: boolean;
+  /**
+   * Suppress interaction without changing the selected style.
+   */
+  readonly disabled?: boolean;
+  /**
+   * Outline width in the 24-unit drawing.
+   */
+  readonly strokeWidth?: number;
+  /**
+   * Reports resource failures after the placeholder mounts.
+   */
+  readonly onLoadError?: (error: unknown) => void;
   /**
    * Continuous FILL-axis override from zero through one, taking precedence over variant.
    */
@@ -63,10 +116,6 @@ export interface IconProps extends Omit<
    * Semantic size token or positive CSS pixel size; numeric values clamp opsz to its bounds.
    */
   readonly size?: IconSize | number;
-  /**
-   * Motion policy; auto follows reduced-motion preferences and none disables icon motion.
-   */
-  readonly motion?: IconMotion;
   /**
    * Accessible image name; omission marks the icon decorative, while blank labels are rejected.
    */
@@ -105,9 +154,9 @@ function resolveMetrics(size: IconSize | number): IconMetrics {
  * @param variant - Discrete default variant.
  * @returns A normalized FILL axis value.
  */
-function resolveFill(fill: number | undefined, variant: "outline" | "filled"): number {
+function resolveFill(fill: number | undefined, variant: IconVariant): number {
   if (fill === undefined)
-    return variant === "filled" ? ICON_AXES.FILL.maximum : ICON_AXES.FILL.default;
+    return variant === "outline" ? ICON_AXES.FILL.default : ICON_AXES.FILL.maximum;
   if (!Number.isFinite(fill) || fill < ICON_AXES.FILL.minimum || fill > ICON_AXES.FILL.maximum) {
     throw new TypeError("[miaixz] Icon fill must be a finite number from zero through one.");
   }
@@ -117,21 +166,26 @@ function resolveFill(fill: number | undefined, variant: "outline" | "filled"): n
 /**
  * Validated icon settings passed to the Suspense-backed glyph renderer.
  */
-interface ResolvedIconProps {
-  readonly name: IconName;
+interface ResolvedIconProps extends PaintProps {
+  readonly parts: boolean;
+  readonly onLoadError: IconProps["onLoadError"];
 }
 
 /**
- * Resolves and renders one built-in font glyph.
- *
- * @param properties - Font-backed icon name.
- * @returns Font glyph or controlled failure placeholder.
+ * Reads one glyph and binds errors only after the failed state commits.
+ * @param props - Resolved glyph presentation and data.
+ * @returns A glyph or a stable failure placeholder.
  */
-function ResolvedIcon(properties: ResolvedIconProps): ReactElement {
-  const definition = readIcon(properties.name);
-  if (definition === null) {
+function ResolvedIcon({ parts, onLoadError, ...props }: ResolvedIconProps): ReactElement {
+  const definition = readIcon(props.name, parts);
+  const failed = definition === null;
+  useEffect(() => {
+    if (failed) onLoadError?.(iconFailure(props.name, parts));
+  }, [failed, onLoadError, props.name, parts]);
+  if (!definition)
     return <span aria-hidden="true" className="miaixz-icon-placeholder" data-state="failed" />;
-  }
+  if (definition.parts)
+    return <Paint {...props} data={definition.parts} mirror={definition.rtl === "mirror"} />;
   return (
     <span
       aria-hidden="true"
@@ -143,15 +197,24 @@ function ResolvedIcon(properties: ResolvedIconProps): ReactElement {
 }
 
 /**
- * Renders one Miaixz font icon through the motion and accessibility contract.
+ * Renders one Miaixz icon through the motion and accessibility contract.
  */
 export const Icon = forwardRef<HTMLSpanElement, IconProps>(function Icon(
   {
     name,
-    variant = "outline",
+    variant: requestedVariant,
     fill,
     size = "inline",
-    motion = "auto",
+    motion: policy,
+    trigger: requestedTrigger,
+    active,
+    disabled,
+    duration: timing,
+    strokeWidth,
+    onLoadError,
+    color: primary,
+    tone: requestedTone,
+    secondary: accent,
     label,
     className,
     style,
@@ -159,6 +222,39 @@ export const Icon = forwardRef<HTMLSpanElement, IconProps>(function Icon(
   },
   reference,
 ) {
+  const scope = useContext(Defaults);
+  const canonical = parseIconName(name);
+  const variant = requestedVariant ?? scope.variant ?? "outline";
+  const trigger = requestedTrigger ?? scope.trigger;
+  const tone = requestedTone ?? scope.tone;
+  const color =
+    primary ??
+    (requestedTone ? undefined : scope.color) ??
+    (tone
+      ? "var(--miaixz-color-" + (tone === "disabled" ? "text-disabled" : tone) + ",currentColor)"
+      : undefined);
+  const secondary = accent ?? scope.secondary;
+  const duration = timing ?? scope.duration ?? ICON_APPEARANCE.duration;
+  if (!Number.isFinite(duration) || duration < 0) throw new TypeError("Invalid icon duration");
+  if (
+    strokeWidth !== undefined &&
+    (!Number.isFinite(strokeWidth) || strokeWidth < 1 || strokeWidth > 3)
+  )
+    throw new TypeError("Icon strokeWidth must be between 1 and 3");
+  const motion =
+    duration === 0 ||
+    scope.motion === "none" ||
+    policy === "none" ||
+    disabled ||
+    tone === "disabled"
+      ? "none"
+      : "auto";
+  const parts =
+    variant === "duotone" ||
+    variant === "layered" ||
+    trigger !== undefined ||
+    active !== undefined ||
+    strokeWidth !== undefined;
   const metrics = resolveMetrics(size);
   const resolvedFill = resolveFill(fill, variant);
   const trimmedLabel = label?.trim();
@@ -167,6 +263,8 @@ export const Icon = forwardRef<HTMLSpanElement, IconProps>(function Icon(
   }
 
   const customStyle: CSSProperties & Record<`--miaixz-icon-${string}`, string | number> = {
+    ...(color ? { color } : {}),
+    ...(secondary ? { "--miaixz-icon-secondary": secondary } : {}),
     ...style,
     "--miaixz-icon-fill": resolvedFill,
     "--miaixz-icon-opsz": metrics.opticalSize,
@@ -182,6 +280,7 @@ export const Icon = forwardRef<HTMLSpanElement, IconProps>(function Icon(
       {...properties}
       {...accessibility}
       className={["miaixz-icon", className].filter(Boolean).join(" ")}
+      data-name={canonical}
       data-motion={motion}
       data-size={typeof size === "string" ? size : undefined}
       data-variant={variant}
@@ -193,7 +292,20 @@ export const Icon = forwardRef<HTMLSpanElement, IconProps>(function Icon(
           <span aria-hidden="true" className="miaixz-icon-placeholder" data-state="loading" />
         }
       >
-        <ResolvedIcon name={name} />
+        <ResolvedIcon
+          parts={parts}
+          name={canonical}
+          variant={variant}
+          pixels={metrics.pixels}
+          opticalSize={metrics.opticalSize}
+          fill={resolvedFill}
+          motion={motion === "auto"}
+          trigger={trigger ?? "manual"}
+          duration={duration}
+          active={active}
+          strokeWidth={strokeWidth ?? 1.75}
+          onLoadError={onLoadError}
+        />
       </Suspense>
     </span>
   );

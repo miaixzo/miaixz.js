@@ -306,6 +306,17 @@ export function parsePlist(text, label = "plist") {
  * @returns {Promise<string>} Confined absolute path.
  */
 export async function secureSourcePath(root, pathname) {
+  return resolveWithinRoot(root, pathname, await realpath(root));
+}
+
+/**
+ * Checks each entry against a physical root resolved for the current scan.
+ * @param {string} root Lexical root for relative names.
+ * @param {string} pathname Relative source path.
+ * @param {string} base Physical root shared by this batch.
+ * @returns {Promise<string>} Confined absolute path.
+ */
+async function resolveWithinRoot(root, pathname, base) {
   assert(
     typeof pathname === "string" &&
       !isAbsolute(pathname) &&
@@ -319,7 +330,7 @@ export async function secureSourcePath(root, pathname) {
     lexical && lexical !== ".." && !lexical.startsWith(".." + sep) && !isAbsolute(lexical),
     "Escaping source path: " + pathname,
   );
-  const [actual, base] = await Promise.all([realpath(path), realpath(root)]);
+  const actual = await realpath(path);
   assert(actual.startsWith(base + sep), "Source symlink escapes root: " + pathname);
   return path;
 }
@@ -328,9 +339,10 @@ export async function secureSourcePath(root, pathname) {
  * Decodes one GLIF while retaining outline child order.
  * @param {string} text GLIF format-2 XML text.
  * @param {string} label Source path used in diagnostics.
+ * @param {boolean} [forAssignment] Retain only the text and ranges needed for Unicode edits.
  * @returns {object} Glyph name, advance, Unicode values, contours, components, and edit ranges.
  */
-export function parseGlif(text, label = "GLIF") {
+export function parseGlif(text, label = "GLIF", forAssignment = false) {
   const root = parseXml(text, label);
   assert(
     root.name === "glyph" &&
@@ -344,7 +356,8 @@ export function parseGlif(text, label = "GLIF") {
     label + ": unsupported GLIF structure.",
   );
   const advance = only(root, "advance");
-  const codes = children(root, "unicode").map((n) => {
+  const unicodes = children(root, "unicode");
+  const codes = unicodes.map((n) => {
     assert(
       typeof n.attributes.hex === "string" && /^[0-9A-Fa-f]{1,6}$/u.test(n.attributes.hex),
       label + ": invalid Unicode.",
@@ -423,7 +436,7 @@ export function parseGlif(text, label = "GLIF") {
       })),
     ].sort((a, b) => a.index - b.index),
   );
-  return {
+  const glyph = {
     glyphName: root.attributes.name,
     codepoints: codes,
     advance: {
@@ -437,6 +450,11 @@ export function parseGlif(text, label = "GLIF") {
     components,
     topologySignature: topology,
   };
+  if (forAssignment) {
+    const { start, end } = unicodes[0] ?? advance;
+    glyph.edit = { text, start, end };
+  }
+  return glyph;
 }
 
 /**
@@ -470,10 +488,10 @@ export async function fontSourceFiles({ fontsRoot, source }) {
 
 /**
  * Reads the complete six-master matrix without folding or reordering its sources.
- * @param {{fontsRoot:string}} input Font root.
+ * @param {{fontsRoot:string,forAssignment?:boolean}} input Font root and optional edit data flag.
  * @returns {Promise<any>} axes/masters/defaultMaster/glyphOrder/glyphs.
  */
-export async function inspectFontSource({ fontsRoot }) {
+export async function inspectFontSource({ fontsRoot, forAssignment = false }) {
   const root = resolve(fontsRoot),
     designspace = parseXml(
       await readFile(await secureSourcePath(root, "miaixz-icons.designspace"), "utf8"),
@@ -604,7 +622,7 @@ export async function inspectFontSource({ fontsRoot }) {
       "Unsupported UFO format or layers: " + node.attributes.filename,
     );
     const contents = await readPlist("glyphs/contents.plist"),
-      glyphRoot = resolve(path, "glyphs"),
+      glyphRoot = await secureSourcePath(path, "glyphs"),
       order = metadata.lib["public.glyphOrder"];
     assert(
       Array.isArray(order) &&
@@ -626,20 +644,35 @@ export async function inspectFontSource({ fontsRoot }) {
       "contents/disk GLIF set differs: " + node.attributes.filename,
     );
     const glyphs = new Map();
-    for (const [name, filename] of Object.entries(contents)) {
-      const sourcePath = relative(root, await secureSourcePath(glyphRoot, filename))
-        .split(sep)
-        .join("/");
-      const bytes = await readFile(resolve(root, sourcePath));
-      const glyph = {
-        ...parseGlif(bytes.toString("utf8"), sourcePath),
-        sourcePath,
-        sha256: createHash("sha256").update(bytes).digest("hex"),
-      };
-      assert(glyph.glyphName === name, "GLIF internal name differs: " + filename);
-      if (name === ".notdef")
-        assert(glyph.codepoints.length === 0, ".notdef must have no Unicode.");
-      glyphs.set(name, glyph);
+    const base = await realpath(glyphRoot);
+    const entries = Object.entries(contents);
+    /**
+     * Bound open files and raw buffers while preserving the plist order for parsing and hashing.
+     */
+    const batchSize = 32;
+    for (let offset = 0; offset < entries.length; offset += batchSize) {
+      const files = await Promise.all(
+        entries.slice(offset, offset + batchSize).map(async ([name, filename]) => {
+          const path = await resolveWithinRoot(glyphRoot, filename, base);
+          return {
+            name,
+            filename,
+            sourcePath: relative(root, path).split(sep).join("/"),
+            bytes: await readFile(path),
+          };
+        }),
+      );
+      for (const { name, filename, sourcePath, bytes } of files) {
+        const glyph = {
+          ...parseGlif(bytes.toString("utf8"), sourcePath, forAssignment),
+          sourcePath,
+          sha256: createHash("sha256").update(bytes).digest("hex"),
+        };
+        assert(glyph.glyphName === name, "GLIF internal name differs: " + filename);
+        if (name === ".notdef")
+          assert(glyph.codepoints.length === 0, ".notdef must have no Unicode.");
+        glyphs.set(name, glyph);
+      }
     }
     const relativePath = relative(root, path).split(sep).join("/");
     masters.push({ relativePath, location, metadata });
