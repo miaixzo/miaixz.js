@@ -19,15 +19,38 @@
 */
 
 /**
- * Verifies that repository checks leave the working tree unchanged.
+ * Checks for staged, unstaged or untracked changes after verification.
  */
 
-import { execFileSync } from "node:child_process";
+import { spawn } from "node:child_process";
+import { once } from "node:events";
+import { pathToFileURL } from "node:url";
 
-const status = execFileSync("git", ["status", "--porcelain"], { encoding: "utf8" });
-if (status !== "") {
-  console.error("The verification run changed tracked or untracked workspace files.");
-  process.exitCode = 1;
-} else {
-  console.log("The workspace is clean after verification.");
+/**
+ * Drain the full status stream without buffering thousands of glyph paths.
+ * A failed Git command must never be mistaken for a clean workspace.
+ * @param {string} cwd Directory in the Git checkout to inspect.
+ * @returns {Promise<boolean>} Whether Git reported any changes.
+ */
+export async function hasWorkingTreeChanges(cwd) {
+  const status = spawn("git", ["status", "--porcelain"], {
+    cwd,
+    stdio: ["ignore", "pipe", "inherit"],
+  });
+  let dirty = false;
+  status.stdout.on("data", () => {
+    dirty = true;
+  });
+  const [code, signal] = await once(status, "close");
+  if (code !== 0) throw new Error("git status failed: " + (signal ?? code));
+  return dirty;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  if (await hasWorkingTreeChanges(process.cwd())) {
+    console.error("The workspace contains staged, unstaged or untracked changes.");
+    process.exitCode = 1;
+  } else {
+    console.log("The workspace is clean after verification.");
+  }
 }

@@ -224,29 +224,26 @@ The script synchronizes:
 - every workspace manifest version
 - exact internal development, runtime, and optional dependency versions
 - compatible internal peer dependency ranges and their development dependencies
-- browser-safe SDK, UI, and View `VERSION` exports generated from the root file
-- protocol, Schema, theme, locale, and persistence versions through those exports
+- browser-safe `VERSION` exports for all four public packages
+- release-bound schemas, themes, locales and persistence formats
 
-Project-owned runtime versions must reference `VERSION`, not a separate numeric or semantic
-version constant. Static configuration JSON does not carry an independent version; generated
-runtime descriptors inject `VERSION`. `npm run version:check` rejects stale generated constants.
-Legacy persisted version identifiers exist only at compatibility-reading boundaries.
-Dependency versions and standardized file-format identifiers remain their actual external values.
-
-All public packages must always have the same exact release version.
+All public packages share the same release version. Generated runtime descriptors use `VERSION`.
+Keep static JSON configuration version-free. The generator inserts the release version at build time. External dependencies and standard file formats follow their own version schemes.
+Run `npm run version:check` to detect stale constants. The module protocol has its own compatibility
+identifier, `MIAIXZ_MODULE_PROTOCOL_VERSION`, exported by `@miaixz/sdk/contracts`.
 
 ## Release process
 
 Releases are driven by an unprefixed semantic-version Git tag. For example, version `1.2.3` uses tag `1.2.3`, never `v1.2.3`.
 
-The expected release sequence is:
+Pushing the tag triggers an immediate lookup for a successful build of the tagged commit. Follow this order to avoid starting publication before the build finishes.
 
 1. Complete and validate changes on `dev`.
 2. Merge `dev` into `main` with an explicit merge commit.
-3. Create the exact version tag on that merge commit.
-4. Push `main` and the tag.
-5. GitHub Actions builds and validates all workspaces.
-6. The workflow publishes every public workspace with the same version.
+3. Push `main` without tags and record the full merge commit SHA.
+4. Wait for [Build Project](.github/workflows/build-project.yml) to succeed on the `main` push for that SHA. Confirm that the run's `packages-<SHA>` artifact is still available.
+5. Read [VERSION](VERSION) from the validated commit. Use its exact value to tag that commit, then push the tag.
+6. The [registry workflow](.github/workflows/npm-registry.yml) downloads the validated tarballs from that run, verifies them against `SHA256SUMS` and publishes all public workspaces at the same version.
 7. The workflow waits for all package versions to become visible in the npm registry.
 8. After npm publication succeeds, the workflow creates the matching GitHub Release and generates
    its notes from the commits and merged pull requests since the previous tag.

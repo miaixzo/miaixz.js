@@ -206,30 +206,28 @@ npm run version:set -- 1.2.3
 
 脚本会同步：
 
-- `VERSION`；
-- 根 Workspace 版本；
-- 每个 Workspace Manifest 的版本；
-- 内部开发、运行时和可选依赖的精确版本；
-- 内部 peer dependency 的兼容范围及其开发依赖；
-- 从根版本生成的浏览器安全 SDK、UI 和 View `VERSION` 导出；
-- 通过这些导出使用的协议、Schema、主题、语言和持久化版本。
+- `VERSION`
+- 根 Workspace 版本
+- 每个 Workspace Manifest 的版本
+- 内部开发、运行时和可选依赖的精确版本
+- 内部 peer dependency 的兼容范围及其开发依赖
+- 四个公开包中可供浏览器使用的 `VERSION` 导出
+- 随发布版本更新的 Schema、主题、语言和持久化格式
 
-项目自有运行时版本必须引用 `VERSION`，不能另建数字或语义化版本常量。静态配置 JSON 不保存独立版本，生成的运行时描述符会注入 `VERSION`。`npm run version:check` 会拒绝过期的生成常量。旧持久化版本标识只存在于兼容读取边界；依赖版本和标准文件格式标识继续使用各自真实外部值。
-
-所有公开包必须始终使用完全相同的发布版本。
+四个公开包使用同一发布版本。生成的运行时描述符使用 `VERSION`。静态 JSON 配置不单独维护版本号，由生成器在构建时注入。依赖和标准文件格式沿用各自的版本。运行 `npm run version:check` 检查过期常量。模块协议独立管理，使用 `@miaixz/sdk/contracts` 导出的 `MIAIXZ_MODULE_PROTOCOL_VERSION`。
 
 ## 发布流程
 
 发布由不带前缀的语义化版本 Git 标签触发。例如版本 `1.2.3` 使用标签 `1.2.3`，不能使用 `v1.2.3`。
 
-标准发布顺序：
+推送标签后，发布工作流会立即查找标签所指提交的成功构建。为避免构建尚未结束就触发发布，请按以下顺序操作。
 
 1. 在 `dev` 完成并校验修改。
 2. 使用明确的合并提交将 `dev` 合并到 `main`。
-3. 在该合并提交上创建准确的版本标签。
-4. 推送 `main` 和标签。
-5. GitHub Actions 构建并校验所有 Workspace。
-6. 工作流以同一版本发布全部公开 Workspace。
+3. 仅推送 `main`，记录合并提交的完整 SHA，暂不推送标签。
+4. 等待本次 `main` 推送触发的 [Build Project](.github/workflows/build-project.yml) 在该 SHA 上成功完成，确认该次构建的 `packages-<SHA>` 归档仍然可用。
+5. 读取该提交中的 [VERSION](VERSION)，以其内容为标签名，在同一提交上创建并推送标签。
+6. [发布工作流](.github/workflows/npm-registry.yml) 从该次构建下载已验证的包，按 `SHA256SUMS` 校验后，以同一版本发布全部公开 Workspace。
 7. 工作流等待所有包版本在 npm Registry 中可见。
 8. npm 发布成功后，工作流创建对应 GitHub Release，并根据上一个标签之后的提交及合并 PR 生成 Release Notes。
 

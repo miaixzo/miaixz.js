@@ -48,6 +48,8 @@ const reactMatrix = JSON.parse(
 const { publicWorkspaces } = loadWorkspaceRepository(root);
 const uiManifest = publicWorkspaces.find(({ name }) => name === "@miaixz/ui")?.manifest;
 if (uiManifest === undefined) throw new Error("The UI workspace manifest is required.");
+const { typescript, vite } = uiManifest.devDependencies ?? {};
+if (!typescript || !vite) throw new Error("The UI workspace must declare TypeScript and Vite.");
 
 try {
   mkdirSync(packageOutputDirectory, { recursive: true });
@@ -346,8 +348,8 @@ function createConsumer(name, matrix, tarballs, browser) {
         devDependencies: {
           "@types/react": matrix.reactTypes,
           "@types/react-dom": matrix.reactDomTypes,
-          typescript: "7.0.2",
-          ...(browser ? { vite: "8.2.2" } : {}),
+          typescript,
+          ...(browser ? { vite } : {}),
         },
       },
       null,
@@ -387,7 +389,8 @@ function createConsumer(name, matrix, tarballs, browser) {
     );
     writeFileSync(join(directory, "browser.tsx"), createBrowserSource(onePagePdfBase64));
   }
-  run("npm", ["install", "--ignore-scripts", "--package-lock=false"], directory);
+  run("npm", ["install", "--ignore-scripts", "--package-lock=true"], directory);
+  run("npm", ["audit", "--include=dev", "--audit-level=critical"], directory);
   run("npm", ["exec", "--", "tsc"], directory);
   run("node", ["build/main.js"], directory);
   if (browser) run("npm", ["exec", "--", "vite", "build"], directory);

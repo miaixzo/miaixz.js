@@ -41,7 +41,8 @@ import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
-import { parseArgs } from "node:util";
+import { isDeepStrictEqual, parseArgs } from "node:util";
+import { hasWorkingTreeChanges } from "../quality/check-working-tree.mjs";
 
 const libraryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const packageNames = ["@miaixz/icons", "@miaixz/sdk", "@miaixz/ui", "@miaixz/view"];
@@ -161,10 +162,46 @@ async function loopbackPort() {
   return address.port;
 }
 
+/**
+ * Only accept an explicit local lock for a checkout without a committed npm lock.
+ * Keep npm ci as the authority on the resolved dependency graph.
+ * @param {string} cwd Temporary detached application checkout.
+ * @param {string | undefined} file Local package-lock.json supplied by the caller.
+ * @returns {string | undefined} SHA-256 of the copied bytes, or undefined for a committed lock.
+ */
+function prepareApplicationLock(cwd, file) {
+  const target = join(cwd, "package-lock.json");
+  if (existsSync(target) || existsSync(join(cwd, "npm-shrinkwrap.json"))) {
+    if (file !== undefined) throw new Error("--app-lock cannot override a committed npm lock.");
+    return undefined;
+  }
+  if (!file) throw new Error("The application commit has no npm lock. Supply --app-lock <file>.");
+  const bytes = readFileSync(file);
+  const root = JSON.parse(bytes.toString("utf8")).packages?.[""];
+  const manifest = readJson(join(cwd, "package.json"));
+  for (const key of [
+    "name",
+    "version",
+    "dependencies",
+    "devDependencies",
+    "optionalDependencies",
+    "peerDependencies",
+    "peerDependenciesMeta",
+    "workspaces",
+  ]) {
+    if (!root || !isDeepStrictEqual(root[key], manifest[key])) {
+      throw new Error("--app-lock does not match the application manifest: " + key);
+    }
+  }
+  writeFileSync(target, bytes, { flag: "wx" });
+  return createHash("sha256").update(bytes).digest("hex");
+}
+
 const { values } = parseArgs({
   options: {
     "app-root": { type: "string" },
     "app-commit": { type: "string" },
+    "app-lock": { type: "string" },
     "pack-dir": { type: "string" },
     "output-dir": { type: "string" },
   },
@@ -179,7 +216,8 @@ const revision = values["app-commit"] ?? "HEAD";
 if (!appRoot || !packDir || !outputDir || !/^(?:HEAD|[a-f0-9]{40})$/u.test(revision)) {
   throw new Error(
     "Usage: node .github/scripts/package/check-app-consumer.mjs --app-root <git checkout> " +
-      "--pack-dir <tarball directory> --output-dir <report directory> [--app-commit <full SHA>]",
+      "--pack-dir <tarball directory> --output-dir <report directory> [--app-commit <full SHA>] " +
+      "[--app-lock <local package-lock.json>]",
   );
 }
 const source = realpathSync(appRoot);
@@ -187,9 +225,7 @@ const packed = realpathSync(packDir);
 const packages = readCandidates(packed);
 const application = commit(source, revision);
 const library = commit(libraryRoot, "HEAD");
-const libraryWorkingTreeChanged = Boolean(
-  execFileSync("git", ["status", "--porcelain"], { cwd: libraryRoot, encoding: "utf8" }).trim(),
-);
+const libraryWorkingTreeChanged = await hasWorkingTreeChanges(libraryRoot);
 mkdirSync(outputDir, { recursive: true });
 const directory = mkdtempSync(join(resolve(outputDir), "app-consumer-"));
 const scratch = mkdtempSync(join(tmpdir(), "miaixz-app-consumer-"));
@@ -207,6 +243,7 @@ try {
     {},
   );
   run(directory, "checkout", "git", ["checkout", "--detach", application], { cwd });
+  report.localLockSha256 = prepareApplicationLock(cwd, values["app-lock"]);
   run(directory, "install", "npm", ["ci", "--ignore-scripts", "--no-audit", "--no-fund"], {
     cwd,
     env,
