@@ -232,6 +232,13 @@ Keep static JSON configuration version-free. The generator inserts the release v
 Run `npm run version:check` to detect stale constants. The module protocol has its own compatibility
 identifier, `MIAIXZ_MODULE_PROTOCOL_VERSION`, exported by `@miaixz/sdk/contracts`.
 
+### Upgrading from 0.8.6 to 0.8.8 and rolling back
+
+- **Before upgrading**, keep the previous dependency lockfile, deployable assets and a backup of any scoped appearance preferences you need to restore. Upgrade the Miaixz packages used by each app together. Rebuild the app and deploy matching JavaScript, styles, fonts and workers together.
+- **During rollout**, hosts and children on either release can use the postMessage bridge with protocol `0.8.6`, compatible manifest version ranges and exact origins. The SDK event bus ignores broadcasts from other SDK versions. Reload older tabs before relying on cross-tab synchronization. HTTP request and event IDs now use 24-character lowercase ObjectIds. Check any downstream UUID validators. Bridge IDs remain UUIDs.
+- **After upgrading**, a valid 0.8.6 appearance record is rewritten on read with the new schema version. Check preview filters that use `getFormatParityRecords()`. The baseline still contains 274 extensions. The corrected report moves 155 from R2 to R1 because they lack a ready built-in preview driver. Use the registry for custom formats.
+- **To roll back**, restore the previous build and its matching assets, or rebuild from the previous sources and lockfile. Close newer tabs before restoring the saved preferences for the same app and tenant. SDK 0.8.6 ignores newer records and otherwise falls back to defaults. Verify sign-in, appearance, message delivery and file preview.
+
 ## Release process
 
 Releases are driven by an unprefixed semantic-version Git tag. For example, version `1.2.3` uses tag `1.2.3`, never `v1.2.3`.

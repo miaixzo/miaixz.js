@@ -159,6 +159,8 @@ console.log(i18n.t("demo.title"));
 
 独立 Appearance manager 管理所选作用域的外观，持久化主题 ID、明暗模式、密度及颜色覆盖；`@miaixz/ui` 的 `Theme` 负责校验并应用到 DOM。
 
+从 0.8.6 升级至 0.8.8 时，请在首次读取前按应用和租户备份外观记录。SDK 会解析兼容的设置并以当前版本写回。SDK 0.8.6 会忽略新版记录。回退时先关闭运行新版 SDK 的页面，再将备份恢复到原作用域。缺少兼容记录时，管理器会使用默认设置。
+
 ```tsx
 import { createMiaixzAppearanceManager } from "@miaixz/sdk";
 import { Theme } from "@miaixz/ui/theme";
@@ -253,6 +255,8 @@ CSV 显式接收 `"\n"` 或 `"\r\n"`，只负责 String 转换、引号转义和
 ## 微前端协议
 
 独立部署的模块使用 `@miaixz/sdk/contracts` 声明并校验纯 JSON Manifest。同一运行时内使用 `createMiaixzDirectHostBridge()`；跨源 iframe 必须在 Host 和 Child 两端配置精确来源，禁止使用 `"*"`。
+
+Manifest 的 `protocolVersion` 使用 `@miaixz/sdk/contracts` 导出的 `MIAIXZ_MODULE_PROTOCOL_VERSION`。SDK 0.8.6 和 0.8.8 使用同一协议 `0.8.6`，可互为 Host 和 Child。协议版本不同会被拒绝，Manifest 中的宿主版本范围仍然生效。
 
 postMessage Bridge 使用 UUID 关联请求、取消操作和订阅。两端都应在支持 `crypto.randomUUID()` 的安全上下文中运行，缺少该能力时会抛出 `BRIDGE_CRYPTO_UNAVAILABLE`。
 
