@@ -101,6 +101,7 @@ const resourceProvider: FileResourceProvider = {
 ## 内置处理流程
 
 - 生成的 Manifest 覆盖审计基线中的 274 个扩展名和 17 个驱动族。
+- 使用 `getFormatParityRecords()` 区分仅可识别的扩展名（R1）和已具备内置预览驱动的扩展名（R2）。注册自定义驱动不会改变这份内置能力报告。
 - 文件名、MIME、文件签名和容器证据会共同评分，调用方不再传入 `kind`。
 - 当前模块包含 PDF、DOCX、DOC、XLSX、XLS、PPTX、PPT、ODT、ODS、ODP、EPUB、XPS/OXPS、OFD、ZIP、RAR、JPEG、PNG、GIF、SVG、MP3、MP4、Draw.io、XMind、GeoJSON/TopoJSON、DXF、OBJ 和 WASM。
 - 每种格式拥有自己的 `format.json`、驱动边界和生成的延迟加载入口。移除模块目录并重新生成后即可移除该格式，无需修改运行时代码。

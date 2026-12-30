@@ -38,55 +38,6 @@ const recordsByExtension = new Map<string, FormatManifestRecord>(
 );
 const recordsByMime = new Map<string, FormatManifestRecord[]>();
 
-const localParserExtensions = new Set([
-  "zip",
-  "docx",
-  "docm",
-  "dotx",
-  "dotm",
-  "xlsx",
-  "xlsm",
-  "xltx",
-  "xltm",
-  "pptx",
-  "pptm",
-  "ppsx",
-  "ppsm",
-  "potx",
-  "potm",
-  "sldx",
-  "sldm",
-  "pdf",
-  "epub",
-  "xps",
-  "oxps",
-  "ofd",
-  "drawio",
-  "dio",
-  "excalidraw",
-  "tldraw",
-  "xmind",
-  "eml",
-  "mbox",
-  "geojson",
-  "topojson",
-  "dxf",
-  "obj",
-  "wasm",
-]);
-
-const browserNativeDrivers = new Set<FormatDriverId>([
-  "audio",
-  "gif",
-  "image",
-  "jpeg",
-  "mp3",
-  "mp4",
-  "png",
-  "svg",
-  "video",
-]);
-
 /**
  * Resolves a baseline record to an independently installable format owner when one exists.
  *
@@ -334,17 +285,24 @@ export function getFormatDescriptors(): readonly FormatDescriptor[] {
  * @returns Immutable format parity records derived from the generated manifest.
  */
 export function getFormatParityRecords(): readonly FormatParityRecord[] {
+  const ready = new Map(
+    getFormatDescriptors()
+      .filter((descriptor) => descriptor.implementation === "ready")
+      .map((descriptor) => [descriptor.id, descriptor.category]),
+  );
   return getFormatManifest().map((record) => {
-    const driver = driverForRecord(record);
-    const implementation = browserNativeDrivers.has(record.driver)
-      ? "browser-native"
-      : record.driver === "text" || localParserExtensions.has(record.extension)
-        ? "local-parser"
-        : "recognized";
+    const owner = formatIdByExtension.get(record.extension);
+    const category = owner === undefined ? undefined : ready.get(owner);
+    const implementation =
+      category === undefined
+        ? "recognized"
+        : ["audio", "image", "video"].includes(category)
+          ? "browser-native"
+          : "local-parser";
     return {
       formatId: record.extension,
       extension: record.extension,
-      driver,
+      driver: owner ?? record.driver,
       referenceLevel: record.upstreamLevel,
       targetLevel: record.targetLevel,
       currentLevel: implementation === "recognized" ? "R1" : "R2",

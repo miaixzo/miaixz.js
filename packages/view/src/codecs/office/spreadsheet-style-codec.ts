@@ -35,6 +35,7 @@ import {
   type XmlDocument,
   type XmlElement,
 } from "../xml/xml-codec.js";
+import { finite } from "./numeric-codec.js";
 import type { OfficeTheme } from "./theme-codec.js";
 
 const themeSlots = [
@@ -163,18 +164,6 @@ function child(parent: XmlElement | undefined, name: string): XmlElement | undef
 }
 
 /**
- * Parses one finite numeric attribute.
- *
- * @param value - Attribute text.
- * @param fallback - Deterministic fallback.
- * @returns Finite number.
- */
-function number(value: string | undefined, fallback = 0): number {
-  const parsed = Number(value);
-  return Number.isFinite(parsed) ? parsed : fallback;
-}
-
-/**
  * Applies Excel tint semantics to a resolved RGB color.
  *
  * @param color - Six-digit CSS hexadecimal color.
@@ -211,15 +200,15 @@ function color(element: XmlElement | undefined, theme: OfficeTheme, fallback: st
       : rgb !== undefined && /^[\da-f]{6}$/iu.test(rgb)
         ? `#${rgb.toUpperCase()}`
         : undefined;
-  const themeIndex = number(attribute(element, "theme"), -1);
+  const themeIndex = finite(attribute(element, "theme"), -1);
   if (result === undefined && Number.isInteger(themeIndex) && themeIndex >= 0) {
     result = theme.colors.get(themeSlots[themeIndex] ?? "") ?? undefined;
   }
-  const indexed = number(attribute(element, "indexed"), -1);
+  const indexed = finite(attribute(element, "indexed"), -1);
   if (result === undefined && Number.isInteger(indexed) && indexed >= 0 && indexed < 64) {
     result = indexedColors[indexed];
   }
-  return applyTint(result ?? fallback, number(attribute(element, "tint")));
+  return applyTint(result ?? fallback, finite(attribute(element, "tint")));
 }
 
 /**
@@ -260,16 +249,16 @@ export function spreadsheetNormalMaximumDigitWidth(document: XmlDocument): numbe
       ["normal", "標準"].includes((attribute(style, "name") ?? "").normalize("NFKC").toLowerCase()),
   );
   const normalXf = children(styleXfsRoot, "xf")[
-    Math.max(0, Math.floor(number(attribute(normalStyle ?? document.documentElement, "xfId"))))
+    Math.max(0, Math.floor(finite(attribute(normalStyle ?? document.documentElement, "xfId"))))
   ];
   const font =
     children(fontsRoot, "font")[
-      Math.max(0, Math.floor(number(attribute(normalXf ?? document.documentElement, "fontId"))))
+      Math.max(0, Math.floor(finite(attribute(normalXf ?? document.documentElement, "fontId"))))
     ] ?? children(fontsRoot, "font")[0];
   const name = attribute(child(font, "name") ?? document.documentElement, "val")
     ?.normalize("NFKC")
     .toLowerCase();
-  const size = number(attribute(child(font, "sz") ?? document.documentElement, "val"), 11);
+  const size = finite(attribute(child(font, "sz") ?? document.documentElement, "val"), 11);
   const isWideJapanese =
     name?.includes("ms p gothic") === true ||
     name?.includes("pゴシック") === true ||
@@ -291,7 +280,7 @@ export function spreadsheetNormalMaximumDigitWidth(document: XmlDocument): numbe
 function parseFont(element: XmlElement, theme: OfficeTheme): SpreadsheetFontStyle {
   return {
     family: fontFamily(attribute(child(element, "name") ?? element, "val")),
-    size: Math.max(1, number(attribute(child(element, "sz") ?? element, "val"), 11) * (4 / 3)),
+    size: Math.max(1, finite(attribute(child(element, "sz") ?? element, "val"), 11) * (4 / 3)),
     color: color(child(element, "color"), theme, "#000000"),
     bold: child(element, "b") !== undefined,
     italic: child(element, "i") !== undefined,
@@ -380,7 +369,7 @@ export function parseSpreadsheetStyles(
   const styleXfs = children(styleXfsRoot, "xf");
   const customFormats = new Map(
     elements(document, "numFmt").map((format) => [
-      number(attribute(format, "numFmtId")),
+      finite(attribute(format, "numFmtId")),
       attribute(format, "formatCode") ?? "General",
     ]),
   );
@@ -394,7 +383,7 @@ export function parseSpreadsheetStyles(
     strike: false,
   };
   const cellStyles: SpreadsheetCellStyle[] = children(cellXfsRoot, "xf").map((xf) => {
-    const base = styleXfs[number(attribute(xf, "xfId"))];
+    const base = styleXfs[finite(attribute(xf, "xfId"))];
     /**
      * Reads an explicit cell-format attribute before falling back to its base format.
      *
@@ -406,12 +395,12 @@ export function parseSpreadsheetStyles(
     const alignment = child(xf, "alignment") ?? child(base, "alignment");
     const horizontalValue = attribute(alignment ?? xf, "horizontal");
     const verticalValue = attribute(alignment ?? xf, "vertical");
-    const numFmtId = number(inherited("numFmtId"));
-    const fill = fills[number(inherited("fillId"))];
+    const numFmtId = finite(inherited("numFmtId"));
+    const fill = fills[finite(inherited("fillId"))];
     return {
-      font: fonts[number(inherited("fontId"))] ?? fallbackFont,
+      font: fonts[finite(inherited("fontId"))] ?? fallbackFont,
       ...(fill === undefined ? {} : { fill }),
-      border: borders[number(inherited("borderId"))] ?? {},
+      border: borders[finite(inherited("borderId"))] ?? {},
       horizontal: ["center", "fill", "justify", "left", "right"].includes(horizontalValue ?? "")
         ? (horizontalValue as SpreadsheetCellStyle["horizontal"])
         : "general",
@@ -420,7 +409,7 @@ export function parseSpreadsheetStyles(
         : "bottom",
       wrapText: attribute(alignment ?? xf, "wrapText") === "1",
       shrinkToFit: attribute(alignment ?? xf, "shrinkToFit") === "1",
-      textRotation: number(attribute(alignment ?? xf, "textRotation")),
+      textRotation: finite(attribute(alignment ?? xf, "textRotation")),
       numberFormat: customFormats.get(numFmtId) ?? builtinNumberFormats[numFmtId] ?? "General",
     };
   });

@@ -46,6 +46,7 @@ import {
   type XmlElement,
 } from "../xml/xml-codec.js";
 import { decodeOfficeGeometry } from "./geometry-codec.js";
+import { finite, identity, multiply } from "./numeric-codec.js";
 import { spreadsheetMarkerPosition } from "./spreadsheet-layout-codec.js";
 import { defaultOfficeTheme, resolveOfficeColor, type OfficeTheme } from "./theme-codec.js";
 
@@ -131,18 +132,6 @@ interface AnchorGeometry {
 }
 
 /**
- * Returns a finite numeric value with a deterministic fallback.
- *
- * @param value - Optional numeric XML value.
- * @param fallback - Value returned when the source is not finite.
- * @returns Finite number.
- */
-function finite(value: string | undefined, fallback = 0): number {
-  const number = Number(value);
-  return Number.isFinite(number) ? number : fallback;
-}
-
-/**
  * Converts DrawingML EMU units to CSS pixels.
  *
  * @param value - Distance measured in EMU.
@@ -163,17 +152,6 @@ function child(parent: Element, localName: string): Element | undefined {
   return [...parent.children].find((element) => element.localName === localName);
 }
 
-/**
- * Returns direct children whose local names belong to an accepted set.
- *
- * @param parent - Element whose immediate children are inspected.
- * @param localNames - Accepted namespace-independent names.
- * @returns Matching children in document order.
- */
-function children(parent: Element, localNames: readonly string[]): Element[] {
-  return [...parent.children].filter((element) => localNames.includes(element.localName));
-}
-
 const drawingObjectNames = new Set(["sp", "cxnSp", "grpSp", "pic", "graphicFrame", "wsp", "wgp"]);
 
 /**
@@ -191,33 +169,6 @@ function drawingObjects(root: Element): Element[] {
     else result.push(...drawingObjects(element));
   }
   return result;
-}
-
-/**
- * Creates an identity affine transform.
- *
- * @returns Identity transform.
- */
-function identity(): DrawingTransform {
-  return { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
-}
-
-/**
- * Multiplies two affine transforms in parent-to-child order.
- *
- * @param left - Transform applied after the right transform.
- * @param right - Transform applied before the left transform.
- * @returns Composed affine transform.
- */
-function multiply(left: DrawingTransform, right: DrawingTransform): DrawingTransform {
-  return {
-    a: left.a * right.a + left.c * right.b,
-    b: left.b * right.a + left.d * right.b,
-    c: left.a * right.c + left.c * right.d,
-    d: left.b * right.c + left.d * right.d,
-    e: left.a * right.e + left.c * right.f + left.e,
-    f: left.b * right.e + left.d * right.f + left.f,
-  };
 }
 
 /**

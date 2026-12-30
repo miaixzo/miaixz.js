@@ -19,7 +19,29 @@
 */
 
 /**
- * Exposes the independently removable xlsx format module.
+ * Verifies shared numeric conversions and affine composition for Office drawings.
  */
 
-export { formatDriver } from "./driver.js";
+import { finite, identity, multiply } from "../../../src/codecs/office/numeric-codec.js";
+
+describe("Office affine transforms", () => {
+  it("applies the right transform first, including both translation terms", () => {
+    const turn = { a: 0, b: 1, c: -1, d: 0, e: 3, f: 5 };
+    const stretch = { a: 2, b: 0, c: 0, d: 4, e: 7, f: 11 };
+    expect(multiply(turn, stretch)).toEqual({ a: 0, b: 2, c: -4, d: 0, e: -8, f: 12 });
+    expect(multiply(stretch, turn)).toEqual({ a: 0, b: 4, c: -2, d: 0, e: 13, f: 31 });
+    expect(multiply(identity(), turn)).toEqual(turn);
+    expect(multiply(turn, identity())).toEqual(turn);
+  });
+});
+
+describe("Office numeric attributes", () => {
+  it("distinguishes absent and nonfinite values from valid zeroes", () => {
+    for (const text of [undefined, "bad", "NaN", "Infinity", "-Infinity", "1e999"]) {
+      expect(finite(text, -1)).toBe(-1);
+      expect(finite(text)).toBe(0);
+    }
+    for (const text of ["", " ", "0"]) expect(finite(text, -1)).toBe(0);
+    expect(finite(" -1.5e2 ", 9)).toBe(-150);
+  });
+});
