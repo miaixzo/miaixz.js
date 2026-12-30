@@ -28,8 +28,9 @@ const guides: readonly { href: string; label: string; icon: IconName }[] = [
 export function GuideShell({ children }: GuideShellProps) {
   const pathname = usePathname();
 
+  const gallery = pathname === "/icons";
   return (
-    <div className={styles.shell}>
+    <div className={styles.shell} data-gallery={gallery || undefined}>
       <header className={styles.navigation}>
         <div className={styles.navigationInner}>
           <Link className={styles.brand} href="/" aria-label="Miaixz 示例首页">
@@ -55,6 +56,16 @@ export function GuideShell({ children }: GuideShellProps) {
               );
             })}
           </nav>
+          {gallery && (
+            <Appearance
+              scope="entry"
+              draggable={false}
+              slotProps={{
+                root: { className: styles.appearance },
+                trigger: { className: styles.settings },
+              }}
+            />
+          )}
         </div>
       </header>
       <main className={styles.main}>{children}</main>
@@ -62,7 +73,7 @@ export function GuideShell({ children }: GuideShellProps) {
         <span>一个应用，四个模块指南。</span>
         <a href="https://github.com/miaixzo/miaixz.js">GitHub</a>
       </footer>
-      <Appearance scope="entry" draggable={false} />
+      {!gallery && <Appearance scope="entry" draggable={false} />}
     </div>
   );
 }

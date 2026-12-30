@@ -1,0 +1,142 @@
+.stage {
+  border: 1px solid var(--miaixz-color-border);
+  border-radius: 0.9rem;
+  background: var(--miaixz-color-surface);
+  color: var(--miaixz-color-text-primary);
+  overflow: hidden;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--miaixz-color-border);
+}
+.stage button,
+.tools button,
+.code button,
+.tools select {
+  color: inherit;
+  font: inherit;
+  border: 0;
+  background: var(--miaixz-color-surface);
+  cursor: pointer;
+}
+.grid button {
+  display: grid;
+  gap: 0.3rem;
+  justify-items: center;
+  padding: 1.5rem 0 1rem;
+  font-size: 0.875rem;
+}
+.grid button[aria-pressed="true"] {
+  box-shadow: inset 0 -3px var(--miaixz-color-brand);
+}
+.grid button > span {
+  display: grid;
+  place-items: center;
+  height: 116px;
+}
+.grid small {
+  font:
+    12px ui-monospace,
+    monospace;
+  color: var(--miaixz-color-text-muted);
+}
+.samples {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-evenly;
+  border-top: 1px solid var(--miaixz-color-border);
+  gap: 0.3rem;
+  padding: 0.85rem;
+}
+.samples button {
+  border-radius: 0.45rem;
+  padding: 0.5rem;
+  display: grid;
+  place-items: center;
+}
+.stage button:hover,
+.samples button[aria-pressed="true"],
+.tools button[aria-pressed="true"] {
+  background: var(--miaixz-color-brand-soft);
+  color: var(--miaixz-color-brand-strong);
+}
+.stage button:focus-visible {
+  outline: 2px solid var(--miaixz-color-brand);
+  outline-offset: -3px;
+}
+.tools,
+.code,
+.tools label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+}
+.tools {
+  margin: 1rem 0;
+  gap: 0.7rem;
+}
+.tools code {
+  margin-right: auto;
+  color: var(--miaixz-color-text-muted);
+}
+.tools button,
+.tools select,
+.code button,
+.tools input[type="color"] {
+  border: 1px solid var(--miaixz-color-border);
+  padding: 0.35rem 0.58rem;
+  min-height: 2rem;
+  border-radius: 0.45rem;
+}
+.tools button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+.tools input[type="range"] {
+  width: 5rem;
+  accent-color: var(--miaixz-color-brand);
+}
+.tools input[type="color"] {
+  cursor: pointer;
+  width: 2.1rem;
+  padding: 2px;
+}
+.tools output {
+  font-variant-numeric: tabular-nums;
+  min-width: 2.2rem;
+}
+.code {
+  padding: 0.8rem 1rem;
+  border-radius: 0.6rem;
+  background: var(--miaixz-color-surface-secondary);
+}
+.code code {
+  margin-right: auto;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+}
+.code button:hover,
+.tools button:hover {
+  border-color: var(--miaixz-color-brand);
+}
+@media (max-width: 760px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    /* Repaint both rows together inside the rounded stage when the frame controls wrap. */
+    transform: translateZ(0);
+  }
+  .grid button {
+    padding: 0.4rem 0 0.8rem;
+  }
+  .samples {
+    justify-content: center;
+    padding: 0.55rem;
+  }
+  .code code {
+    width: 100%;
+  }
+}
