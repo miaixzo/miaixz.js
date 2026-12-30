@@ -189,33 +189,6 @@ const namespacePattern = /^[a-z][a-z0-9-]{1,63}$/;
 export type MutableCatalog = Map<string, Map<string, Record<string, string>>>;
 
 /**
- * Resolves one built-in SDK message before a runtime is available.
- *
- * @param locale - Preferred locale.
- * @param key - Registered SDK message key.
- * @param params - Optional interpolation values.
- * @returns Localized built-in text or the key itself.
- */
-function resolveBuiltinMessage(locale: string, key: string, params?: MiaixzMessageParams): string {
-  let canonical: string;
-  try {
-    canonical = Intl.getCanonicalLocales(locale)[0] ?? "en-US";
-  } catch {
-    canonical = "en-US";
-  }
-  const language = canonical.split("-")[0]?.toLowerCase();
-  const matched = Object.keys(miaixzSdkMessages)
-    .sort()
-    .find((candidate) => candidate.split("-")[0]?.toLowerCase() === language);
-  const message =
-    miaixzSdkMessages[canonical]?.[key] ??
-    (matched ? miaixzSdkMessages[matched]?.[key] : undefined) ??
-    miaixzSdkMessages["en-US"]?.[key] ??
-    key;
-  return interpolate(message, params);
-}
-
-/**
  * Creates a localized SDK error for an invalid internationalization value.
  *
  * @param code - Stable registry error code.

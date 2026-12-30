@@ -249,7 +249,7 @@ function parseColorOverrides(value: unknown): MiaixzThemeColorOverrides | undefi
  * @param value - Runtime value to inspect.
  * @returns A detached plain record, or undefined for an unsafe shape.
  */
-function readPlainDataObject(value: unknown): Record<string, unknown> | undefined {
+export function readPlainDataObject(value: unknown): Record<string, unknown> | undefined {
   if (value === null || typeof value !== "object" || Array.isArray(value)) return undefined;
   try {
     const prototype = Object.getPrototypeOf(value);

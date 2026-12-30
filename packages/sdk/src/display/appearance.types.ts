@@ -21,7 +21,7 @@
 /**
  * Defines Appearance modes, densities, and current-release settings contracts.
  */
-import { VERSION } from "../version.js";
+import type { VERSION } from "../version.js";
 
 /**
  * Lists the color modes supported by the Miaixz interface.

@@ -23,7 +23,8 @@
  */
 
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { VERSION } from "../../../src/version.js";
+import { isPlainRecord } from "../../../src/shared/object.js";
+import { MIAIXZ_MODULE_PROTOCOL_VERSION } from "../../../src/runtime/contracts/module-manifest.js";
 import {
   defaultPostMessageHostLimits,
   hardPostMessageHostLimits,
@@ -32,7 +33,6 @@ import {
 import { assertBridgePayloadWithinLimits } from "../../../src/runtime/bridge/payload-budget.js";
 import { createMiaixzPostMessageHost } from "../../../src/runtime/bridge/post-message-bridge.js";
 import {
-  isPlainRecord,
   parseMessageCatalog,
   parsePermissions,
 } from "../../../src/runtime/bridge/post-message-protocol.js";
@@ -40,7 +40,7 @@ import type { MiaixzBridgeEnvelope } from "../../../src/runtime/contracts/post-m
 
 const origin = "https://module.example";
 const manifest = {
-  protocolVersion: VERSION,
+  protocolVersion: MIAIXZ_MODULE_PROTOCOL_VERSION,
   id: "module-one",
   version: "1.2.3",
   hostVersion: "^1.0.0",
@@ -132,7 +132,7 @@ class HostTestWindow {
 function request(messageId: string, method: string, payload?: unknown): MiaixzBridgeEnvelope {
   return {
     channel: "miaixz.bridge",
-    protocolVersion: VERSION,
+    protocolVersion: MIAIXZ_MODULE_PROTOCOL_VERSION,
     messageId,
     moduleId: "module-one",
     kind: "request",
@@ -299,39 +299,39 @@ describe("postMessage Host security limits", () => {
       limits: { maxInFlightRequests: 1, requestTimeoutMilliseconds: 25 },
     });
     runtime.dispatch(
-      request("111111111111411181111111", "bridge.handshake", {
+      request("11111111-1111-4111-8111-111111111111", "bridge.handshake", {
         moduleId: "module-one",
         moduleVersion: "1.2.3",
-        protocolVersion: VERSION,
+        protocolVersion: MIAIXZ_MODULE_PROTOCOL_VERSION,
       }),
     );
     await host.ready;
 
-    runtime.dispatch(request("222222222222422282222222", "context.get"));
-    runtime.dispatch(request("333333333333433383333333", "context.get"));
+    runtime.dispatch(request("22222222-2222-4222-8222-222222222222", "context.get"));
+    runtime.dispatch(request("33333333-3333-4333-8333-333333333333", "context.get"));
     expect(runtime.posted.at(-1)?.error?.code).toBe("BRIDGE_RESOURCE_LIMIT_EXCEEDED");
     await vi.advanceTimersByTimeAsync(25);
     expect(
       runtime.posted.filter(
         (entry) =>
-          entry.messageId === "222222222222422282222222" &&
+          entry.messageId === "22222222-2222-4222-8222-222222222222" &&
           entry.error?.code === "BRIDGE_TIMEOUT",
       ),
     ).toHaveLength(1);
-    runtime.dispatch(request("444444444444444484444444", "context.get"));
+    runtime.dispatch(request("44444444-4444-4444-8444-444444444444", "context.get"));
     expect(runtime.posted.at(-1)?.error?.code).toBe("BRIDGE_RESOURCE_LIMIT_EXCEEDED");
 
     resolveContext({ label: "neutral" });
     await vi.advanceTimersByTimeAsync(0);
     expect(
-      runtime.posted.filter((entry) => entry.messageId === "222222222222422282222222"),
+      runtime.posted.filter((entry) => entry.messageId === "22222222-2222-4222-8222-222222222222"),
     ).toEqual([
       expect.objectContaining({ error: expect.objectContaining({ code: "BRIDGE_TIMEOUT" }) }),
     ]);
-    runtime.dispatch(request("555555555555455585555555", "context.get"));
+    runtime.dispatch(request("55555555-5555-4555-8555-555555555555", "context.get"));
     await vi.advanceTimersByTimeAsync(0);
     expect(runtime.posted.at(-1)).toMatchObject({
-      messageId: "555555555555455585555555",
+      messageId: "55555555-5555-4555-8555-555555555555",
       payload: { label: "neutral" },
     });
     host.dispose();
@@ -350,18 +350,18 @@ describe("postMessage Host security limits", () => {
       limits: { maxPayloadBytes: 64 },
     });
     runtime.dispatch(
-      request("111111111111411181111111", "bridge.handshake", {
+      request("11111111-1111-4111-8111-111111111111", "bridge.handshake", {
         moduleId: "module-one",
         moduleVersion: "1.2.3",
-        protocolVersion: VERSION,
+        protocolVersion: MIAIXZ_MODULE_PROTOCOL_VERSION,
       }),
     );
     await host.ready;
 
-    runtime.dispatch(request("222222222222422282222222", "context.get"));
+    runtime.dispatch(request("22222222-2222-4222-8222-222222222222", "context.get"));
     await vi.waitFor(() => {
       expect(runtime.posted.at(-1)).toMatchObject({
-        messageId: "222222222222422282222222",
+        messageId: "22222222-2222-4222-8222-222222222222",
         error: { code: "BRIDGE_RESOURCE_LIMIT_EXCEEDED" },
       });
     });
@@ -386,30 +386,30 @@ describe("postMessage Host security limits", () => {
       limits: { maxInFlightRequests: 1, requestTimeoutMilliseconds: 25 },
     });
     runtime.dispatch(
-      request("111111111111411181111111", "bridge.handshake", {
+      request("11111111-1111-4111-8111-111111111111", "bridge.handshake", {
         moduleId: "module-one",
         moduleVersion: "1.2.3",
-        protocolVersion: VERSION,
+        protocolVersion: MIAIXZ_MODULE_PROTOCOL_VERSION,
       }),
     );
     await host.ready;
 
-    const pending = request("222222222222422282222222", "context.get");
+    const pending = request("22222222-2222-4222-8222-222222222222", "context.get");
     runtime.dispatch(pending);
     expect(provider).toHaveBeenCalledOnce();
     runtime.dispatch({ ...pending, kind: "cancel" });
     runtime.dispatch({ ...pending, kind: "cancel" });
-    runtime.dispatch(request("333333333333433383333333", "context.get"));
+    runtime.dispatch(request("33333333-3333-4333-8333-333333333333", "context.get"));
     expect(runtime.posted.at(-1)).toMatchObject({
-      messageId: "333333333333433383333333",
+      messageId: "33333333-3333-4333-8333-333333333333",
       error: { code: "BRIDGE_RESOURCE_LIMIT_EXCEEDED" },
     });
     expect(provider).toHaveBeenCalledOnce();
     await vi.advanceTimersByTimeAsync(25);
     expect(runtime.posted.filter((entry) => entry.messageId === pending.messageId)).toEqual([]);
-    runtime.dispatch(request("555555555555455585555555", "context.get"));
+    runtime.dispatch(request("55555555-5555-4555-8555-555555555555", "context.get"));
     expect(runtime.posted.at(-1)).toMatchObject({
-      messageId: "555555555555455585555555",
+      messageId: "55555555-5555-4555-8555-555555555555",
       error: { code: "BRIDGE_RESOURCE_LIMIT_EXCEEDED" },
     });
     expect(provider).toHaveBeenCalledOnce();
@@ -417,11 +417,11 @@ describe("postMessage Host security limits", () => {
     resolveContext({ label: "neutral" });
     await vi.advanceTimersByTimeAsync(0);
     expect(runtime.posted.filter((entry) => entry.messageId === pending.messageId)).toEqual([]);
-    runtime.dispatch(request("444444444444444484444444", "context.get"));
+    runtime.dispatch(request("44444444-4444-4444-8444-444444444444", "context.get"));
     await vi.advanceTimersByTimeAsync(0);
     expect(provider).toHaveBeenCalledTimes(2);
     expect(runtime.posted.at(-1)).toMatchObject({
-      messageId: "444444444444444484444444",
+      messageId: "44444444-4444-4444-8444-444444444444",
       payload: { label: "neutral" },
     });
     host.dispose();

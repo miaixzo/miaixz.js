@@ -22,6 +22,7 @@
  * Validates module manifests and semantic-version compatibility.
  */
 
+import { hasOnlyKeys, isPlainRecord } from "../../shared/object.js";
 import { MiaixzSdkError } from "../../errors/errors.js";
 import type { MiaixzEnvironment } from "../config/config.types.js";
 import { compareMiaixzModuleNavigation, type MiaixzModuleNavigationItem } from "./navigation.js";
@@ -202,32 +203,6 @@ function invalidManifest(): MiaixzSdkError {
  */
 function incompatibleHost(): MiaixzSdkError {
   return new MiaixzSdkError({ code: "MODULE_HOST_INCOMPATIBLE" });
-}
-
-/**
- * Determines whether a value is a plain JSON-style record.
- *
- * @param value - Value to inspect.
- * @returns Whether the value is a plain record without a custom prototype.
- */
-function isPlainRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
-  const prototype = Object.getPrototypeOf(value);
-  return prototype === Object.prototype || prototype === null;
-}
-
-/**
- * Determines whether a record contains exactly the allowed field names.
- *
- * @param value - Record whose keys should be checked.
- * @param allowed - Complete allowed key set.
- * @returns Whether every own enumerable key is allowed.
- */
-function hasOnlyKeys(
-  value: Readonly<Record<string, unknown>>,
-  allowed: ReadonlySet<string>,
-): boolean {
-  return Object.keys(value).every((key) => allowed.has(key));
 }
 
 /**

@@ -22,6 +22,7 @@
  * Validates capability-limited direct calls between a host and an integrated module.
  */
 
+import { hasOnlyKeys, isPlainRecord } from "../../shared/object.js";
 import { MiaixzSdkError } from "../../errors/errors.js";
 import { MIAIXZ_MODULE_PROTOCOL_VERSION } from "../contracts/module-manifest.js";
 import {
@@ -50,32 +51,6 @@ function createBridgeError(
     | "BRIDGE_NAVIGATION_STATE_INVALID",
 ): MiaixzSdkError {
   return new MiaixzSdkError({ code });
-}
-
-/**
- * Determines whether a value is a plain record without a custom prototype.
- *
- * @param value - Runtime value to inspect.
- * @returns Whether the value is a plain record.
- */
-function isPlainRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
-  const prototype = Object.getPrototypeOf(value);
-  return prototype === Object.prototype || prototype === null;
-}
-
-/**
- * Determines whether a record contains only the supplied keys.
- *
- * @param value - Record whose keys should be inspected.
- * @param allowedKeys - Complete set of allowed keys.
- * @returns Whether every enumerable own key is allowed.
- */
-function hasOnlyKeys(
-  value: Readonly<Record<string, unknown>>,
-  allowedKeys: ReadonlySet<string>,
-): boolean {
-  return Object.keys(value).every((key) => allowedKeys.has(key));
 }
 
 /**

@@ -22,7 +22,7 @@
  * Defines SDK event payloads and cross-context validation contracts.
  */
 
-import { VERSION } from "../../version.js";
+import type { VERSION } from "../../version.js";
 
 import type { MiaixzLocale } from "../../i18n/i18n.js";
 import type { MiaixzAppearancePayload } from "../../display/appearance.types.js";

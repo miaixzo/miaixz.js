@@ -22,7 +22,7 @@
  * Verifies host/child handshake, request correlation, subscriptions, and disconnection.
  */
 
-import { VERSION } from "../../../src/version.js";
+import { MIAIXZ_MODULE_PROTOCOL_VERSION } from "../../../src/runtime/contracts/module-manifest.js";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -36,7 +36,7 @@ import type { MiaixzBridgeEnvelope } from "../../../src/runtime/contracts/post-m
 
 const origin = "https://module.example";
 const manifest = {
-  protocolVersion: VERSION,
+  protocolVersion: MIAIXZ_MODULE_PROTOCOL_VERSION,
   id: "module-one",
   version: "1.2.3",
   hostVersion: "^1.0.0",
@@ -229,6 +229,25 @@ describe("postMessage Host/Child integration", () => {
     await cancel();
     expect(unsubscribe).toHaveBeenCalledOnce();
 
+    /**
+     * The published 0.8.6 peer validates both correlation and subscription IDs.
+     * Check the wire values independently of the parser used by this loopback.
+     */
+    const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu;
+    for (const entry of runtime.posted) {
+      expect(entry.protocolVersion).toBe("0.8.6");
+      expect(entry.messageId).toMatch(uuid);
+    }
+    const subscription = runtime.posted.find(
+      (entry) => entry.method === "events.subscribe" && entry.kind === "response",
+    );
+    const payload = subscription?.payload;
+    expect(payload).toEqual({ subscriptionId: expect.stringMatching(uuid) });
+    for (const method of ["events.message", "events.unsubscribe"]) {
+      const entry = runtime.posted.find((item) => item.method === method);
+      expect(entry?.payload).toMatchObject(payload as { subscriptionId: string });
+    }
+
     child.dispose();
     child.dispose();
     await vi.waitFor(() => expect(runtime.listeners.size).toBe(0));
@@ -332,10 +351,15 @@ describe("postMessage Host/Child integration", () => {
     for (const payload of [
       null,
       {},
-      { accepted: false, protocolVersion: VERSION, capabilities: [] },
+      { accepted: false, protocolVersion: MIAIXZ_MODULE_PROTOCOL_VERSION, capabilities: [] },
       { accepted: true, protocolVersion: "2.0.0", capabilities: [] },
-      { accepted: true, protocolVersion: VERSION, capabilities: [1] },
-      { accepted: true, protocolVersion: VERSION, capabilities: [], extra: true },
+      { accepted: true, protocolVersion: MIAIXZ_MODULE_PROTOCOL_VERSION, capabilities: [1] },
+      {
+        accepted: true,
+        protocolVersion: MIAIXZ_MODULE_PROTOCOL_VERSION,
+        capabilities: [],
+        extra: true,
+      },
     ]) {
       const runtime = new LoopbackWindow();
       runtime.postMessage = ((data: MiaixzBridgeEnvelope, targetOrigin: string): void => {
@@ -414,15 +438,15 @@ describe("postMessage Host/Child integration", () => {
     });
     const handshake: MiaixzBridgeEnvelope = {
       channel: "miaixz.bridge",
-      protocolVersion: VERSION,
-      messageId: "111111111111411181111111",
+      protocolVersion: MIAIXZ_MODULE_PROTOCOL_VERSION,
+      messageId: "11111111-1111-4111-8111-111111111111",
       moduleId: "module-one",
       kind: "request",
       method: "bridge.handshake",
       payload: {
         moduleId: "module-one",
         moduleVersion: "1.2.3",
-        protocolVersion: VERSION,
+        protocolVersion: MIAIXZ_MODULE_PROTOCOL_VERSION,
       },
     };
     runtime.dispatch(handshake);
@@ -431,43 +455,43 @@ describe("postMessage Host/Child integration", () => {
     const requests: MiaixzBridgeEnvelope[] = [
       {
         ...handshake,
-        messageId: "222222222222422282222222",
+        messageId: "22222222-2222-4222-8222-222222222222",
         method: "context.get",
         payload: {},
       },
       {
         ...handshake,
-        messageId: "333333333333433383333333",
+        messageId: "33333333-3333-4333-8333-333333333333",
         method: "permissions.has",
         payload: {},
       },
       {
         ...handshake,
-        messageId: "444444444444444484444444",
+        messageId: "44444444-4444-4444-8444-444444444444",
         method: "i18n.register",
         payload: { namespace: "other", catalog: {} },
       },
       {
         ...handshake,
-        messageId: "555555555555455585555555",
+        messageId: "55555555-5555-4555-8555-555555555555",
         method: "events.emit",
         payload: {},
       },
       {
         ...handshake,
-        messageId: "666666666666466686666666",
+        messageId: "66666666-6666-4666-8666-666666666666",
         method: "events.subscribe",
         payload: {},
       },
       {
         ...handshake,
-        messageId: "777777777777477787777777",
+        messageId: "77777777-7777-4777-8777-777777777777",
         method: "events.unsubscribe",
         payload: {},
       },
       {
         ...handshake,
-        messageId: "888888888888488888888888",
+        messageId: "88888888-8888-4888-8888-888888888888",
         method: "bridge.dispose",
         payload: {},
       },
@@ -484,7 +508,7 @@ describe("postMessage Host/Child integration", () => {
 
   it("validates every Child response shape and ignores unrelated messages", async () => {
     const runtime = new LoopbackWindow();
-    const subscriptionId = "999999999999499989999999";
+    const subscriptionId = "99999999-9999-4999-8999-999999999999";
     let subscribeCount = 0;
     runtime.postMessage = ((data: MiaixzBridgeEnvelope, targetOrigin: string): void => {
       runtime.posted.push(data);
@@ -492,7 +516,7 @@ describe("postMessage Host/Child integration", () => {
       const payloads: Record<string, unknown> = {
         "bridge.handshake": {
           accepted: true,
-          protocolVersion: VERSION,
+          protocolVersion: MIAIXZ_MODULE_PROTOCOL_VERSION,
           capabilities: [],
         },
         "navigation.navigate": { unexpected: true },
@@ -536,8 +560,8 @@ describe("postMessage Host/Child integration", () => {
     runtime.dispatch(
       {
         channel: "miaixz.bridge",
-        protocolVersion: VERSION,
-        messageId: "aaaaaaaaaaaa4aaa8aaaaaaa",
+        protocolVersion: MIAIXZ_MODULE_PROTOCOL_VERSION,
+        messageId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
         moduleId: "other-module",
         kind: "event",
         method: "events.message",
@@ -653,7 +677,7 @@ describe("postMessage caller-owned Context boundaries", () => {
       );
       expect(handshake?.payload).toEqual({
         accepted: true,
-        protocolVersion: VERSION,
+        protocolVersion: MIAIXZ_MODULE_PROTOCOL_VERSION,
         capabilities: [],
       });
       await expect(child.getContext()).rejects.toMatchObject({
@@ -698,7 +722,7 @@ describe("postMessage caller-owned Context boundaries", () => {
     );
     expect(handshake?.payload).toEqual({
       accepted: true,
-      protocolVersion: VERSION,
+      protocolVersion: MIAIXZ_MODULE_PROTOCOL_VERSION,
       capabilities: ["context"],
     });
     await expect(child.getContext()).rejects.toMatchObject({
@@ -733,8 +757,12 @@ describe("postMessage caller-owned Context boundaries", () => {
         "module-one",
         "request",
         "bridge.handshake",
-        "111111111111411181111111",
-        { moduleId: "module-one", moduleVersion: "1.2.3", protocolVersion: VERSION },
+        "11111111-1111-4111-8111-111111111111",
+        {
+          moduleId: "module-one",
+          moduleVersion: "1.2.3",
+          protocolVersion: MIAIXZ_MODULE_PROTOCOL_VERSION,
+        },
       ),
     );
     await host.ready;
@@ -742,7 +770,7 @@ describe("postMessage caller-owned Context boundaries", () => {
       "module-one",
       "request",
       "context.get",
-      "222222222222422282222222",
+      "22222222-2222-4222-8222-222222222222",
     );
     runtime.dispatch(request, "https://other.example");
     runtime.dispatch(request, origin, unrelated as unknown as Window);
@@ -779,7 +807,11 @@ describe("postMessage caller-owned Context boundaries", () => {
           {
             ...data,
             kind: "response",
-            payload: { accepted: true, protocolVersion: VERSION, capabilities: ["context"] },
+            payload: {
+              accepted: true,
+              protocolVersion: MIAIXZ_MODULE_PROTOCOL_VERSION,
+              capabilities: ["context"],
+            },
           },
           targetOrigin,
         ),

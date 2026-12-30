@@ -123,11 +123,10 @@ first, validate any legacy session, write the current key before removing its al
 both application keys on sign-out. Versioned context, appearance and preferences managed through
 `@miaixz/sdk/storage` keep the `miaixz:v1:` alias readable during migration.
 
-HTTP request IDs, the event bus, and the postMessage bridge generate 24-character lowercase
-ObjectIds with `crypto.getRandomValues()`. The event bus and bridge validate ObjectIds on incoming
-messages. Use the same SDK release on both ends of the bridge. If Web Crypto is unavailable, each
-mechanism returns its existing crypto error. The package root exports `createObjectId()` for
-consumers that need the same identifier format.
+HTTP requests and the event bus use 24-character lowercase ObjectIds generated with
+`crypto.getRandomValues()`. The package root exports `createObjectId()` for the same format.
+The event bus requires matching SDK versions. The [postMessage bridge](#microfrontend-module-manifests)
+has its own protocol and identifier format.
 
 ## HTTP response contract
 
@@ -456,6 +455,10 @@ The exported protocol identifier `MIAIXZ_MODULE_PROTOCOL_VERSION` is currently `
 checked independently of the SDK package release, the module's release and the host version range.
 Use the exported identifier from `@miaixz/sdk/contracts` in manifests. A different protocol
 identifier is rejected. Existing root exports and published subpaths remain available.
+
+The postMessage bridge uses UUIDs for request correlation, cancellation and subscriptions.
+Run both peers in secure contexts with `crypto.randomUUID()`. Missing UUID support raises
+`BRIDGE_CRYPTO_UNAVAILABLE`. The manifest's host version range still applies.
 
 Independently deployed modules need only `@miaixz/sdk` to declare and validate pure JSON manifests:
 

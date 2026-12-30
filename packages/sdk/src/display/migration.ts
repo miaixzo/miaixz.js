@@ -39,6 +39,7 @@ import {
   isMiaixzDensity,
   miaixzDefaultAppearance,
   parseMiaixzAppearanceSettings,
+  readPlainDataObject,
 } from "./validation.js";
 
 const miaixzLegacyAppearanceKeys = new Set(["colorMode", "density", "colors"]);
@@ -162,29 +163,4 @@ function createMigratedOverrides(
   if (colorMode === "light") return Object.freeze({ light: colors });
   if (colorMode === "dark") return Object.freeze({ dark: colors });
   return Object.freeze({ light: colors, dark: colors });
-}
-
-/**
- * Reads a plain record without accepting arrays, accessors, symbols, or exotic prototypes.
- *
- * @param value - Runtime value to inspect.
- * @returns Detached plain record, or undefined for an unsafe shape.
- */
-function readPlainDataObject(value: unknown): Record<string, unknown> | undefined {
-  if (value === null || typeof value !== "object" || Array.isArray(value)) return undefined;
-  try {
-    const prototype = Object.getPrototypeOf(value);
-    if (prototype !== Object.prototype && prototype !== null) return undefined;
-    if (Object.getOwnPropertySymbols(value).length > 0) return undefined;
-    const descriptors = Object.getOwnPropertyDescriptors(value);
-    const record: Record<string, unknown> = {};
-    for (const [key, descriptor] of Object.entries(descriptors)) {
-      if (!descriptor.enumerable) continue;
-      if (!("value" in descriptor)) return undefined;
-      record[key] = descriptor.value;
-    }
-    return record;
-  } catch {
-    return undefined;
-  }
 }

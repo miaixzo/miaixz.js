@@ -22,7 +22,7 @@
  * Defines and validates bridge envelopes, origins, identifiers, and sanitized remote errors.
  */
 
-import { createObjectId, isObjectId } from "../object-id.js";
+import { hasOnlyKeys, isPlainRecord } from "../../shared/object.js";
 import {
   getMiaixzSdkErrorMessageKey,
   miaixzSdkErrorMessageKeys,
@@ -142,32 +142,6 @@ export function bridgeError(code: BridgeErrorCode): MiaixzSdkError {
 }
 
 /**
- * Determines whether a value is a plain record.
- *
- * @param value - Runtime value to inspect.
- * @returns Whether the value is a record without a custom prototype.
- */
-export function isPlainRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
-  const prototype = Object.getPrototypeOf(value);
-  return prototype === Object.prototype || prototype === null;
-}
-
-/**
- * Determines whether a record contains exactly allowed field names.
- *
- * @param value - Record whose enumerable keys should be checked.
- * @param allowed - Complete allowed key set.
- * @returns Whether every key is allowed.
- */
-export function hasOnlyKeys(
-  value: Readonly<Record<string, unknown>>,
-  allowed: ReadonlySet<string>,
-): boolean {
-  return Object.keys(value).every((key) => allowed.has(key));
-}
-
-/**
  * Resolves the current Realm Window required by postMessage Bridge factories.
  *
  * @returns Browser Window capable of registering message listeners.
@@ -246,17 +220,30 @@ export function parseTimeout(timeoutMs: number | undefined): number {
 }
 
 /**
+ * Protocol 0.8.6 peers use UUIDs for message correlation and subscriptions.
+ * Keep the wire format independent of SDK-local ObjectIds.
+ *
+ * @param value - Untrusted identifier from a Bridge envelope or payload.
+ * @returns Whether the identifier follows the published UUID syntax.
+ */
+export function isBridgeId(value: unknown): value is string {
+  return (
+    typeof value === "string" &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value)
+  );
+}
+
+/**
  * Produces one secure Bridge message or subscription identifier.
  *
- * @returns Canonical ObjectId.
- * @throws MiaixzSdkError When ObjectId generation is unavailable.
+ * @returns A version 4 UUID accepted by protocol 0.8.6 peers.
+ * @throws MiaixzSdkError When secure UUID generation is unavailable.
  */
 export function createMessageId(): string {
-  const id = createObjectId();
-  if (id === undefined) {
+  if (typeof globalThis.crypto?.randomUUID !== "function") {
     throw bridgeError("BRIDGE_CRYPTO_UNAVAILABLE");
   }
-  return id;
+  return globalThis.crypto.randomUUID();
 }
 
 /**
@@ -271,7 +258,7 @@ export function parseEnvelope(value: unknown): MiaixzBridgeEnvelope | undefined 
     !hasOnlyKeys(value, envelopeKeys) ||
     value.channel !== "miaixz.bridge" ||
     value.protocolVersion !== MIAIXZ_MODULE_PROTOCOL_VERSION ||
-    !isObjectId(value.messageId) ||
+    !isBridgeId(value.messageId) ||
     typeof value.moduleId !== "string" ||
     !moduleIdentifierPattern.test(value.moduleId) ||
     typeof value.kind !== "string" ||
