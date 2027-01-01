@@ -99,6 +99,7 @@ const resourceProvider: FileResourceProvider = {
 ## Current built-in pipeline
 
 - The generated manifest covers all 274 extensions and 17 driver families in the audited reference baseline.
+- Use `getFormatParityRecords()` to distinguish recognized extensions (R1) from those with a ready built-in driver (R2). Registering a custom driver does not change the built-in report.
 - Filename, MIME, signature, and container evidence are scored together; callers no longer pass `kind`.
 - The current installable modules are PDF, DOCX, DOC, XLSX, XLS, PPTX, PPT, ODT, ODS, ODP, EPUB, XPS/OXPS, OFD, ZIP, RAR, JPEG, PNG, GIF, SVG, MP3, MP4, Draw.io, XMind, GeoJSON/TopoJSON, DXF, OBJ, and WASM.
 - Every module owns a `format.json`, a driver boundary, and a generated lazy-loader entry. Deleting a module directory and regenerating removes that format without editing runtime code.

@@ -29,6 +29,7 @@ import { relative, resolve } from "node:path";
 import { promisify } from "node:util";
 import { pathToFileURL } from "node:url";
 
+import { pageSize } from "../codegen/compile-glyphs.mjs";
 import { readRepositoryVersion } from "../../../miaixz.mjs";
 import {
   assetsRoot,
@@ -143,31 +144,100 @@ async function validateStructure() {
   );
 }
 
+const modules = [
+  "index",
+  "version",
+  "react/index",
+  "react/motion",
+  "react/paint",
+  "runtime/index",
+  "runtime/font",
+  "runtime/geometry",
+  "runtime/layers",
+  "runtime/routes",
+  "values/icons",
+  "values/design",
+  "values/metadata",
+];
+const fixedOutputs = new Set([
+  "assets/fonts/miaixz-icons.woff2",
+  "styles.css",
+  "runtime/contours.js",
+  ...modules.flatMap((id) => [id + ".js", id + ".d.ts"]),
+]);
+
 /**
- * Determines whether a compiled file belongs to the public package contract.
- *
- * @param {string} path Dist-relative file path.
- * @returns {boolean} Whether the file is allowed.
+ * Derive the exact private page interval from the canonical glyph count.
+ * @param {string} path Dist-relative path.
+ * @param {number} count Number of canonical glyphs.
+ * @returns {boolean} Whether the path is in the package contract.
  */
-export function allowedDistFile(path) {
-  return (
-    path === "assets/fonts/miaixz-icons.woff2" ||
-    path === "styles.css" ||
-    /^values\/(?:metadata|design|icons)\.(?:js|d\.ts)$/u.test(path) ||
-    /^(?:react\/index|runtime\/(?:index|font)|index|version)\.(?:js|d\.ts)$/u.test(path)
+export function allowedDistFile(path, count = 0) {
+  if (fixedOutputs.has(path)) return true;
+  const match = /^runtime\/pages\/(0|[1-9][0-9]*)\.js$/u.exec(path);
+  return !!match && Number(match[1]) < Math.ceil(count / pageSize);
+}
+
+/**
+ * Verify the same output set on disk and in the archive.
+ * @param {string[]} files Paths relative to dist.
+ * @param {number} count Canonical record count.
+ * @returns {void} Throws on missing, extra or duplicate output.
+ */
+export function validateOutputs(files, count) {
+  const names = new Set(files);
+  invariant(names.size === files.length, "Duplicate icon output.");
+  for (const path of names)
+    invariant(allowedDistFile(path, count), "Unexpected dist file: " + path);
+  for (const path of fixedOutputs) invariant(names.has(path), "Missing dist file: " + path);
+  for (let i = 0; i < Math.ceil(count / pageSize); i++)
+    invariant(names.has("runtime/pages/" + i + ".js"), "Missing page " + i);
+}
+
+/**
+ * Test actual lazy imports independently of the generated route order.
+ * @param {object} routes Compiled index.
+ * @param {object[]} icons Canonical records.
+ * @param {Function} readPage Independent page resolver.
+ * @returns {Promise<void>} Throws on invalid membership or a repeated binding.
+ */
+export async function validateRoutes(routes, icons, readPage) {
+  invariant(
+    routes.pageSize === pageSize &&
+      routes.pages.length === Math.ceil(icons.length / pageSize) &&
+      routes.actions.length === icons.length,
+    "Invalid glyph page index.",
   );
+  const seen = new Set();
+  for (const [i, request] of routes.pages.entries()) {
+    const data = (await request()).default;
+    const entries = icons.slice(i * pageSize, (i + 1) * pageSize);
+    invariant(
+      data === (await readPage(i)) && !seen.has(data) && data.length === entries.length,
+      "Invalid glyph page " + i,
+    );
+    seen.add(data);
+    for (const [offset, entry] of entries.entries())
+      invariant(
+        routes.actions[i * pageSize + offset] === entry.action &&
+          data[offset]?.[0]?.length &&
+          data[offset][1]?.groups?.length,
+        "Invalid artwork for " + entry.name,
+      );
+  }
 }
 
 /**
  * Determines whether a packed file belongs to the published allowlist.
  *
  * @param {string} path Package-relative file path.
+ * @param {number} count Number of canonical glyphs.
  * @returns {boolean} Whether the file is allowed.
  */
-function allowedPackedFile(path) {
+function allowedPackedFile(path, count) {
   return (
     ["LICENSE", "NOTICE", "README.md", "SBOM.spdx.json", "package.json"].includes(path) ||
-    (path.startsWith("dist/") && allowedDistFile(path.slice("dist/".length)))
+    (path.startsWith("dist/") && allowedDistFile(path.slice("dist/".length), count))
   );
 }
 
@@ -210,22 +280,15 @@ async function validatePackage() {
   const distRoot = resolve(packageRoot, "dist");
   invariant(existsSync(distRoot), "Icon dist directory is missing.");
   const distFiles = await listFiles(distRoot);
-  for (const path of distFiles) invariant(allowedDistFile(path), `Unexpected dist file: ${path}.`);
-  for (const required of [
-    "index.js",
-    "index.d.ts",
-    "version.js",
-    "version.d.ts",
-    ...["icons", "metadata", "design"].flatMap((name) => [
-      `values/${name}.js`,
-      `values/${name}.d.ts`,
-    ]),
-    "styles.css",
-    "assets/fonts/miaixz-icons.woff2",
-  ]) {
-    invariant(distFiles.includes(required), `Required dist file is missing: ${required}.`);
-  }
   const source = await loadIconSource();
+  validateOutputs(distFiles, source.icons.length);
+  const routes = await import(pathToFileURL(resolve(distRoot, "runtime/routes.js")).href);
+  await validateRoutes(
+    routes,
+    source.icons,
+    async (i) =>
+      (await import(pathToFileURL(resolve(distRoot, "runtime/pages/" + i + ".js")).href)).default,
+  );
   invariant(
     (await measureIconRuntime(distRoot)).bytes <= source.design.limits.runtimeBytes,
     "Icon mapping exceeds its raw byte limit.",
@@ -247,8 +310,15 @@ async function validatePackage() {
     maxBuffer: 10 * 1024 * 1024,
   });
   const pack = JSON.parse(stdout)[0];
+  validateOutputs(
+    pack.files
+      .map(({ path }) => path)
+      .filter((p) => p.startsWith("dist/"))
+      .map((p) => p.slice(5)),
+    source.icons.length,
+  );
   for (const { path } of pack.files)
-    invariant(allowedPackedFile(path), `Unexpected packed file: ${path}.`);
+    invariant(allowedPackedFile(path, source.icons.length), `Unexpected packed file: ${path}.`);
 }
 
 /**

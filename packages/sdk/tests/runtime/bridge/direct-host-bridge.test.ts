@@ -25,8 +25,8 @@
 import { describe, expect, expectTypeOf, it, vi } from "vitest";
 
 import { createMiaixzDirectHostBridge } from "../../../src/runtime/bridge/direct-host-bridge.js";
-import { isPlainRecord } from "../../../src/runtime/bridge/post-message-protocol.js";
-import { VERSION } from "../../../src/version.js";
+import { isPlainRecord } from "../../../src/shared/object.js";
+import { MIAIXZ_MODULE_PROTOCOL_VERSION } from "../../../src/runtime/contracts/module-manifest.js";
 
 /**
  * Defines the neutral context fields selected by this fixture's caller.
@@ -71,7 +71,7 @@ describe("Direct Host Bridge", () => {
       parseContext: parser,
     });
 
-    expect(bridge.protocolVersion).toBe(VERSION);
+    expect(bridge.protocolVersion).toBe(MIAIXZ_MODULE_PROTOCOL_VERSION);
     expectTypeOf(bridge.getContext).returns.toEqualTypeOf<Promise<Readonly<FixtureContext>>>();
     const context = await bridge.getContext();
     expect(context).toEqual({ label: "neutral" });

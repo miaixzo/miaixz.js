@@ -121,6 +121,25 @@ const { validateFontNameRecords, validateFontReleaseRecords } = await importScri
   "fonts/validate-icon-font.mjs",
 );
 describe("font copyright", () => {
+  it("plans membership changes without writing any indexes on incomplete masters", async () => {
+    const { syncIndexes } = await importScript("codegen/generate-icons.mjs");
+    const f = await make();
+    const root = f.assetsRoot;
+    const lib = resolve(f.fontsRoot, "fixture-0.ufo/lib.plist");
+    const table = resolve(f.fontsRoot, "fixture-0.ufo/glyphs/contents.plist");
+    await edit(lib, (text) => text.replace("miaixz.alpha", "miaixz.stale"));
+    await edit(table, (text) => text.replace("miaixz.alpha", "miaixz.stale"));
+    expect(await syncIndexes({ root })).toHaveLength(2);
+    const dir = resolve(f.fontsRoot, "fixture-5.ufo/glyphs");
+    const name = (await readdir(dir)).find((x) => x.endsWith(".glif"))!;
+    await rename(resolve(dir, name), resolve(dir, "disabled"));
+    const before = await snapshot(root);
+    await expect(syncIndexes({ root, write: true })).rejects.toThrow(/Missing glyph/);
+    expect(await snapshot(root)).toEqual(before);
+    await rename(resolve(dir, "disabled"), resolve(dir, name));
+    expect(await syncIndexes({ root, write: true })).toHaveLength(2);
+    expect(await syncIndexes({ root })).toEqual([]);
+  });
   it("requires font release metadata to derive from repository VERSION", async () => {
     const version = (await readFile(resolve(repositoryRoot, "VERSION"), "utf8")).trim();
     const [major, minor, patch] = version.split(/[.-]/u).map(Number);
@@ -379,6 +398,8 @@ describe("six-master source", () => {
   it("rejects GLIF symlink and contents cross-master references", async () => {
     const f = await make();
     const glif = resolve(f.fontsRoot, "fixture-0.ufo/glyphs/miaixz.alpha.glif");
+    const source = await inspectFontSource({ fontsRoot: f.fontsRoot });
+    for (const master of source.rawMasters) expect([...master.keys()]).toEqual(source.glyphOrder);
     await rm(glif);
     await symlink(resolve(f.fontsRoot, "fixture-1.ufo/glyphs/miaixz.alpha.glif"), glif);
     await expect(inspectFontSource({ fontsRoot: f.fontsRoot })).rejects.toThrow("escapes");

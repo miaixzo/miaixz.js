@@ -27,6 +27,7 @@ import {
   localAttribute as attribute,
   type XmlElement,
 } from "../xml/xml-codec.js";
+import { finite } from "./numeric-codec.js";
 
 /**
  * Local alias for the format-neutral parsed XML element contract.
@@ -40,18 +41,6 @@ export interface OfficeGeometry {
   readonly kind: "ellipse" | "line" | "path" | "rectangle";
   readonly path?: string;
   readonly cornerRadius?: number;
-}
-
-/**
- * Converts one optional numeric value to a finite number.
- *
- * @param value - Numeric text obtained from DrawingML.
- * @param fallback - Value returned when the source is not finite.
- * @returns Finite numeric value.
- */
-function finite(value: string | undefined, fallback = 0): number {
-  const number = Number(value);
-  return Number.isFinite(number) ? number : fallback;
 }
 
 /**

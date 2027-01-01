@@ -59,6 +59,32 @@ const options = [
 ] as const;
 
 describe("Combobox and Picker", () => {
+  it.each(["Combobox", "Picker"])(
+    "shares keyboard navigation in %s without activating disabled options",
+    async (control) => {
+      const onValueChange = vi.fn();
+      renderWithLocale(
+        control === "Combobox" ? (
+          <Combobox label="Owner" options={options} onValueChange={onValueChange} />
+        ) : (
+          <Picker label="Owner" options={options} onValueChange={onValueChange} />
+        ),
+      );
+      const input = screen.getByRole("combobox", { name: "Owner" });
+      fireEvent.keyDown(input, { key: "ArrowDown" });
+      await screen.findByRole("listbox");
+      fireEvent.keyDown(input, { key: "End" });
+      fireEvent.keyDown(input, { key: "Enter" });
+      expect(onValueChange).toHaveBeenCalledWith(
+        control === "Combobox" ? options[1] : [options[1]],
+      );
+      fireEvent.keyDown(input, { key: "ArrowUp" });
+      await screen.findByRole("listbox");
+      expect(fireEvent.keyDown(input, { key: "Tab" })).toBe(true);
+      expect(screen.queryByRole("listbox")).toBeNull();
+    },
+  );
+
   it("selects, submits, clears, filters, and closes one Combobox value", async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
@@ -116,8 +142,11 @@ describe("Combobox and Picker", () => {
     Object.defineProperties(listbox, {
       scrollHeight: { configurable: true, value: 100 },
       clientHeight: { configurable: true, value: 50 },
-      scrollTop: { configurable: true, value: 50 },
+      scrollTop: { configurable: true, value: 48.5, writable: true },
     });
+    fireEvent.scroll(listbox);
+    expect(loadOptions).toHaveBeenCalledTimes(1);
+    listbox.scrollTop = 49;
     fireEvent.scroll(listbox);
     await act(async () => {
       vi.advanceTimersByTime(0);
@@ -128,6 +157,9 @@ describe("Combobox and Picker", () => {
     expect(loadOptions).toHaveBeenLastCalledWith(
       expect.objectContaining({ cursor: "next", query: "" }),
     );
+    listbox.scrollTop = 50;
+    fireEvent.scroll(listbox);
+    expect(loadOptions).toHaveBeenCalledTimes(2);
   });
 
   it("selects multiple Picker values, enforces the limit, and removes chips", async () => {
@@ -370,7 +402,7 @@ describe("Combobox and Picker", () => {
     });
     fireEvent.scroll(surface);
     expect(onLoadNextPage).not.toHaveBeenCalled();
-    surface.scrollTop = 60;
+    surface.scrollTop = 59;
     fireEvent.scroll(surface);
     expect(onLoadNextPage).toHaveBeenCalledOnce();
   });

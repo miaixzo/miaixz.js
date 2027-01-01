@@ -22,8 +22,10 @@
  * Decodes bounded Enhanced Metafile records into a generated inert SVG image.
  */
 
+import type { DrawingTransform } from "../../shared/contracts/document.js";
 import type { ResourceBudget } from "../../shared/contracts/resource-budget.js";
 import { ViewerError } from "../../shared/errors/viewer-error.js";
+import { identity, multiply } from "./numeric-codec.js";
 
 /**
  * Two-dimensional EMF drawing coordinate before viewport and world transforms.
@@ -31,18 +33,6 @@ import { ViewerError } from "../../shared/errors/viewer-error.js";
 interface Point {
   readonly x: number;
   readonly y: number;
-}
-
-/**
- * Six coefficients of the affine world transform used by the EMF device context.
- */
-interface Matrix {
-  readonly a: number;
-  readonly b: number;
-  readonly c: number;
-  readonly d: number;
-  readonly e: number;
-  readonly f: number;
 }
 
 /**
@@ -78,7 +68,7 @@ interface DcState {
   readonly windowExtent: Point;
   readonly viewportOrigin: Point;
   readonly viewportExtent: Point;
-  readonly world: Matrix;
+  readonly world: DrawingTransform;
   readonly pen: Pen;
   readonly brush: Brush;
   readonly fillRule: "evenodd" | "nonzero";
@@ -96,27 +86,8 @@ export interface EmfDecodeResult {
   readonly visible: boolean;
 }
 
-const identity: Matrix = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
 const defaultPen: Pen = { kind: "pen", color: "#000000", width: 1, none: false };
 const defaultBrush: Brush = { kind: "brush", color: "#FFFFFF", none: false };
-
-/**
- * Multiplies two affine matrices.
- *
- * @param left - Matrix applied last.
- * @param right - Matrix applied first.
- * @returns Composite matrix.
- */
-function multiply(left: Matrix, right: Matrix): Matrix {
-  return {
-    a: left.a * right.a + left.c * right.b,
-    b: left.b * right.a + left.d * right.b,
-    c: left.a * right.c + left.c * right.d,
-    d: left.b * right.c + left.d * right.d,
-    e: left.a * right.e + left.c * right.f + left.e,
-    f: left.b * right.e + left.d * right.f + left.f,
-  };
-}
 
 /**
  * Converts one COLORREF value to a CSS color.
@@ -216,7 +187,7 @@ function paint(state: DcState, fill: boolean, stroke: boolean): string {
  * @param offset - Record-relative XFORM offset.
  * @returns Affine matrix.
  */
-function matrix(view: DataView, offset: number): Matrix {
+function matrix(view: DataView, offset: number): DrawingTransform {
   return {
     a: view.getFloat32(offset, true),
     b: view.getFloat32(offset + 4, true),
@@ -323,7 +294,7 @@ export function decodeEmf(bytes: Uint8Array, budget: ResourceBudget): EmfDecodeR
     windowExtent: { x: width, y: height },
     viewportOrigin: { x: 0, y: 0 },
     viewportExtent: { x: width, y: height },
-    world: identity,
+    world: identity(),
     pen: defaultPen,
     brush: defaultBrush,
     fillRule: "evenodd",
@@ -407,7 +378,7 @@ export function decodeEmf(bytes: Uint8Array, budget: ResourceBudget): EmfDecodeR
         ...state,
         world:
           mode === 1
-            ? identity
+            ? identity()
             : mode === 2
               ? multiply(value, state.world)
               : mode === 3

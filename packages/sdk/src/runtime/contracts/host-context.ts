@@ -22,7 +22,7 @@
  * Defines the host capabilities available to integrated modules.
  */
 
-import { VERSION } from "../../version.js";
+import type { MIAIXZ_MODULE_PROTOCOL_VERSION } from "./module-manifest.js";
 
 import type { MiaixzMessageCatalog } from "../../i18n/i18n.js";
 
@@ -61,7 +61,7 @@ export interface MiaixzHostBridge<Context = unknown> {
   /**
    * Micro-frontend protocol version implemented by the bridge.
    */
-  readonly protocolVersion: typeof VERSION;
+  readonly protocolVersion: typeof MIAIXZ_MODULE_PROTOCOL_VERSION;
 
   /**
    * Reads the current non-sensitive host runtime context.

@@ -24,8 +24,8 @@
 
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { stat } from "node:fs/promises";
-import { readFile, readdir, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { mkdtemp, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { dirname, resolve, relative, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -488,9 +488,15 @@ export async function validateFontOutputs(fontDirectory) {
     if ((await stat(input)).size > source.design.limits.fontBytes) {
       throw new Error(`${filename} exceeds ${source.design.limits.fontBytes} bytes.`);
     }
-    const validationFont = resolve(fontDirectory, `.${filename.replace(/\.woff2$/u, "")}.ttf`);
+    const work = await mkdtemp(resolve(tmpdir(), "miaixz-font-quality-"));
+    const configuration = resolve(work, "transport.toml");
+    const validationFont = resolve(work, `.${filename.replace(/\.woff2$/u, "")}.ttf`);
     try {
       await runFontTool("fonttools", ["ttLib.woff2", "decompress", input, "-o", validationFont]);
+      await writeFile(
+        configuration,
+        "[file_size]\nWARN_SIZE = " + source.design.limits.fontBytes + "\n",
+      );
       const quality = await runFontTool("python3", [
         "-c",
         fontBakeryWoff2EntryPoint(),
@@ -501,13 +507,15 @@ export async function validateFontOutputs(fontDirectory) {
         "--no-colors",
         "--error-code-on",
         "WARN",
+        "--configuration",
+        configuration,
         ...FONTBAKERY_EXCLUSIONS.flatMap(({ id }) => ["--exclude-checkid", id]),
         input,
       ]);
       process.stdout.write(quality.stdout);
       reports.push({ filename, status: "passed" });
     } finally {
-      await rm(validationFont, { force: true });
+      await rm(work, { recursive: true, force: true });
     }
   }
   return Object.freeze(reports);
@@ -516,7 +524,7 @@ export async function validateFontOutputs(fontDirectory) {
 /**
  * Routes the transport-size check to WOFF2 and every other selected check to its decoded TTF.
  * The locked FreeType backend and superfamily discovery require TTF, while file_size measures serving cost.
- * Both routes use the unchanged universal checks, thresholds, conditions and exclusion policy.
+ * Only the file_size warning follows the project's single WOFF2 budget.
  * The original execution order is partitioned completely and exactly once; either route can fail the build.
  * @returns {string} In-memory Python entry point for the locked quality tool.
  */

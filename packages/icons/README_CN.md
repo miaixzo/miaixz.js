@@ -2,7 +2,7 @@
 
 [English](./README.md) | [简体中文](./README_CN.md)
 
-Miaixz 的独立 Web 图标系统，包含原创可变字体图标、React `Icon`、语义尺寸、连续 FILL/opsz 动画和无障碍行为。发布版本统一由仓库根目录的 `VERSION` 文件定义。
+Miaixz 的独立 Web 图标系统，通过统一的 React `Icon` 提供多主题、部件动效、原创可变字体、语义尺寸、连续 FILL/opsz 动画和无障碍行为。发布版本统一由仓库根目录的 `VERSION` 文件定义。
 
 ## 安装
 
@@ -22,6 +22,32 @@ export function Example() {
 ```
 
 未提供 `label` 的图标默认为装饰性内容并设置 `aria-hidden`；表达独立含义时必须提供非空 `label`。
+
+## 主题与动效
+
+```tsx
+import "@miaixz/icons/styles.css";
+import { Icon, IconScope } from "@miaixz/icons";
+
+export function Actions() {
+  return (
+    <IconScope variant="duotone" tone="brand">
+      <button type="button">
+        <Icon name="folder" trigger="parent" size={24} /> Files
+      </button>
+      <Icon name="download" variant="layered" label="Download" />
+    </IconScope>
+  );
+}
+```
+
+`Icon` 默认以 16px 线性显示。`variant` 支持 `outline`、`filled`、`duotone` 和 `layered`。显式颜色优先于语义色，默认继承文字颜色。用 `secondary` 指定辅助色。
+
+开启 `exactOptionalPropertyTypes` 后，`IconProps` 和 JSX 均接受类型为 `string | undefined` 的 `color`。给 `Icon` 显式传入 `undefined` 与省略 `color` 的效果相同。例如，在 `<IconScope color="red">` 内，文件夹图标会继承红色，除非单独指定颜色或语义色。
+
+省略触发配置时不自动播放部件动画。`trigger` 支持 `auto`、`self`、`parent`、`manual`。`active` 优先控制动作状态。`motion="none"` 或系统减少动态效果时保留受控终态并禁止过渡。图标复用所属控件的键盘与指针交互。
+
+普通字形使用单个字体资源。复杂效果从同一字形编译，按码点加载部件数据。服务端需要同步输出部件时先调用 `await preloadIcon(name)`，加载失败时通过 `onLoadError` 获取原因。重新调用 `preloadIcon` 后再渲染可重试分片。使用 `iconAction(name)` 查询动作标识。
 
 ## 字体加载
 
@@ -54,13 +80,13 @@ const name: IconName = "rocket";
 ```
 
 - `variant="outline" | "filled"` 分别映射 FILL 0 与 1。
-- `fill` 接受 0–1 连续值，并以 180ms 过渡。
+- `fill` 接受 0–1 连续值，字体轴过渡为 180ms。
 - `size` 接受 `indicator`、`inline`、`control`、`navigation`、`feature`、`display` 或正数；数值同时驱动 12–40 的 opsz。
 - `motion="none"` 与系统 `prefers-reduced-motion: reduce` 都会关闭过渡。
 - 源目录标记 `rtl="mirror"` 的名称仅在实际 RTL 上下文翻转内层字形；LTR 与非镜像名称不翻转，根节点布局不变。
-- `name` 只能使用当前映射中的 canonical 名称；`parseIconName` 会对未知名称抛出 `TypeError`。
+- `name` 接受正式名称和 0.8.6 已发布的历史拼写；`parseIconName` 会对未知名称抛出 `TypeError`。
 
-根入口只提供 `Icon`、`isIconName`、`parseIconName`、`preloadIconFont`，以及 `IconProps`、`IconMotion`、`IconName`、`IconSize` 类型。普通消费直接使用受 `IconName` 约束的字符串。
+统一入口提供 `Icon`, `IconScope`, `isIconName`, `parseIconName`, `iconAction`, `preloadIcon`, `preloadIconFont`, `VERSION`.
 
 完整目录通过独立入口加载，不进入轻量根入口：
 
@@ -94,6 +120,8 @@ npm install lucide-react
 | `./font.woff2` | Asset      |
 
 ## 源维护
+
+在 `src/assets/icons/` 的原分片记录中维护每个字形。`action` 表示动作语义，`motion` 描述活动部件和行程，可选的 `paint` 描述局部光照与光学校正。构建时从六套 UFO 母版定位部件，将孔洞与外轮廓组合。修改母版后请在 12px 下复核定位结果。运行生成器时保留完整 Git 历史和发布标签，以便校验已发布的名称和码点。
 
 业务源唯一来自 `src/assets/icons.json`、`icons/*.json`、`design.json` 和统一 Schema；字体源唯一来自 Designspace 声明的六套 UFO。`src/values/` 下的 icons/metadata/design 模块由生成器维护，不作为输入，也不保留旧 autogen 目录或转发层。
 

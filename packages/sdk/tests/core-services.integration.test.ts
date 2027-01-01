@@ -256,8 +256,8 @@ describe("event bus", () => {
     const outbound = channel.posted[0] as { sourceId: string };
     const inbound = {
       version: VERSION,
-      eventId: "11111111-1111-4111-8111-111111111111",
-      sourceId: "22222222-2222-4222-8222-222222222222",
+      eventId: "111111111111411181111111",
+      sourceId: "222222222222422282222222",
       type: "changed",
       payload: { value: 2 },
     };
@@ -266,17 +266,17 @@ describe("event bus", () => {
     channel.receive({ ...inbound, eventId: "invalid" });
     channel.receive({
       ...inbound,
-      eventId: "33333333-3333-4333-8333-333333333333",
+      eventId: "333333333333433383333333",
       sourceId: outbound.sourceId,
     });
     channel.receive({
       ...inbound,
-      eventId: "44444444-4444-4444-8444-444444444444",
+      eventId: "444444444444444484444444",
       payload: { value: "bad" },
     });
     channel.receive({
       ...inbound,
-      eventId: "55555555-5555-4555-8555-555555555555",
+      eventId: "555555555555455585555555",
       payload: { token: "secret", value: 3 },
     });
     expect(values).toEqual([1, 2]);

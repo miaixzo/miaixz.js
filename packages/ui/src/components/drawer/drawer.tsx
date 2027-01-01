@@ -22,21 +22,13 @@
  * Implements the drawer UI component.
  */
 
-import {
-  createElement,
-  forwardRef,
-  useId,
-  useRef,
-  useState,
-  type CSSProperties,
-  type MouseEvent,
-} from "react";
+import { createElement, forwardRef, useId, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 
 import { FocusScope } from "../../accessibility/focus-scope.js";
 import { MiaixzUiError } from "../../errors/ui-error.js";
 import { useMiaixzLocale } from "../../i18n/i18n.js";
-import { useMiaixzNativeModal } from "../../shared/overlay/native-modal.js";
+import { isMiaixzBackdropClick, useMiaixzNativeModal } from "../../shared/overlay/native-modal.js";
 import { useMiaixzPortalTarget } from "../../shared/overlay/portal-target.js";
 import { mergeMiaixzSlotProps } from "../../shared/slots.js";
 import { useMiaixzLayoutEffect } from "../../shared/use-client-layout-effect.js";
@@ -353,11 +345,7 @@ export const Drawer = withMiaixzThemeComponent(
           if (props.open) requestClose("nativeClose");
         },
         onClick: (event) => {
-          if (
-            closeOnBackdrop &&
-            event.target === event.currentTarget &&
-            isDrawerBackdropPoint(event, event.currentTarget)
-          ) {
+          if (closeOnBackdrop && isMiaixzBackdropClick(event)) {
             requestClose("backdrop");
           }
         },
@@ -490,24 +478,3 @@ export const Drawer = withMiaixzThemeComponent(
     );
   }),
 );
-
-/**
- * Distinguishes the drawer paper from its native backdrop hit area.
- *
- * @param event - Pointer event received by the native dialog.
- * @param dialog - Native dialog element containing the drawer paper.
- * @returns Whether the pointer coordinates fall outside the rendered paper.
- */
-function isDrawerBackdropPoint(
-  event: MouseEvent<HTMLDialogElement>,
-  dialog: HTMLDialogElement,
-): boolean {
-  const paper = dialog.firstElementChild?.getBoundingClientRect();
-  return (
-    paper === undefined ||
-    event.clientX < paper.left ||
-    event.clientX > paper.right ||
-    event.clientY < paper.top ||
-    event.clientY > paper.bottom
-  );
-}

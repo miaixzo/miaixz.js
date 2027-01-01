@@ -179,7 +179,8 @@ export function measureInkMoments(contours, tolerance) {
       .filter((edge) => edge.minY !== edge.maxY),
     events = new Set(edges.flatMap((edge) => [edge.minY, edge.maxY]));
   let active = [];
-  for (const edge of edges.slice().sort((a, b) => a.minY - b.minY)) {
+  const ordered = edges.slice().sort((a, b) => a.minY - b.minY);
+  for (const edge of ordered) {
     active = active.filter((other) => other.maxY > edge.minY);
     const [a, b] = [edge.a, edge.b],
       dx = b[0] - a[0],
@@ -200,17 +201,24 @@ export function measureInkMoments(contours, tolerance) {
     active.push(edge);
   }
   const ordinates = [...events].sort((a, b) => a - b);
-  let area = 0,
+  /**
+   * Every endpoint is an event. Maintain exactly the edges spanning this interval.
+   */
+  active = [];
+  let nextEdge = 0,
+    area = 0,
     mx = 0,
     my = 0;
   for (let interval = 1; interval < ordinates.length; interval++) {
     const lo = ordinates[interval - 1],
       hi = ordinates[interval],
       half = (hi - lo) / 2,
-      middle = (hi + lo) / 2,
-      crossingEdges = edges.filter((edge) => edge.minY <= lo && edge.maxY >= hi);
+      middle = (hi + lo) / 2;
+    while (nextEdge < ordered.length && ordered[nextEdge].minY <= lo)
+      active.push(ordered[nextEdge++]);
+    active = active.filter((edge) => edge.maxY >= hi);
     for (const y of [middle - half / Math.sqrt(3), middle + half / Math.sqrt(3)]) {
-      const crossings = crossingEdges
+      const crossings = active
         .map(({ a, b }) => [
           a[0] + ((y - a[1]) * (b[0] - a[0])) / (b[1] - a[1]),
           b[1] > a[1] ? 1 : -1,
@@ -861,25 +869,36 @@ export function flattenGlyphContours(contours, tolerance) {
   if (!Number.isFinite(tolerance) || tolerance <= 0)
     throw new Error("Subdivision tolerance must be positive and finite.");
   let errorBound = 0;
+  const midpoint = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
   const flatten = (points, output, depth) => {
-    const bound = Math.max(...points.map((p) => distanceToSegment(p, points[0], points.at(-1))));
+    const start = points[0],
+      end = points.at(-1);
+    let bound = 0;
+    for (let i = 1; i < points.length - 1; i++)
+      bound = Math.max(bound, distanceToSegment(points[i], start, end));
     if (bound <= tolerance) {
       errorBound = Math.max(errorBound, bound);
       output.push(points.at(-1));
       return;
     }
     if (depth >= 32) throw new Error("Curve subdivision exceeded the safe recursion limit.");
-    const levels = [points];
-    while (levels.at(-1).length > 1) {
-      const previous = levels.at(-1);
-      levels.push(previous.slice(1).map((p, i) => p.map((v, a) => (v + previous[i][a]) / 2)));
+    /**
+     * De Casteljau at t=1/2, avoiding a temporary subdivision tree per segment.
+     */
+    const left = midpoint(start, points[1]),
+      right = midpoint(points.at(-2), end);
+    if (points.length === 3) {
+      const middle = midpoint(left, right);
+      flatten([start, left, middle], output, depth + 1);
+      flatten([middle, right, end], output, depth + 1);
+    } else {
+      const center = midpoint(points[1], points[2]),
+        a = midpoint(left, center),
+        b = midpoint(center, right),
+        middle = midpoint(a, b);
+      flatten([start, left, a, middle], output, depth + 1);
+      flatten([middle, b, right, end], output, depth + 1);
     }
-    flatten(
-      levels.map((level) => level[0]),
-      output,
-      depth + 1,
-    );
-    flatten(levels.map((level) => level.at(-1)).reverse(), output, depth + 1);
   };
   const polylines = contours.map((c) => {
     const segments = contourSegments(c),
@@ -989,6 +1008,44 @@ function outlineDistance(contours) {
 }
 
 /**
+ * Bounds both directed distances by pairing each Bézier segment with its counterpart.
+ * At equal parameters their difference is a convex combination of control point
+ * differences. Reversing both segment and point order accounts for font winding.
+ * A changed start, topology or larger displacement falls back to geometric search.
+ * @param {object[]} source Source contours.
+ * @param {object[]} compiled Compiled contours.
+ * @param {number} limit Maximum admissible control displacement.
+ * @returns {number} Conservative bound, or Infinity if correspondence is unproven.
+ */
+function pairedBoundaryBound(source, compiled, limit) {
+  if (!source.length || source.length !== compiled.length) return Infinity;
+  let bound = 0;
+  for (let i = 0; i < source.length; i++) {
+    const a = contourSegments(source[i]),
+      b = contourSegments(compiled[i]);
+    if (!a.length || a.length !== b.length) return Infinity;
+    const measure = (reverse) => {
+      let maximum = 0;
+      for (let j = 0; j < a.length; j++) {
+        const p = a[j],
+          q = b[reverse ? b.length - 1 - j : j];
+        if (p.length !== q.length) return Infinity;
+        for (let k = 0; k < p.length; k++) {
+          const r = q[reverse ? q.length - 1 - k : k];
+          maximum = Math.max(maximum, Math.hypot(p[k][0] - r[0], p[k][1] - r[1]));
+          if (maximum > limit) return Infinity;
+        }
+      }
+      return maximum;
+    };
+    const reversed = measure(true);
+    bound = Math.max(bound, reversed === Infinity ? measure(false) : reversed);
+    if (bound === Infinity) return bound;
+  }
+  return bound;
+}
+
+/**
  * Compares whole source and compiled boundaries using conservative bilateral distance bounds.
  * @param {{sourceContours:object[],compiledContours:object[],tolerance:number,boundaryLimit?:number}} input Two independent outlines and an optional fixed decision limit.
  * @returns {{maxBoundaryUnits:number,subdivisionErrorUnits:number}} Proven boundary upper bound; no automatic alignment.
@@ -1001,6 +1058,14 @@ export function compareOutlineBoundaries({
 }) {
   if (boundaryLimit !== undefined && (!Number.isFinite(boundaryLimit) || boundaryLimit <= 0))
     throw new Error("Invalid fixed boundary limit.");
+  if (boundaryLimit !== undefined && Number.isFinite(tolerance) && tolerance > 0) {
+    const bound = pairedBoundaryBound(
+      sourceContours,
+      compiledContours,
+      Math.min(tolerance, boundaryLimit),
+    );
+    if (Number.isFinite(bound)) return { maxBoundaryUnits: bound, subdivisionErrorUnits: 0 };
+  }
   let result;
   for (let round = 0; round < (boundaryLimit === undefined ? 1 : 7); round++) {
     result = outlineBoundaryInterval(sourceContours, compiledContours, tolerance / 4 ** round);

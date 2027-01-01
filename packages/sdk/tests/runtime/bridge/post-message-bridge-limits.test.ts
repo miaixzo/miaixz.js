@@ -23,7 +23,8 @@
  */
 
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { VERSION } from "../../../src/version.js";
+import { isPlainRecord } from "../../../src/shared/object.js";
+import { MIAIXZ_MODULE_PROTOCOL_VERSION } from "../../../src/runtime/contracts/module-manifest.js";
 import {
   defaultPostMessageHostLimits,
   hardPostMessageHostLimits,
@@ -32,7 +33,6 @@ import {
 import { assertBridgePayloadWithinLimits } from "../../../src/runtime/bridge/payload-budget.js";
 import { createMiaixzPostMessageHost } from "../../../src/runtime/bridge/post-message-bridge.js";
 import {
-  isPlainRecord,
   parseMessageCatalog,
   parsePermissions,
 } from "../../../src/runtime/bridge/post-message-protocol.js";
@@ -40,7 +40,7 @@ import type { MiaixzBridgeEnvelope } from "../../../src/runtime/contracts/post-m
 
 const origin = "https://module.example";
 const manifest = {
-  protocolVersion: VERSION,
+  protocolVersion: MIAIXZ_MODULE_PROTOCOL_VERSION,
   id: "module-one",
   version: "1.2.3",
   hostVersion: "^1.0.0",
@@ -132,7 +132,7 @@ class HostTestWindow {
 function request(messageId: string, method: string, payload?: unknown): MiaixzBridgeEnvelope {
   return {
     channel: "miaixz.bridge",
-    protocolVersion: VERSION,
+    protocolVersion: MIAIXZ_MODULE_PROTOCOL_VERSION,
     messageId,
     moduleId: "module-one",
     kind: "request",
@@ -302,7 +302,7 @@ describe("postMessage Host security limits", () => {
       request("11111111-1111-4111-8111-111111111111", "bridge.handshake", {
         moduleId: "module-one",
         moduleVersion: "1.2.3",
-        protocolVersion: VERSION,
+        protocolVersion: MIAIXZ_MODULE_PROTOCOL_VERSION,
       }),
     );
     await host.ready;
@@ -353,7 +353,7 @@ describe("postMessage Host security limits", () => {
       request("11111111-1111-4111-8111-111111111111", "bridge.handshake", {
         moduleId: "module-one",
         moduleVersion: "1.2.3",
-        protocolVersion: VERSION,
+        protocolVersion: MIAIXZ_MODULE_PROTOCOL_VERSION,
       }),
     );
     await host.ready;
@@ -389,7 +389,7 @@ describe("postMessage Host security limits", () => {
       request("11111111-1111-4111-8111-111111111111", "bridge.handshake", {
         moduleId: "module-one",
         moduleVersion: "1.2.3",
-        protocolVersion: VERSION,
+        protocolVersion: MIAIXZ_MODULE_PROTOCOL_VERSION,
       }),
     );
     await host.ready;

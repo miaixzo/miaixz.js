@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
+ ~                                                                           ~
+ ~ Copyright (c) 2015-2026 miaixz.org and other contributors.                ~
+ ~                                                                           ~
+ ~ Licensed under the Apache License, Version 2.0 (the "License");           ~
+ ~ you may not use this file except in compliance with the License.          ~
+ ~ You may obtain a copy of the License at                                   ~
+ ~                                                                           ~
+ ~      https://www.apache.org/licenses/LICENSE-2.0                          ~
+ ~                                                                           ~
+ ~ Unless required by applicable law or agreed to in writing, software       ~
+ ~ distributed under the License is distributed on an "AS IS" BASIS,         ~
+ ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  ~
+ ~ See the License for the specific language governing permissions and       ~
+ ~ limitations under the License.                                            ~
+ ~                                                                           ~
+ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
+-->
+<glyph name="miaixz.square-arrow-out-se" format="2">
+  <advance width="960"/>
+  <unicode hex="F05A5"/>
+  <outline>
+    <contour>
+      <point x="137.808352" y="52.620219" type="line" smooth="yes"/>
+      <point x="137.808352" y="33.05356"/>
+      <point x="153.670264" y="17.191648"/>
+      <point x="173.236923" y="17.191648" type="curve" smooth="yes"/>
+      <point x="722.37978" y="17.191648" type="line" smooth="yes"/>
+      <point x="741.946439" y="17.191648"/>
+      <point x="757.808352" y="33.05356"/>
+      <point x="757.808352" y="52.620219" type="curve" smooth="yes"/>
+      <point x="757.808352" y="601.763078" type="line" smooth="yes"/>
+      <point x="757.808352" y="621.329737"/>
+      <point x="741.946439" y="637.191648"/>
+      <point x="722.37978" y="637.191648" type="curve" smooth="yes"/>
+      <point x="173.236923" y="637.191648" type="line" smooth="yes"/>
+      <point x="153.670264" y="637.191648"/>
+      <point x="137.808352" y="621.329737"/>
+      <point x="137.808352" y="601.763078" type="curve" smooth="yes"/>
+    </contour>
+    <contour>
+      <point x="199.808352" y="569.191648" type="line" smooth="yes"/>
+      <point x="199.808352" y="572.505357"/>
+      <point x="202.494644" y="575.191648"/>
+      <point x="205.808352" y="575.191648" type="curve" smooth="yes"/>
+      <point x="689.808352" y="575.191648" type="line" smooth="yes"/>
+      <point x="693.122059" y="575.191648"/>
+      <point x="695.808352" y="572.505357"/>
+      <point x="695.808352" y="569.191648" type="curve" smooth="yes"/>
+      <point x="695.808352" y="85.191648" type="line" smooth="yes"/>
+      <point x="695.808352" y="81.87794"/>
+      <point x="693.122059" y="79.191648"/>
+      <point x="689.808352" y="79.191648" type="curve" smooth="yes"/>
+      <point x="205.808352" y="79.191648" type="line" smooth="yes"/>
+      <point x="202.494644" y="79.191648"/>
+      <point x="199.808352" y="81.87794"/>
+      <point x="199.808352" y="85.191648" type="curve" smooth="yes"/>
+    </contour>
+    <contour>
+      <point x="409.868706" y="384.018597" type="curve"/>
+      <point x="784.635299" y="9.252002" type="line"/>
+      <point x="793.226834" y="0.660468"/>
+      <point x="807.156463" y="0.660468"/>
+      <point x="815.747998" y="9.252002" type="curve"/>
+      <point x="824.339532" y="17.843536"/>
+      <point x="824.339532" y="31.773166"/>
+      <point x="815.747998" y="40.3647" type="curve"/>
+      <point x="440.981403" y="415.131294" type="line"/>
+      <point x="432.38987" y="423.722828"/>
+      <point x="418.46024" y="423.722828"/>
+      <point x="409.868706" y="415.131294" type="curve"/>
+      <point x="401.277172" y="406.53976"/>
+      <point x="401.277172" y="392.61013"/>
+    </contour>
+    <contour>
+      <point x="822.191648" y="192.522107"/>
+      <point x="812.341913" y="202.371843"/>
+      <point x="800.191648" y="202.371843" type="curve"/>
+      <point x="788.041383" y="202.371843"/>
+      <point x="778.191648" y="192.522107"/>
+      <point x="778.191648" y="180.371843" type="curve"/>
+      <point x="778.191648" y="46.808351" type="line"/>
+      <point x="644.628156" y="46.808351" type="line"/>
+      <point x="632.477893" y="46.808351"/>
+      <point x="622.628156" y="36.958616"/>
+      <point x="622.628156" y="24.808351" type="curve"/>
+      <point x="622.628156" y="12.658086"/>
+      <point x="632.477893" y="2.808351"/>
+      <point x="644.628156" y="2.808351" type="curve"/>
+      <point x="822.191648" y="2.808351" type="line"/>
+      <point x="822.191648" y="180.371843" type="line"/>
+    </contour>
+  </outline>
+</glyph>

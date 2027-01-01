@@ -22,9 +22,8 @@
  * Renders grouped combobox options and loading, error, or empty-result messages.
  */
 
-import type { UIEvent } from "react";
-
 import { mergeMiaixzSlotProps } from "../../shared/slots.js";
+import { createPageScrollHandler } from "./combobox-controller.js";
 import { ComboboxOption } from "./combobox-option.js";
 import type {
   ComboboxOwnerState,
@@ -73,15 +72,7 @@ export function ComboboxListbox<Value extends string>(props: ComboboxListboxProp
       role: "listbox",
       "aria-labelledby": props.labelId,
       ...(props.multiple ? { "aria-multiselectable": true } : {}),
-      onScroll: (event: UIEvent<HTMLDivElement>) => {
-        const element = event.currentTarget;
-        if (
-          props.hasNextPage &&
-          element.scrollHeight - element.scrollTop <= element.clientHeight + 1
-        ) {
-          props.onLoadNextPage();
-        }
-      },
+      onScroll: createPageScrollHandler(props.hasNextPage, props.onLoadNextPage),
     },
     ownedProps: ["id", "role", "aria-labelledby", "aria-multiselectable"],
   });

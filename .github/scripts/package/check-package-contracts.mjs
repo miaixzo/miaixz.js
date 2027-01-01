@@ -29,6 +29,7 @@ import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { gzipSync } from "node:zlib";
 import { loadWorkspaceRepository, readRepositoryVersion, repositoryRoot } from "../miaixz.mjs";
+import { validateOutputs } from "../modules/icons/quality/validate-icon-package.mjs";
 import { loadIconSource } from "../modules/icons/source.mjs";
 
 const root = repositoryRoot;
@@ -47,6 +48,8 @@ const reactMatrix = JSON.parse(
 const { publicWorkspaces } = loadWorkspaceRepository(root);
 const uiManifest = publicWorkspaces.find(({ name }) => name === "@miaixz/ui")?.manifest;
 if (uiManifest === undefined) throw new Error("The UI workspace manifest is required.");
+const { typescript, vite } = uiManifest.devDependencies ?? {};
+if (!typescript || !vite) throw new Error("The UI workspace must declare TypeScript and Vite.");
 
 try {
   mkdirSync(packageOutputDirectory, { recursive: true });
@@ -277,30 +280,10 @@ function pack({ directory, name }) {
     }
   }
   if (name === "@miaixz/icons") {
-    const permittedDist = new Set([
-      "dist/styles.css",
-      "dist/assets/fonts/" + iconSource.design.font.outputFile,
-      ...[
-        "index",
-        "version",
-        "runtime/index",
-        "runtime/font",
-        "react/index",
-        "values/icons",
-        "values/metadata",
-        "values/design",
-      ].flatMap((entry) => [".js", ".d.ts"].map((suffix) => "dist/" + entry + suffix)),
-    ]);
-    for (const path of packedFiles) {
-      if (path.startsWith("dist/") && !permittedDist.has(path))
-        throw new Error(directory + " tarball contains unsupported output " + path);
-    }
-    for (const entry of ["values/icons", "values/metadata", "values/design"]) {
-      for (const suffix of [".js", ".d.ts"]) {
-        if (!packedFiles.includes("dist/" + entry + suffix))
-          throw new Error(directory + " tarball is missing " + entry + suffix);
-      }
-    }
+    validateOutputs(
+      packedFiles.filter((p) => p.startsWith("dist/")).map((p) => p.slice(5)),
+      iconSource.icons.length,
+    );
     const fontFiles = packedFiles.filter((path) => /\.(?:ttf|otf|woff2?)$/u.test(path));
     const expectedFonts = ["dist/assets/fonts/miaixz-icons.woff2"];
     if (JSON.stringify(fontFiles.sort()) !== JSON.stringify(expectedFonts)) {
@@ -365,8 +348,8 @@ function createConsumer(name, matrix, tarballs, browser) {
         devDependencies: {
           "@types/react": matrix.reactTypes,
           "@types/react-dom": matrix.reactDomTypes,
-          typescript: "7.0.2",
-          ...(browser ? { vite: "8.2.2" } : {}),
+          typescript,
+          ...(browser ? { vite } : {}),
         },
       },
       null,
@@ -406,7 +389,8 @@ function createConsumer(name, matrix, tarballs, browser) {
     );
     writeFileSync(join(directory, "browser.tsx"), createBrowserSource(onePagePdfBase64));
   }
-  run("npm", ["install", "--ignore-scripts", "--package-lock=false"], directory);
+  run("npm", ["install", "--ignore-scripts", "--package-lock=true"], directory);
+  run("npm", ["audit", "--include=dev", "--audit-level=critical"], directory);
   run("npm", ["exec", "--", "tsc"], directory);
   run("node", ["build/main.js"], directory);
   if (browser) run("npm", ["exec", "--", "vite", "build"], directory);

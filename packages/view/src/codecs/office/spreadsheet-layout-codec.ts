@@ -37,8 +37,8 @@ import {
   firstElementByLocalName as first,
   localAttribute as attribute,
   type XmlDocument,
-  type XmlElement,
 } from "../xml/xml-codec.js";
+import { finite } from "./numeric-codec.js";
 
 const maximumRows = 1_048_576;
 const maximumColumns = 16_384;
@@ -53,18 +53,6 @@ export interface SpreadsheetLayoutOptions {
    * Maximum digit width of the workbook's Normal style font at 96 DPI.
    */
   readonly maximumDigitWidth?: number;
-}
-
-/**
- * Parses a finite number with a deterministic fallback.
- *
- * @param value - Source numeric text.
- * @param fallback - Value used for invalid input.
- * @returns Finite number.
- */
-function number(value: string | undefined, fallback = 0): number {
-  const parsed = Number(value);
-  return Number.isFinite(parsed) ? parsed : fallback;
 }
 
 /**
@@ -173,32 +161,32 @@ export function parseSpreadsheetLayout(
     );
   const format = first(document, "sheetFormatPr");
   const maximumDigitWidth = options.maximumDigitWidth ?? 7;
-  const defaultColumnCharacterWidth = number(
+  const defaultColumnCharacterWidth = finite(
     attribute(format ?? document.documentElement, "defaultColWidth"),
     8.43,
   );
   const defaultRowHeight = spreadsheetRowHeight(
-    number(attribute(format ?? document.documentElement, "defaultRowHeight"), 15),
+    finite(attribute(format ?? document.documentElement, "defaultRowHeight"), 15),
   );
   const defaultColumnWidth = spreadsheetColumnWidth(defaultColumnCharacterWidth, maximumDigitWidth);
   const rows: SpreadsheetRowLayout[] = elements(document, "row").map((row, index) => {
-    const rowIndex = Math.max(0, Math.floor(number(attribute(row, "r"), index + 1)) - 1);
+    const rowIndex = Math.max(0, Math.floor(finite(attribute(row, "r"), index + 1)) - 1);
     const hidden = attribute(row, "hidden") === "1";
     const styleId = attribute(row, "s");
     return {
       index: rowIndex,
       height: hidden
         ? 0
-        : spreadsheetRowHeight(number(attribute(row, "ht"), defaultRowHeight * (72 / 96))),
+        : spreadsheetRowHeight(finite(attribute(row, "ht"), defaultRowHeight * (72 / 96))),
       hidden,
-      outlineLevel: Math.max(0, Math.min(7, Math.floor(number(attribute(row, "outlineLevel"))))),
+      outlineLevel: Math.max(0, Math.min(7, Math.floor(finite(attribute(row, "outlineLevel"))))),
       collapsed: attribute(row, "collapsed") === "1",
-      ...(styleId === undefined ? {} : { styleId: Math.max(0, Math.floor(number(styleId))) }),
+      ...(styleId === undefined ? {} : { styleId: Math.max(0, Math.floor(finite(styleId))) }),
     };
   });
   const columns: SpreadsheetColumnLayout[] = elements(document, "col").map((column) => {
-    const start = Math.max(0, Math.floor(number(attribute(column, "min"), 1)) - 1);
-    const end = Math.max(start, Math.floor(number(attribute(column, "max"), start + 1)) - 1);
+    const start = Math.max(0, Math.floor(finite(attribute(column, "min"), 1)) - 1);
+    const end = Math.max(start, Math.floor(finite(attribute(column, "max"), start + 1)) - 1);
     const hidden = attribute(column, "hidden") === "1";
     const styleId = attribute(column, "style");
     return {
@@ -207,13 +195,13 @@ export function parseSpreadsheetLayout(
       width: hidden
         ? 0
         : spreadsheetColumnWidth(
-            number(attribute(column, "width"), defaultColumnCharacterWidth),
+            finite(attribute(column, "width"), defaultColumnCharacterWidth),
             maximumDigitWidth,
           ),
       hidden,
-      outlineLevel: Math.max(0, Math.min(7, Math.floor(number(attribute(column, "outlineLevel"))))),
+      outlineLevel: Math.max(0, Math.min(7, Math.floor(finite(attribute(column, "outlineLevel"))))),
       collapsed: attribute(column, "collapsed") === "1",
-      ...(styleId === undefined ? {} : { styleId: Math.max(0, Math.floor(number(styleId))) }),
+      ...(styleId === undefined ? {} : { styleId: Math.max(0, Math.floor(finite(styleId))) }),
     };
   });
   let maximumCellRow = 0;
@@ -275,8 +263,8 @@ export function parseSpreadsheetLayout(
     const topLeftCell = attribute(paneElement, "topLeftCell");
     const activePane = attribute(paneElement, "activePane");
     pane = {
-      xSplit: number(attribute(paneElement, "xSplit")),
-      ySplit: number(attribute(paneElement, "ySplit")),
+      xSplit: finite(attribute(paneElement, "xSplit")),
+      ySplit: finite(attribute(paneElement, "ySplit")),
       ...(state === "frozen" || state === "frozenSplit" || state === "split" ? { state } : {}),
       ...(topLeftCell === undefined ? {} : { topLeftCell }),
       ...(activePane === "bottomLeft" ||
@@ -312,12 +300,12 @@ export function parseSpreadsheetLayout(
     selections.find((selection) => selection.pane === pane?.activePane) ?? selections.at(-1);
   const marginElement = first(document, "pageMargins");
   const pageMargins: SpreadsheetPageMargins = {
-    left: number(attribute(marginElement ?? document.documentElement, "left"), 0.7),
-    right: number(attribute(marginElement ?? document.documentElement, "right"), 0.7),
-    top: number(attribute(marginElement ?? document.documentElement, "top"), 0.75),
-    bottom: number(attribute(marginElement ?? document.documentElement, "bottom"), 0.75),
-    header: number(attribute(marginElement ?? document.documentElement, "header"), 0.3),
-    footer: number(attribute(marginElement ?? document.documentElement, "footer"), 0.3),
+    left: finite(attribute(marginElement ?? document.documentElement, "left"), 0.7),
+    right: finite(attribute(marginElement ?? document.documentElement, "right"), 0.7),
+    top: finite(attribute(marginElement ?? document.documentElement, "top"), 0.75),
+    bottom: finite(attribute(marginElement ?? document.documentElement, "bottom"), 0.75),
+    header: finite(attribute(marginElement ?? document.documentElement, "header"), 0.3),
+    footer: finite(attribute(marginElement ?? document.documentElement, "footer"), 0.3),
   };
   const setupElement = first(document, "pageSetup");
   const orientation = attribute(setupElement ?? document.documentElement, "orientation");
@@ -327,19 +315,19 @@ export function parseSpreadsheetLayout(
   const pageSetup: SpreadsheetPageSetup = {
     scale: Math.max(
       10,
-      Math.min(400, number(attribute(setupElement ?? document.documentElement, "scale"), 100)),
+      Math.min(400, finite(attribute(setupElement ?? document.documentElement, "scale"), 100)),
     ),
     orientation:
       orientation === "landscape" || orientation === "portrait" ? orientation : "default",
     ...(paperSize === undefined
       ? {}
-      : { paperSize: Math.max(1, Math.floor(number(paperSize, 1))) }),
+      : { paperSize: Math.max(1, Math.floor(finite(paperSize, 1))) }),
     ...(fitToWidth === undefined
       ? {}
-      : { fitToWidth: Math.max(0, Math.floor(number(fitToWidth))) }),
+      : { fitToWidth: Math.max(0, Math.floor(finite(fitToWidth))) }),
     ...(fitToHeight === undefined
       ? {}
-      : { fitToHeight: Math.max(0, Math.floor(number(fitToHeight))) }),
+      : { fitToHeight: Math.max(0, Math.floor(finite(fitToHeight))) }),
   };
   /**
    * Reads explicit non-hidden spreadsheet row or column page-break identifiers.
@@ -352,15 +340,15 @@ export function parseSpreadsheetLayout(
     if (container === undefined) return [];
     return container.children
       .filter((child) => child.localName === "brk" && attribute(child, "hidden") !== "1")
-      .map((child) => Math.max(0, Math.floor(number(attribute(child, "id"), -1))))
+      .map((child) => Math.max(0, Math.floor(finite(attribute(child, "id"), -1))))
       .filter((id) => id >= 0);
   };
   const savedView = attribute(sheetView ?? document.documentElement, "view");
-  const zoomScaleNormal = number(
+  const zoomScaleNormal = finite(
     attribute(sheetView ?? document.documentElement, "zoomScaleNormal"),
     100,
   );
-  const zoomScale = number(
+  const zoomScale = finite(
     attribute(sheetView ?? document.documentElement, "zoomScale"),
     zoomScaleNormal,
   );
@@ -390,7 +378,7 @@ export function parseSpreadsheetLayout(
     viewMode: savedView === "pageBreakPreview" || savedView === "pageLayout" ? savedView : "normal",
     zoomScale,
     zoomScaleNormal,
-    zoomScalePageLayout: number(
+    zoomScalePageLayout: finite(
       attribute(sheetView ?? document.documentElement, "zoomScaleSheetLayoutView"),
       100,
     ),

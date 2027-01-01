@@ -28,3 +28,29 @@
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
+
+/**
+ * Accepts records with the default or null prototype at module boundaries.
+ *
+ * @param value - Candidate module data.
+ * @returns Whether the value is a plain record.
+ */
+export function isPlainRecord(value: unknown): value is Readonly<Record<string, unknown>> {
+  if (!isRecord(value)) return false;
+  const prototype = Object.getPrototypeOf(value);
+  return prototype === Object.prototype || prototype === null;
+}
+
+/**
+ * Checks enumerable own string keys without requiring optional fields to be present.
+ *
+ * @param value - Record to inspect.
+ * @param allowed - Permitted field names.
+ * @returns Whether every supplied key is allowed.
+ */
+export function hasOnlyKeys(
+  value: Readonly<Record<string, unknown>>,
+  allowed: ReadonlySet<string>,
+): boolean {
+  return Object.keys(value).every((key) => allowed.has(key));
+}

@@ -22,10 +22,8 @@
  * Defines validated cross-origin bridge messages and transport options.
  */
 
-import { VERSION } from "../../version.js";
-
 import type { MiaixzHostAdapter } from "./host-context.js";
-import type { MiaixzModuleManifest } from "./module-manifest.js";
+import type { MIAIXZ_MODULE_PROTOCOL_VERSION, MiaixzModuleManifest } from "./module-manifest.js";
 
 /**
  * Bounds Host-side bridge work from one authorized iframe.
@@ -58,7 +56,7 @@ export interface MiaixzBridgeEnvelope {
   /**
    * Identifies the Bridge protocol version.
    */
-  readonly protocolVersion: typeof VERSION;
+  readonly protocolVersion: typeof MIAIXZ_MODULE_PROTOCOL_VERSION;
 
   /**
    * Correlates requests, responses, events, and cancellation messages.

@@ -212,7 +212,13 @@ describe("unpublished codepoint assignment", () => {
       await edit(resolve(f.fontsRoot, "fixture-" + i + ".ufo/glyphs/miaixz.icon-000.glif"), (t) =>
         t.replace(/<unicode[^>]*\/>/u, ""),
       );
-    await assignIconCodepoints({ assetsRoot: f.assetsRoot, mode: "write" });
+    const { writtenFiles } = await assignIconCodepoints({
+      assetsRoot: f.assetsRoot,
+      mode: "write",
+    });
+    const glyphs = writtenFiles.filter((path: string) => path.endsWith(".glif"));
+    expect(glyphs).toHaveLength(256 * 6);
+    expect(glyphs.some((path: string) => path.endsWith("/miaixz.icon-128.glif"))).toBe(false);
     const source = await loadIconSource({ assetsRoot: f.assetsRoot });
     expect(source.shardPaths).toEqual(["icons/f0000-f00ff.json", "icons/f0100-f01ff.json"]);
     expect(await readdir(resolve(f.assetsRoot, "icons"))).not.toContain("f0200-f02ff.json");

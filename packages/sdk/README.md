@@ -8,8 +8,6 @@ This is the official Miaixz browser SDK. It provides independent HTTP, session, 
 
 The SDK has no third-party runtime dependencies and can be built and published independently with npm.
 
-The Host Bridge protocol version is read from the root `VERSION`; repository checks keep this statement aligned with the exported protocol constant.
-
 ## Installation
 
 ```bash
@@ -118,6 +116,17 @@ const persistentSession = createMiaixzSessionManager({ persistence });
 ```
 
 Release owned subscriptions and call `session.destroy()` when its owner is disposed.
+
+The default session key remains `miaixz-session`. Applications with their own storage namespace may
+pass `storageKey` to the same public adapter. To rename an application key, read the current key
+first, validate any legacy session, write the current key before removing its alias, and clear
+both application keys on sign-out. Versioned context, appearance and preferences managed through
+`@miaixz/sdk/storage` keep the `miaixz:v1:` alias readable during migration.
+
+HTTP requests and the event bus use 24-character lowercase ObjectIds generated with
+`crypto.getRandomValues()`. The package root exports `createObjectId()` for the same format.
+The event bus requires matching SDK versions. The [postMessage bridge](#microfrontend-module-manifests)
+has its own protocol and identifier format.
 
 ## HTTP response contract
 
@@ -253,6 +262,8 @@ Supported color preferences are `light`, `dark`, and `system`. Supported Density
 record by `appId` and optional tenant ID. For `appId="portal"` without a tenant, the physical key is
 `miaixz:global:portal:appearance`. New envelopes use `schemaVersion: VERSION`. The reader migrates
 legacy numeric envelopes and their former storage keys without losing successfully parsed preferences.
+
+When upgrading from 0.8.6 to 0.8.8, back up the appearance record for each affected app and tenant before the first read. The SDK parses compatible settings and writes the current schema version. SDK 0.8.6 ignores a newer record. To roll back, close tabs running the newer SDK and restore the saved record in its original scope. Without a compatible record the manager uses defaults.
 
 Supported radius scales are `0`, `0.5`, `0.75`, `1`, `1.5`, and `2` (default `1`). Base font sizes
 range from `12` to `18` pixels in one-pixel steps (default `14`). Both preferences use the same
@@ -441,6 +452,16 @@ short-circuits already frozen nodes. CSV only quotes and joins cells with the ex
 labels, BOM, MIME, filenames, and downloads remain with the consumer.
 
 ## Microfrontend module manifests
+
+The exported protocol identifier `MIAIXZ_MODULE_PROTOCOL_VERSION` is currently `0.8.6`. It is
+checked independently of the SDK package release, the module's release and the host version range.
+Use the exported identifier from `@miaixz/sdk/contracts` in manifests. A different protocol
+identifier is rejected. Existing root exports and published subpaths remain available.
+
+Hosts and children running SDK 0.8.6 and 0.8.8 can communicate in either direction using protocol
+`0.8.6`. The postMessage bridge uses UUIDs for request correlation, cancellation and subscriptions.
+Run both peers in secure contexts with `crypto.randomUUID()`. Missing UUID support raises
+`BRIDGE_CRYPTO_UNAVAILABLE`. The manifest's host version range still applies.
 
 Independently deployed modules need only `@miaixz/sdk` to declare and validate pure JSON manifests:
 

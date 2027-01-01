@@ -2,7 +2,7 @@
 
 [English](./README.md) | [简体中文](./README_CN.md)
 
-Miaixz's standalone icon system for the web. It provides an original variable icon font, a React `Icon` component, semantic sizes, continuous FILL/opsz animation, and accessible behavior. The repository root `VERSION` file is the single source of truth for released versions.
+Miaixz's standalone icon system for the web. The React `Icon` component combines an original variable font with themed part animation, semantic sizes, continuous FILL/opsz animation, and accessible behavior. The repository root `VERSION` file is the single source of truth for released versions.
 
 ## Installation
 
@@ -22,6 +22,32 @@ export function Example() {
 ```
 
 An icon without a `label` is decorative and receives `aria-hidden`. Provide a non-empty `label` whenever an icon conveys meaning by itself.
+
+## Themes and interaction
+
+```tsx
+import "@miaixz/icons/styles.css";
+import { Icon, IconScope } from "@miaixz/icons";
+
+export function Actions() {
+  return (
+    <IconScope variant="duotone" tone="brand">
+      <button type="button">
+        <Icon name="folder" trigger="parent" size={24} /> Files
+      </button>
+      <Icon name="download" variant="layered" label="Download" />
+    </IconScope>
+  );
+}
+```
+
+`Icon` defaults to a 16px outline. Choose `outline`, `filled`, `duotone` or `layered` with `variant`. Explicit colors take precedence over semantic tones. The fallback is inherited text color. Use `secondary` to set the accent.
+
+With `exactOptionalPropertyTypes` enabled, both `IconProps` and JSX accept `color` values of type `string | undefined`. Passing `undefined` to `Icon` has the same effect as omitting `color`. For example, a folder icon inside `<IconScope color="red">` inherits red until you provide a different color or tone.
+
+Omit triggers for static parts. Choose `auto`, `self`, `parent` or `manual` for `trigger`. Controlled `active` takes precedence. Reduced motion and `motion="none"` preserve controlled poses without transitions. Interactive icons can follow pointer and keyboard events on their enclosing control.
+
+Ordinary glyphs share one font. Extended glyph data is compiled from the same masters and loaded by codepoint. For synchronous server output of parts, await `preloadIcon(name)` before rendering. Handle failures with `onLoadError` and retry a failed page with an explicit preload followed by a render. Use `iconAction(name)` to query movement identifiers.
 
 ## Font loading
 
@@ -54,13 +80,13 @@ const name: IconName = "rocket";
 ```
 
 - `variant="outline" | "filled"` maps to FILL 0 and 1 respectively.
-- `fill` accepts a continuous value from 0 to 1 and transitions over 180 ms.
+- `fill` accepts a continuous value from 0 to 1 with a 180 ms font-axis transition.
 - `size` accepts `indicator`, `inline`, `control`, `navigation`, `feature`, `display`, or a positive number. Numeric sizes also drive opsz from 12 to 40.
 - `motion="none"` and `prefers-reduced-motion: reduce` both disable transitions.
 - Names marked with `rtl="mirror"` in the source catalog mirror only their inner glyph in a real RTL context. LTR and non-mirroring names remain unchanged, as does the root layout.
-- `name` accepts canonical names only. `parseIconName` throws a `TypeError` for an unknown name.
+- `name` accepts canonical names and published 0.8.6 spellings. `parseIconName` throws a `TypeError` for an unknown name.
 
-The root entry exports only `Icon`, `isIconName`, `parseIconName`, `preloadIconFont`, and the `IconProps`, `IconMotion`, `IconName`, and `IconSize` types. Normal consumers use strings constrained by `IconName`.
+The root exports `Icon`, `IconScope`, `isIconName`, `parseIconName`, `iconAction`, `preloadIcon`, `preloadIconFont`, `VERSION`.
 
 Load the complete catalog from its separate entry; it is not included in the lightweight root entry:
 
@@ -78,6 +104,10 @@ Each catalog entry contains only `name` and `category`. The array and its entrie
 npm install lucide-react
 ```
 
+### Historical names
+
+The names `microsoft-entra` and `google-workspace` resolve to neutral, project-authored pictograms. Keep these compatibility names independent of brand artwork.
+
 ## Failure behavior and browser support
 
 When the font cannot load, the component renders a fixed-size safe placeholder instead of exposing a PUA/tofu glyph. One global loading Promise ensures that a page requests the complete font at most once.
@@ -94,6 +124,8 @@ The package supports React 18.3–19 and the Chromium, Firefox, and WebKit versi
 | `./font.woff2` | Asset      |
 
 ## Source maintenance
+
+Edit the existing record in `src/assets/icons/` for each glyph. `action` describes the gesture, `motion` selects the moving features and their travel, and optional `paint` describes local lighting and optical corrections. The build resolves these features against the six UFO masters and groups holes with their outlines. Recheck the feature assignments at 12px after editing a master. Run the generator with complete Git history and release tags so it can verify published names and codepoints.
 
 The authoritative product sources are `src/assets/icons.json`, `icons/*.json`, `design.json`, and the shared schema. The authoritative font sources are the six UFO masters declared by the Designspace. Generated icon, metadata, and design modules under `src/values/` are outputs, never inputs; no legacy autogen directory or forwarding layer is retained.
 

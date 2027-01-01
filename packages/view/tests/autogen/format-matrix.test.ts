@@ -27,6 +27,7 @@ import {
   formatIdByExtension,
   formatLoaders,
 } from "../../src/autogen/format-registry.js";
+import { createDefaultRegistry } from "../../src/runtime/default-registry.js";
 import { VERSION } from "../../src/version.js";
 import { formatManifest } from "../../src/autogen/formats.manifest.js";
 import {
@@ -47,6 +48,71 @@ describe("built-in format matrix", () => {
     expect(formatIdByExtension.size).toBe(extensions.length);
   });
 
+  it("reports preview support only for extensions owned by ready built-in drivers", () => {
+    const ready = new Set(
+      createDefaultRegistry()
+        .getFormatDescriptors()
+        .filter((d) => d.implementation === "ready")
+        .flatMap((d) => d.extensions),
+    );
+    for (const record of getFormatParityRecords()) {
+      expect(record.currentLevel, record.extension).toBe(ready.has(record.extension) ? "R2" : "R1");
+      expect(record.implementation === "recognized", record.extension).toBe(
+        !ready.has(record.extension),
+      );
+    }
+  });
+
+  it("preserves detection without promising a missing preview driver", async () => {
+    const registry = createDefaultRegistry();
+    for (const extension of ["webp", "txt", "eml", "mbox", "7z"]) {
+      const record = formatManifest.find((entry) => entry.extension === extension);
+      if (record === undefined) throw new Error(`Missing format record for ${extension}`);
+      const bytes =
+        extension === "7z"
+          ? new Uint8Array([0x37, 0x7a, 0xbc, 0xaf, 0x27, 0x1c])
+          : new Uint8Array();
+      const decision = detectFormat(`fixture.${extension}`, record.mimeTypes[0], bytes);
+      expect(decision.driver).toBe(record.driver);
+      expect(decision.evidence.map((item) => item.kind)).toContain("extension");
+      if (extension === "7z") expect(decision.confidence).toBe(1);
+      expect(registry.has(record.driver)).toBe(false);
+      await expect(registry.load(record.driver)).rejects.toMatchObject({
+        code: "FORMAT_UNSUPPORTED",
+      });
+    }
+  });
+
+  it("resolves a shared MIME type by extension without changing built-in coverage", () => {
+    const custom = {
+      schemaVersion: VERSION,
+      label: "Custom",
+      category: "custom",
+      mimeTypes: ["application/x-shared"],
+      implementation: "ready" as const,
+    };
+    const formats = [
+      { ...custom, id: "second", extensions: ["txt"] },
+      { ...custom, id: "first", extensions: ["other"] },
+    ];
+    const mime = "Application/X-Shared; charset=UTF-8";
+    expect(detectFormat(undefined, mime, new Uint8Array(), formats)).toMatchObject({
+      driver: "first",
+      conflicts: ["second"],
+      confidence: 0.25,
+    });
+    expect(detectFormat("note.TXT", mime, new Uint8Array(), formats)).toMatchObject({
+      driver: "second",
+      conflicts: [],
+      confidence: 0.55,
+    });
+    expect(getFormatParityRecords().find((record) => record.extension === "txt")).toMatchObject({
+      driver: "text",
+      implementation: "recognized",
+      currentLevel: "R1",
+    });
+  });
+
   it("detects every extension owned by an installed format module", () => {
     for (const descriptor of formatDescriptors) {
       for (const extension of descriptor.extensions) {
@@ -64,12 +130,12 @@ describe("built-in format matrix", () => {
   });
 
   it("loads every installed driver through its generated lazy boundary", async () => {
+    const registry = createDefaultRegistry();
     for (const descriptor of formatDescriptors) {
-      const loader = formatLoaders.get(descriptor.id);
-      expect(loader, descriptor.id).toBeDefined();
-      const driver = await loader?.();
-      expect(driver?.id, descriptor.id).toBe(descriptor.id);
-      expect(typeof driver?.open, descriptor.id).toBe("function");
+      expect(registry.has(descriptor.id)).toBe(true);
+      const driver = await registry.load(descriptor.id);
+      expect(driver.id, descriptor.id).toBe(descriptor.id);
+      expect(typeof driver.open, descriptor.id).toBe("function");
     }
   });
 

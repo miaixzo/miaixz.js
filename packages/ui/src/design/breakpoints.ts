@@ -60,25 +60,3 @@ export const miaixzContainerQueries = Object.freeze({
   upload: Object.freeze({ name: "miaixz-upload", maxWidth: 480 }),
   pagination: Object.freeze({ name: "miaixz-pagination", maxWidth: 480 }),
 });
-
-/**
- * Defines standard responsive test viewports as width-height pairs.
- *
- * @public
- */
-export const miaixzResponsiveTestViewports = Object.freeze([
-  Object.freeze({ width: 320, height: 568 }),
-  Object.freeze({ width: 375, height: 812 }),
-  Object.freeze({ width: 768, height: 1024 }),
-  Object.freeze({ width: 1024, height: 768 }),
-  Object.freeze({ width: 1280, height: 800 }),
-  Object.freeze({ width: 1440, height: 900 }),
-  Object.freeze({ width: 1920, height: 1080 }),
-]);
-
-/**
- * Defines standard component-container widths in pixels.
- *
- * @public
- */
-export const miaixzResponsiveTestContainerWidths = Object.freeze([280, 360, 480, 640, 768]);

@@ -791,6 +791,34 @@ describe("exact geometry", () => {
       }).maxBoundaryUnits,
     ).toBeGreaterThan(1);
   });
+  it("bounds reversed quadratic controls and still detects an interior curve change", () => {
+    const corner = (x: number, y: number, type = "line") => ({ x, y, type });
+    const source = {
+      closed: true,
+      points: [corner(0, 0), corner(5, 8, "offcurve"), corner(10, 0, "qcurve"), corner(5, -5)],
+    };
+    const compare = (height: number) =>
+      geometry.compareOutlineBoundaries({
+        sourceContours: [source],
+        compiledContours: [
+          {
+            closed: true,
+            points: [
+              corner(0, 0, "qcurve"),
+              corner(5, -5),
+              corner(10, 0),
+              corner(5, height, "offcurve"),
+            ],
+          },
+        ],
+        tolerance: 0.05,
+        boundaryLimit: 1,
+      });
+    expect(compare(8).maxBoundaryUnits).toBe(0);
+    expect(compare(8.03125).maxBoundaryUnits).toBe(0.03125);
+    expect(compare(12).maxBoundaryUnits).toBeGreaterThan(1);
+    expect(() => compare(Number.NaN)).toThrow();
+  });
   it("rejects a longest-edge placement that leaves only a zero-height boundary solution", () => {
     const design = structuredClone(fixtureDesign);
     design.grid = {

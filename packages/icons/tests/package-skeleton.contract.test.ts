@@ -54,6 +54,7 @@ describe("icon package skeleton", () => {
       "react/index",
       "runtime/index",
       "runtime/font",
+      "runtime/layers",
       "version",
       "values/icons",
       "values/metadata",
@@ -136,9 +137,12 @@ describe("icon package skeleton", () => {
     );
     expect(Object.keys(root).sort()).toEqual([
       "Icon",
+      "IconScope",
       "VERSION",
+      "iconAction",
       "isIconName",
       "parseIconName",
+      "preloadIcon",
       "preloadIconFont",
     ]);
     expect(Object.keys(catalog)).toEqual(["ICON_CATALOG"]);
@@ -164,16 +168,21 @@ describe("icon package skeleton", () => {
   it("exports exactly the frozen runtime values", () => {
     expect(Object.keys(publicApi).sort()).toEqual([
       "Icon",
+      "IconScope",
       "VERSION",
+      "iconAction",
       "isIconName",
       "parseIconName",
+      "preloadIcon",
       "preloadIconFont",
     ]);
     expect(Object.keys(catalogApi)).toEqual(["ICON_CATALOG"]);
     expect(catalogApi.ICON_CATALOG.map((entry) => entry.name)).toEqual(Object.keys(ICON_NAMES));
     expect(Object.keys(runtimeApi).sort()).toEqual([
+      "iconAction",
       "isIconName",
       "parseIconName",
+      "preloadIcon",
       "preloadIconFont",
     ]);
     expect(Object.isFrozen(catalogApi.ICON_CATALOG)).toBe(true);
@@ -183,7 +192,7 @@ describe("icon package skeleton", () => {
     }
   });
 
-  it("contains only the four supported package exports", () => {
+  it("contains only the single component entry and its resources", () => {
     const manifest = JSON.parse(readFileSync(resolve(process.cwd(), "package.json"), "utf8")) as {
       readonly exports: Readonly<Record<string, unknown>>;
     };
@@ -211,4 +220,41 @@ describe("icon package skeleton", () => {
     expect(fontSource).not.toMatch(/catalog|new Map|new Set|INTERNAL_ICON_RECORDS/u);
     expect(existsSync(resolve(repositoryRoot, "providers"))).toBe(false);
   });
+});
+
+it("checks both sides of a page boundary and rejects repeated or padded pages", async () => {
+  const load = (file: string) =>
+    import(
+      pathToFileURL(resolve(repositoryRoot, ".github/scripts/modules/icons/" + file + ".mjs")).href
+    );
+  const { pageSize } = await load("codegen/compile-glyphs");
+  const { allowedDistFile, validateRoutes, validateOutputs } = await load(
+    "quality/validate-icon-package",
+  );
+  expect(allowedDistFile("runtime/pages/1.js", pageSize)).toBe(false);
+  expect(allowedDistFile("runtime/pages/1.js", pageSize + 1)).toBe(true);
+  for (const file of [
+    "runtime/pages/01.js",
+    "runtime/pages/2.js",
+    "runtime/pages/0.ts",
+    "runtime/new.js",
+    "assets/fonts/foo.woff2",
+  ])
+    expect(allowedDistFile(file, pageSize + 1)).toBe(false);
+  const rows = Array.from({ length: pageSize + 1 }, () => ({ action: "lift" }));
+  const parts = [["outline"], { groups: [1] }];
+  const data = [Array(pageSize).fill(parts), [parts]];
+  const routes = {
+    pageSize,
+    actions: rows.map((r) => r.action),
+    pages: data.map((item) => async () => ({ default: item })),
+  };
+  const verify = () => validateRoutes(routes, rows, (i: number) => data[i]);
+  await verify();
+  data[1]!.push(parts);
+  await expect(verify()).rejects.toThrow();
+  data[1]!.pop();
+  routes.pages[1] = routes.pages[0]!;
+  await expect(verify()).rejects.toThrow();
+  expect(() => validateOutputs([], pageSize + 1)).toThrow();
 });

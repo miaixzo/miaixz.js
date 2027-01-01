@@ -103,13 +103,17 @@ const protocolSource = readFileSync(
   resolve(sdkWorkspace.rootPath, "src/runtime/contracts/module-manifest.ts"),
   "utf8",
 );
+const moduleProtocolVersion =
+  /^export const MIAIXZ_MODULE_PROTOCOL_VERSION = "(\d+\.\d+\.\d+)";$/mu.exec(protocolSource)?.[1];
 if (
-  !/MIAIXZ_MODULE_PROTOCOL_VERSION\s*=\s*VERSION/u.test(protocolSource) ||
+  !moduleProtocolVersion ||
   !readmes
     .get(sdkReadmePath)
-    ?.includes("Host Bridge protocol version is read from the root `VERSION`")
+    ?.includes(
+      `The exported protocol identifier \`MIAIXZ_MODULE_PROTOCOL_VERSION\` is currently \`${moduleProtocolVersion}\`.`,
+    )
 ) {
-  failures.push("SDK README Host Bridge protocol version is not aligned with its constant");
+  failures.push("SDK README module protocol version is not aligned with its constant");
 }
 if (/\b\d+\.\d+\.x\b[^\n]*development line/iu.test(readmes.get(sdkReadmePath) ?? "")) {
   failures.push("SDK README must not hard-code a development-line version");

@@ -23,7 +23,6 @@
  */
 
 import { mkdtemp, readFile, writeFile, rm, readdir, symlink, rename } from "node:fs/promises";
-import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -45,9 +44,10 @@ afterEach(async () => {
   for (const path of temporary.splice(0)) await rm(path, { recursive: true, force: true });
 });
 /**
- * Creates a fresh temporary six-master test source.
+ * Creates a temporary source with optional font masters.
  *
  * @param records - Complete test icon records.
+ * @param options - Omit masters when testing catalog-only reads.
  * @returns Isolated fixture roots and written files.
  */
 const make = async (
@@ -60,6 +60,7 @@ const make = async (
       rtl: "none",
     },
   ],
+  options: { includeFonts?: boolean } = {},
 ) => {
   const directory = await mkdtemp(resolve(tmpdir(), "miaixz-icon-test-"));
   temporary.push(directory);
@@ -68,6 +69,7 @@ const make = async (
     categories: [{ id: "actions", description: "Actions; excludes navigation" }],
     records,
     design: structuredClone(fixtureDesign),
+    includeFonts: options.includeFonts,
   });
 };
 /**
@@ -104,65 +106,75 @@ const snapshot = async (root: string): Promise<Record<string, string>> => {
   return result;
 };
 
-const {
-  loadIconSource,
-  readIconRecords,
-  canonicalJson,
-  unicodeRangeFor,
-  hashIconCollection,
-  validIconTime,
-} = await importScript("source.mjs");
+const { loadIconSource, readIconRecords, canonicalJson, unicodeRangeFor } =
+  await importScript("source.mjs");
 describe("canonical JSON source", () => {
-  it("hashes ASCII-sorted unique path/NUL/length/byte inputs and detects a real byte change", async () => {
-    const f = await make();
-    const files = ["icons.json", "design.json"].map((path) => ({ path }));
-    const options = { root: f.assetsRoot, consumerRoot: f.assetsRoot };
-    const expected = createHash("sha256");
-    for (const { path } of [...files].sort((a, b) => (a.path < b.path ? -1 : 1))) {
-      const bytes = await readFile(resolve(f.assetsRoot, path)),
-        length = Buffer.alloc(8);
-      length.writeBigUInt64BE(BigInt(bytes.length));
-      expected
-        .update(path)
-        .update(Buffer.from([0]))
-        .update(length)
-        .update(bytes);
+  it("rejects redundant, non-finite and precompiled movement or pigment data", async () => {
+    const icon = {
+      name: "dot",
+      codepoint: 0xf0000,
+      category: "actions",
+      opticalClass: "regular",
+      rtl: "none",
+      action: "push",
+      motion: { x: 1 },
+    };
+    const { assetsRoot } = await make([icon], { includeFonts: false });
+    const { shardPaths } = await loadIconSource({ assetsRoot });
+    const shard = resolve(assetsRoot, shardPaths[0]);
+    /**
+     * Write the exponent directly because JSON.stringify converts Infinity to null.
+     */
+    await edit(shard, (text) => text.replace('"x": 1', '"x": 1e999'));
+    await expect(loadIconSource({ assetsRoot })).rejects.toThrow("data/icons/0/motion");
+    for (const override of [
+      { motion: {} },
+      { motion: { sx: 1 } },
+      { motion: { delay: 0 } },
+      { motion: { x: 0 } },
+      { motion: { target: 2 } },
+      { paint: {} },
+      { paint: { facet: ["M2 3Z"] } },
+      { assembly: [[0]] },
+      { order: "abc" },
+    ]) {
+      await writeFile(shard, canonicalJson({ icons: [{ ...icon, ...override }] }, "shard"));
+      await expect(loadIconSource({ assetsRoot })).rejects.toThrow("data/icons/0");
     }
-    const hash = await hashIconCollection(files, options);
-    expect(hash).toBe(expected.digest("hex"));
-    expect(await hashIconCollection([...files.reverse(), files[0]], options)).toBe(hash);
-    await edit(resolve(f.assetsRoot, "design.json"), (text) => text + " ");
-    expect(await hashIconCollection(files, options)).not.toBe(hash);
-    await expect(
-      hashIconCollection(
-        [
-          { path: "design-rules.json", bytes: Buffer.from("one") },
-          { path: "design-rules.json", bytes: Buffer.from("two") },
-        ],
-        options,
-      ),
-    ).rejects.toThrow("Conflicting");
   });
-  it("rejects collection paths that are absolute, ambiguous, mismatched or outside both roots", async () => {
-    const f = await make(),
-      options = { root: f.assetsRoot, consumerRoot: f.assetsRoot };
-    for (const path of ["/etc/hosts", "../icons.json", "..\\icons.json", "./icons.json"]) {
-      await expect(hashIconCollection([{ path }], options)).rejects.toThrow();
+  it("keeps validated optional design fields and group order during normalization", () => {
+    const record = {
+      name: "dot",
+      codepoint: 0xf0000,
+      category: "actions",
+      opticalClass: "regular",
+      rtl: "none",
+      action: "push",
+      motion: [
+        { target: "top", x: 1 },
+        { target: "body", y: 1 },
+      ],
+      paint: { ink: "top" },
+    };
+    for (const [kind, data] of [
+      ["shard", { icons: [record] }],
+      [
+        "design",
+        { ...fixtureDesign, appearance: { duration: 320, light: [0.24, 0.76], compact: 16 } },
+      ],
+    ] as const) {
+      const text = canonicalJson(data, kind);
+      expect(JSON.parse(text)).toEqual(data);
+      expect(canonicalJson(JSON.parse(text), kind)).toBe(text);
     }
-    await expect(
-      hashIconCollection(
-        [{ path: "icons.json", absolutePath: resolve(f.assetsRoot, "design.json") }],
-        options,
-      ),
-    ).rejects.toThrow("disagrees");
-    await symlink(resolve(process.cwd(), "package.json"), resolve(f.assetsRoot, "escape.json"));
-    await expect(hashIconCollection([{ path: "escape.json" }], options)).rejects.toThrow("escapes");
   });
-  it("accepts only real UTC execution dates, never overflowed calendar values", () => {
-    expect(validIconTime("2026-10-06T08:00:00.123Z")).toBe(true);
-    expect(validIconTime("2026-10-06T08:00:00Z")).toBe(true);
-    for (const value of [null, "2026-02-30T08:00:00Z", "2026-10-06T08:00:00+08:00", "2026-10-06"])
-      expect(validIconTime(value)).toBe(false);
+  it("rejects source shards linked outside the asset directory", async () => {
+    const { assetsRoot } = await make(undefined, { includeFonts: false });
+    const { shardPaths } = await loadIconSource({ assetsRoot });
+    const shard = resolve(assetsRoot, shardPaths[0]);
+    await rm(shard);
+    await symlink(resolve(process.cwd(), "package.json"), shard);
+    await expect(loadIconSource({ assetsRoot })).rejects.toThrow("escapes assetsRoot");
   });
   it("loads schema.json without changing its bytes or falling back to the retired filename", async () => {
     const fixture = await make();
@@ -198,8 +210,8 @@ describe("canonical JSON source", () => {
       opticalClass: "regular",
       rtl: "none",
     }));
-    const fixture = await make(records);
-    await rm(fixture.fontsRoot, { recursive: true });
+    const fixture = await make(records, { includeFonts: false });
+    expect(await readdir(fixture.assetsRoot)).not.toContain("fonts");
     const source = await loadIconSource({ assetsRoot: fixture.assetsRoot });
     expect(Object.keys(source)).toEqual([
       "manifest",

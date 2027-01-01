@@ -190,7 +190,7 @@ function classifyUi(file) {
       ? { kind: "unclassified", component }
       : { kind: "component", component, rank };
   }
-  if (source === "index.ts" || source === "design/index.ts" || source === "icons/index.ts") {
+  if (source === "index.ts" || source === "icons/index.ts") {
     return { kind: "entry" };
   }
   return { kind: "unclassified", component: source.split("/")[0] };

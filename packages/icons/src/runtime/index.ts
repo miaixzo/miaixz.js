@@ -19,8 +19,8 @@
 */
 
 /**
- * Exposes the font-only icon runtime through one source boundary.
+ * Exposes the unified icon runtime through one source boundary.
  */
 
-export { isIconName, parseIconName, preloadIconFont } from "./font.js";
+export { iconAction, preloadIcon, isIconName, parseIconName, preloadIconFont } from "./font.js";
 export type { IconName } from "../values/icons.js";

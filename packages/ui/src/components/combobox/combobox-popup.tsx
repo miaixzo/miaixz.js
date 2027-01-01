@@ -22,11 +22,11 @@
  * Positions the combobox popup and connects dismissal and listbox presentation.
  */
 
-import type { ReactNode, RefObject, UIEvent } from "react";
+import type { ReactNode, RefObject } from "react";
 
 import { mergeMiaixzSlotProps } from "../../shared/slots.js";
 import { Spinner } from "../spinner/spinner.js";
-import type { MiaixzComboboxLoadState } from "./combobox-controller.js";
+import { createPageScrollHandler, type MiaixzComboboxLoadState } from "./combobox-controller.js";
 import type { ComboboxOwnerState, ComboboxSlotProps } from "./combobox.types.js";
 
 /**
@@ -67,15 +67,7 @@ export function ComboboxPopup(props: ComboboxPopupProps) {
       role: "region",
       "aria-labelledby": props.labelId,
       "data-state": props.state,
-      onScroll: (event: UIEvent<HTMLDivElement>) => {
-        const element = event.currentTarget;
-        if (
-          props.hasNextPage &&
-          element.scrollHeight - element.scrollTop <= element.clientHeight + 1
-        ) {
-          props.onLoadNextPage();
-        }
-      },
+      onScroll: createPageScrollHandler(props.hasNextPage, props.onLoadNextPage),
     },
     ownedProps: ["popover", "role", "aria-labelledby", "data-state"],
   });

@@ -11,7 +11,24 @@ on:
         description: "Stable key used for same-run artifacts."
         required: false
         type: string
+      app-commit:
+        description: "Full application commit for optional packed consumer validation."
+        required: false
+        type: string
+      app-repository:
+        description: "Accessible GitHub application checkout (owner/repository) for app-commit."
+        required: false
+        type: string
   workflow_dispatch:
+    inputs:
+      app-commit:
+        description: "Full application commit for optional packed consumer validation."
+        required: false
+        type: string
+      app-repository:
+        description: "Accessible GitHub application checkout (owner/repository) for app-commit."
+        required: false
+        type: string
   pull_request:
     branches:
       - main
@@ -46,6 +63,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ env.TARGET_REF }}
+          fetch-depth: 0
 
       - name: Set Up Node.js
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
@@ -108,6 +126,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ env.TARGET_REF }}
+          fetch-depth: 0
 
       - name: Set Up Node.js
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
@@ -283,3 +302,54 @@ jobs:
 
       - name: Verify Clean Workspace
         run: npm run check:clean
+
+      - name: Validate Application Checkout Inputs
+        if: ${{ inputs['app-commit'] != '' || inputs['app-repository'] != '' }}
+        run: |
+          if [[ ! "$APP_COMMIT" =~ ^[0-9a-f]{40}$ || ! "$APP_REPOSITORY" =~ ^[[:alnum:]][[:alnum:]_.-]*/[[:alnum:]][[:alnum:]_.-]*$ ]]; then
+            echo 'Provide both a full app-commit SHA and an app-repository in owner/repository form.' >&2
+            exit 1
+          fi
+        env:
+          APP_COMMIT: ${{ inputs['app-commit'] }}
+          APP_REPOSITORY: ${{ inputs['app-repository'] }}
+
+      - name: Check Out Application Commit
+        if: ${{ inputs['app-commit'] != '' }}
+        id: application
+        continue-on-error: true
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ inputs['app-repository'] }}
+          ref: ${{ inputs['app-commit'] }}
+          path: node_modules/.miaixz-candidate-app
+          persist-credentials: false
+
+      - name: Record Unavailable Application Checkout
+        if: ${{ steps.application.outcome == 'failure' }}
+        run: echo 'Application checkout is unavailable. Validate these tarballs in a local dual checkout with npm run check:app-consumer.' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Set Up Application Node.js
+        if: ${{ steps.application.outcome == 'success' }}
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: "22.20.0"
+
+      - name: Validate Application Against the Same Tarballs
+        if: ${{ steps.application.outcome == 'success' }}
+        run: |
+          npm run check:app-consumer -- \
+            --app-root "$GITHUB_WORKSPACE/node_modules/.miaixz-candidate-app" \
+            --app-commit "$APP_COMMIT" \
+            --pack-dir "$RUNNER_TEMP/packages" \
+            --output-dir "$RUNNER_TEMP/app-consumer"
+        env:
+          APP_COMMIT: ${{ inputs['app-commit'] }}
+
+      - name: Upload Application Consumer Report
+        if: ${{ !cancelled() && steps.application.outcome == 'success' }}
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: app-consumer-${{ env.ARTIFACT_KEY }}
+          path: ${{ runner.temp }}/app-consumer
+          retention-days: 14

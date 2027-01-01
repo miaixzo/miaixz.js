@@ -23,7 +23,7 @@
  *
  * Describes the stable support levels used by the public format matrix.
  */
-import { VERSION } from "../../version.js";
+import type { VERSION } from "../../version.js";
 
 export type SupportLevel = "R0" | "R1" | "R2" | "R3" | "R4" | "R5";
 

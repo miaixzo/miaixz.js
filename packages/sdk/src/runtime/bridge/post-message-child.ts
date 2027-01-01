@@ -22,13 +22,13 @@
  * Coordinates child handshake, correlated requests, subscriptions, and disconnection.
  */
 
+import { hasOnlyKeys, isPlainRecord } from "../../shared/object.js";
 import { MIAIXZ_MODULE_PROTOCOL_VERSION } from "../contracts/module-manifest.js";
 import type {
   MiaixzBridgeEnvelope,
   MiaixzPostMessageChildOptions,
 } from "../contracts/post-message.js";
 import type { MiaixzHostBridge, MiaixzNavigationRequest } from "../contracts/host-context.js";
-import { MiaixzSdkError } from "../../errors/errors.js";
 import type { MiaixzMessageCatalog } from "../../i18n/i18n.js";
 import { MiaixzBridgeMessageCache } from "./message-cache.js";
 import { MiaixzPendingRequestRegistry, type PendingRequest } from "./pending-requests.js";
@@ -38,8 +38,7 @@ import {
   createMessageId,
   deserializeError,
   getRuntimeWindow,
-  hasOnlyKeys,
-  isPlainRecord,
+  isBridgeId,
   moduleIdentifierPattern,
   parseEnvelope,
   parseEventType,
@@ -51,7 +50,6 @@ import {
   parseTargetWindow,
   parseTimeout,
   semanticVersionPattern,
-  uuidPattern,
 } from "./post-message-protocol.js";
 
 /**
@@ -229,8 +227,7 @@ export class PostMessageChildBridge<Context = unknown> implements MiaixzHostBrid
     if (
       !isPlainRecord(payload) ||
       !hasOnlyKeys(payload, new Set(["subscriptionId"])) ||
-      typeof payload.subscriptionId !== "string" ||
-      !uuidPattern.test(payload.subscriptionId)
+      !isBridgeId(payload.subscriptionId)
     )
       throw bridgeError("BRIDGE_MESSAGE_INVALID");
     const subscriptionId = payload.subscriptionId;
@@ -312,7 +309,7 @@ export class PostMessageChildBridge<Context = unknown> implements MiaixzHostBrid
       envelope.method !== "events.message" ||
       !isPlainRecord(envelope.payload) ||
       !hasOnlyKeys(envelope.payload, new Set(["subscriptionId", "type", "payload"])) ||
-      typeof envelope.payload.subscriptionId !== "string" ||
+      !isBridgeId(envelope.payload.subscriptionId) ||
       typeof envelope.payload.type !== "string"
     )
       return;

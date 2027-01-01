@@ -26,9 +26,9 @@ const modules: readonly {
     href: "/icons",
     name: "图标系统",
     packageName: "@miaixz/icons",
-    description: "搜索完整目录，并直接调整填充轴、光学尺寸与阅读方向。",
+    description: "浏览静态和动态图标，对比四种风格，下载 SVG 或复制 React 代码。",
     icon: "component",
-    detail: "可变字体与 React API",
+    detail: "静态图标与动态图标",
   },
   {
     href: "/sdk",

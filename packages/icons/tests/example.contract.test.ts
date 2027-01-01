@@ -88,6 +88,23 @@ describe("icons example module", () => {
     expect(source).not.toMatch(/record\.aliases|ICON_NAMES|(?:autogen|values)\//u);
     expect(source).not.toMatch(/IconProvider|icons-(?:lucide|phosphor|fontawesome|iconify)/u);
   });
+  it("shares a single paged catalog between static and animated previews", async () => {
+    const source = await readFile(resolve(exampleRoot, "icons-guide.tsx"), "utf8");
+    const grid = await readFile(resolve(exampleRoot, "icon-grid.tsx"), "utf8");
+    expect(source).toContain('from "@miaixz/ui/tabs"');
+    expect(source).toContain("静态图标");
+    expect(source).toContain("动态图标");
+    expect(source).toContain("records={visible}");
+    expect(grid).toContain('motion={animated ? "auto" : "none"}');
+    expect(grid).toContain('trigger="parent"');
+    expect(grid).toContain("prefers-reduced-motion");
+    expect(grid).toContain("onLoadError");
+  });
+  it("reserves the motion preview height on the host without stretching nested icons", async () => {
+    const css = await readFile(resolve(exampleRoot, "motion-gallery.module.css"), "utf8");
+    expect(css).not.toMatch(/\.grid\s+span\s*\{/u);
+    expect(css).toMatch(/\.grid\s+button\s*>\s*span\s*\{[^}]*height:/u);
+  });
   it("uses all eight pilots and six real sizes without per-name transforms", async () => {
     const source = await readFile(resolve(exampleRoot, "icons-guide.tsx"), "utf8");
     const css = await readFile(resolve(exampleRoot, "icons-guide.module.css"), "utf8");

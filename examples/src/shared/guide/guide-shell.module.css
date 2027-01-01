@@ -140,3 +140,99 @@
     backdrop-filter: none;
   }
 }
+
+/* Keep appearance controls out of the icon hit targets on this route. */
+.shell[data-gallery] {
+  --gallery-ink: var(--miaixz-color-text-primary);
+  --gallery-muted: color-mix(in srgb, var(--miaixz-color-text-secondary) 75%, #7787bd);
+  --gallery-accent: #4558da;
+  --gallery-soft: color-mix(in srgb, var(--gallery-accent) 9%, var(--miaixz-color-surface));
+  --gallery-line: color-mix(
+    in srgb,
+    var(--miaixz-color-border) 45%,
+    var(--miaixz-color-background)
+  );
+  --gallery-wash: color-mix(in srgb, var(--gallery-accent) 4%, var(--miaixz-color-background));
+  background: var(--miaixz-color-background);
+}
+:global([data-miaixz-color-mode="dark"]) .shell[data-gallery] {
+  --gallery-accent: #a0aeff;
+  --gallery-line: color-mix(
+    in srgb,
+    var(--miaixz-color-border) 80%,
+    var(--miaixz-color-background)
+  );
+}
+.shell[data-gallery] :is(.navigationInner, .main, .footer) {
+  width: min(100% - 6rem, 82rem);
+}
+.shell[data-gallery] .navigation {
+  border-color: var(--gallery-line);
+}
+.shell[data-gallery] .navigationInner {
+  display: flex;
+  gap: 1.25rem;
+}
+.shell[data-gallery] .brand {
+  font-size: 1.125rem;
+  margin-right: auto;
+}
+.shell[data-gallery] .brandMark {
+  color: white;
+  font-size: 1.125rem;
+  font-weight: 800;
+  background: linear-gradient(140deg, #8091ff, #4c55e2 80%);
+  box-shadow: 0 3px 7px #4c55e220;
+}
+.shell[data-gallery] .link[data-selected] {
+  background: var(--gallery-soft);
+  color: var(--gallery-accent);
+}
+.shell[data-gallery] .appearance {
+  position: static;
+  transform: none;
+  height: 2.25rem;
+  width: 3.5rem;
+  padding-left: 1.25rem;
+  border-left: 1px solid var(--gallery-line);
+}
+.shell[data-gallery] .settings {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.55rem;
+  box-shadow: none;
+  color: var(--gallery-muted);
+  background: transparent;
+  cursor: pointer;
+}
+.shell[data-gallery] .settings:hover {
+  background: var(--gallery-soft);
+}
+@media (max-width: 900px) {
+  .shell[data-gallery] :is(.navigationInner, .main, .footer) {
+    width: calc(100% - 2rem);
+  }
+}
+@media (max-width: 720px) {
+  .shell[data-gallery] .navigation,
+  .shell[data-gallery] .navigationInner {
+    min-height: 3.6rem;
+  }
+  .shell[data-gallery] .navigationInner {
+    gap: 0.4rem;
+    padding: 0.5rem 0;
+  }
+  .shell[data-gallery] .brand span + span,
+  .shell[data-gallery] .link > span {
+    display: none;
+  }
+  .shell[data-gallery] .link {
+    padding: 0 clamp(0.28rem, 1.6vw, 0.75rem);
+    font-size: 0.8rem;
+  }
+  .shell[data-gallery] .appearance {
+    width: 2.25rem;
+    border: 0;
+    padding: 0;
+  }
+}

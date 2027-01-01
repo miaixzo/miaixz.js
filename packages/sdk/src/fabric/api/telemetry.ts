@@ -22,6 +22,7 @@
  * Builds immutable API lifecycle observations with bounded credential redaction.
  */
 
+import { createObjectId } from "../../runtime/object-id.js";
 import { miaixzHeaders } from "./constants.js";
 import { MiaixzSdkError } from "../../errors/errors.js";
 import type { MiaixzHttpMethod, MiaixzPreparedRequest } from "./request.js";
@@ -280,17 +281,17 @@ export function sanitizeTelemetryUrl(value: string): string {
  *
  * @param headers - Request headers that receive a generated identifier.
  * @returns Caller-supplied or newly generated request identifier.
- * @throws MiaixzSdkError When secure random UUID generation is unavailable.
+ * @throws MiaixzSdkError When ObjectId generation is unavailable.
  */
 export function resolveLogicalRequestId(headers: Headers): string {
   const inherited = headers.get(miaixzHeaders.requestId);
   if (inherited) return inherited;
-  if (typeof globalThis.crypto?.randomUUID !== "function") {
+  const requestId = createObjectId();
+  if (requestId === undefined) {
     throw new MiaixzSdkError({
       code: "API_CRYPTO_UNAVAILABLE",
     });
   }
-  const requestId = globalThis.crypto.randomUUID();
   headers.set(miaixzHeaders.requestId, requestId);
   return requestId;
 }

@@ -27,7 +27,6 @@ import type {
   FileViewSource,
   FileViewSourceDescriptor,
   RandomAccessResource,
-  RelatedResourceRequest,
   RemoteFileSource,
 } from "../shared/contracts/source.js";
 import { ViewerError } from "../shared/errors/viewer-error.js";

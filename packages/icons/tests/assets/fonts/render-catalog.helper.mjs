@@ -915,7 +915,12 @@ export async function renderCatalog({ fontDir, geometry = null }) {
     hash(await readFile(resolve(fontDir, "miaixz-icons.woff2"))) !== hash(font)
   )
     errors.push(error("INPUT_CHANGED", "Current source or font changed during native coverage."));
-  errors.push(...validateVisualCoverage({ icons: source.icons, matrix, samples }));
+  /**
+   * A missing browser produces more diagnostics than a single push call
+   * can accept as arguments. Preserve the original launch error.
+   */
+  for (const failure of validateVisualCoverage({ icons: source.icons, matrix, samples }))
+    errors.push(failure);
   const failed = samples.filter((sample) => sample.status !== "passed").length;
   const failedNames = [
     ...new Set(samples.filter((sample) => sample.status !== "passed").map((sample) => sample.name)),

@@ -4,7 +4,7 @@
 
 `@miaixz/sdk` 是 Miaixz 官方浏览器 SDK，提供独立的 HTTP、会话、配置、权限、事件、存储、文件、外观、国际化与模块通信机制。应用拥有业务协议、上下文结构、实际部署配置和运行时装配。
 
-本包仅提供 ESM，不提供 CommonJS `require` 入口；没有第三方运行时依赖，可独立构建和发布。Host Bridge 协议版本来自仓库根目录的 `VERSION`。
+本包仅提供 ESM，不提供 CommonJS `require` 入口；没有第三方运行时依赖，可独立构建和发布。Host Bridge 采用独立的协议版本。
 
 ## 安装
 
@@ -159,6 +159,8 @@ console.log(i18n.t("demo.title"));
 
 独立 Appearance manager 管理所选作用域的外观，持久化主题 ID、明暗模式、密度及颜色覆盖；`@miaixz/ui` 的 `Theme` 负责校验并应用到 DOM。
 
+从 0.8.6 升级至 0.8.8 时，请在首次读取前按应用和租户备份外观记录。SDK 会解析兼容的设置并以当前版本写回。SDK 0.8.6 会忽略新版记录。回退时先关闭运行新版 SDK 的页面，再将备份恢复到原作用域。缺少兼容记录时，管理器会使用默认设置。
+
 ```tsx
 import { createMiaixzAppearanceManager } from "@miaixz/sdk";
 import { Theme } from "@miaixz/ui/theme";
@@ -253,6 +255,12 @@ CSV 显式接收 `"\n"` 或 `"\r\n"`，只负责 String 转换、引号转义和
 ## 微前端协议
 
 独立部署的模块使用 `@miaixz/sdk/contracts` 声明并校验纯 JSON Manifest。同一运行时内使用 `createMiaixzDirectHostBridge()`；跨源 iframe 必须在 Host 和 Child 两端配置精确来源，禁止使用 `"*"`。
+
+Manifest 的 `protocolVersion` 使用 `@miaixz/sdk/contracts` 导出的 `MIAIXZ_MODULE_PROTOCOL_VERSION`。SDK 0.8.6 和 0.8.8 使用同一协议 `0.8.6`，可互为 Host 和 Child。协议版本不同会被拒绝，Manifest 中的宿主版本范围仍然生效。
+
+postMessage Bridge 使用 UUID 关联请求、取消操作和订阅。两端都应在支持 `crypto.randomUUID()` 的安全上下文中运行，缺少该能力时会抛出 `BRIDGE_CRYPTO_UNAVAILABLE`。
+
+HTTP 请求和事件总线使用 `crypto.getRandomValues()` 生成 24 位小写 ObjectId。包根入口导出的 `createObjectId()` 提供同样的格式。事件总线要求两端 SDK 版本一致。
 
 Bridge 的 Context 类型由调用方提供，默认 unknown。Direct 的 Context 能力需要显式 `parseContext`；PostMessage Host 与 Child 各自独立配置 parser，缺少时不提供该能力。parser 负责允许字段的投影、校验和防御性复制，不依赖对端替代本端校验。
 

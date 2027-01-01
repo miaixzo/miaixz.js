@@ -51,6 +51,11 @@ for (const format of ["pptx", "docx"] as const) {
       expect((pageBox?.width ?? 0) / (pageBox?.height ?? 1)).toBeCloseTo(816 / 1056, 1);
       await expect(page.getByText("Approval flow", { exact: true })).toHaveCount(1);
     }
+    /**
+     * Office readiness covers the document scene. React may still be showing
+     * the three toolbar placeholders after the browser has loaded the font.
+     */
+    await expect(page.getByRole("toolbar").locator("[data-miaixz-icon-glyph]")).toHaveCount(3);
     expect(crossOriginRequests).toEqual([]);
     if (browserName === "chromium") {
       await expect(page).toHaveScreenshot(`${format}-flowchart.png`, {

@@ -67,7 +67,13 @@ describe("modal feedback components", () => {
     );
     const dialog = screen.getByRole("dialog", { name: "编辑" });
     expect(dialog).toHaveAttribute("data-size", "large");
-    expect(dialog.querySelector(".paper-slot")).not.toBeNull();
+    const paper = dialog.querySelector(".paper-slot");
+    expect(paper).not.toBeNull();
+    vi.spyOn(paper!, "getBoundingClientRect").mockReturnValue(new DOMRect(10, 20, 60, 40));
+    fireEvent.click(paper!, { clientX: 0, clientY: 0 });
+    fireEvent.click(dialog, { clientX: 10, clientY: 20 });
+    fireEvent.click(dialog, { clientX: 70, clientY: 60 });
+    expect(onOpenChange).not.toHaveBeenCalled();
 
     await user.click(screen.getByRole("button", { name: "关闭窗口" }));
     expect(onOpenChange).toHaveBeenLastCalledWith(false, "closeButton");

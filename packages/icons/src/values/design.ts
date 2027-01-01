@@ -38,6 +38,14 @@ export const ICON_AXES = Object.freeze({
   }),
 } as const);
 /**
+ * Shared rendering defaults for compiled glyphs.
+ */
+export const ICON_APPEARANCE = Object.freeze({
+  duration: 320,
+  light: [0.24, 0.76],
+  compact: 16,
+} as const);
+/**
  * Shared semantic size tokens.
  */
 export const ICON_SIZES = Object.freeze({

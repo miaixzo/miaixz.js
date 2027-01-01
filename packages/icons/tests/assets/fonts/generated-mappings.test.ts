@@ -30,6 +30,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { format, resolveConfig } from "prettier";
+import { ICON_NAMES } from "../../../src/values/icons.js";
 const repositoryRoot = resolve(process.cwd(), "../..");
 /**
  * Loads one repository tool without running its CLI.
@@ -111,6 +112,36 @@ const snapshot = async (root: string): Promise<Record<string, string>> => {
 const { generateIcons, processGeneratedIcons } = await importScript("codegen/generate-icons.mjs");
 const { packageStyles } = await importScript("hooks/package-assets.mjs");
 describe("separated generated modules", () => {
+  it("resolves multiple historical spellings without changing public identities", async () => {
+    const { resolveAliases, verifyReleaseHistory } = await importScript("source.mjs");
+    expect(() => verifyReleaseHistory(["1.0.0", "1.2.0"], ["1.1.0"], false)).toThrow("1.1.0");
+    expect(() => verifyReleaseHistory(["1.0.0"], [], true)).toThrow(/Full Git/);
+    const original = { name: "old", codepoint: 0xf0000, rtl: "none" };
+    const renamed = { ...original, name: "new" };
+    const mid = { ...original, name: "mid" };
+    expect(resolveAliases([renamed], [[original], [mid]])).toEqual({ old: "new", mid: "new" });
+    expect(resolveAliases([renamed], [[mid], [original]])).toEqual({ old: "new", mid: "new" });
+    expect(resolveAliases([original], [[original]])).toEqual({});
+    for (const current of [
+      [],
+      [{ ...original, codepoint: 0xf0001 }],
+      [{ ...original, rtl: "mirror" }],
+      [renamed, { ...original, codepoint: 0xf0001 }],
+    ]) {
+      expect(() => resolveAliases(current, [[original]])).toThrow();
+    }
+    expect(() => resolveAliases([renamed], [])).toThrow();
+  });
+  it("reconstructs every canonical codepoint and RTL flag across shard boundaries", async () => {
+    const { loadIconSource } = await importScript("source.mjs");
+    const { icons } = await loadIconSource();
+    const expected: Record<string, number[]> = {};
+    for (const { name, codepoint, rtl } of icons) {
+      expected[name] = [codepoint, Number(rtl === "mirror")];
+    }
+    expect(ICON_NAMES).toEqual(expected);
+    expect(Object.values(ICON_NAMES).every(Object.isFrozen)).toBe(true);
+  });
   it("keeps descriptive comments without generation notices or consecutive documentation blocks", async () => {
     const f = await make();
     const output = await generateIcons({ assetsRoot: f.assetsRoot });
@@ -128,7 +159,7 @@ describe("separated generated modules", () => {
       "Defines the public icon directory names and categories.",
     );
   });
-  it("preserves double-quoted name keys through formatting without changing other modules", async () => {
+  it("preserves codepoint order and sparse RTL indices through formatting", async () => {
     const f = await make([
       {
         name: "alpha",
@@ -142,14 +173,14 @@ describe("separated generated modules", () => {
         codepoint: 0xf0001,
         category: "actions",
         opticalClass: "regular",
-        rtl: "none",
+        rtl: "mirror",
       },
     ]);
     const output = await generateIcons({ assetsRoot: f.assetsRoot });
     const filepath = resolve(process.cwd(), "src/values/icons.ts");
     const config = await resolveConfig(filepath);
-    expect(output["icons.ts"]).toContain('"alpha": Object.freeze([983040, 0] as const)');
-    expect(output["icons.ts"]).toContain('"alpha-beta": Object.freeze([983041, 0] as const)');
+    expect(output["icons.ts"]).toContain('["alpha", "alpha-beta"] as const');
+    expect(output["icons.ts"]).toContain("mirrored: readonly number[] = [1]");
     expect(await format(output["icons.ts"], { ...config, filepath })).toBe(output["icons.ts"]);
     const ordinaryPath = resolve(process.cwd(), "src/runtime/font.ts");
     const ordinaryConfig = await resolveConfig(ordinaryPath);
@@ -191,9 +222,9 @@ describe("separated generated modules", () => {
     const mappingUrl =
       "data:text/javascript;base64," + Buffer.from(compiled["icons.ts"]!).toString("base64");
     const mapping = await import(mappingUrl);
-    expect(Object.keys(mapping)).toEqual(["ICON_NAMES"]);
+    expect(Object.keys(mapping).sort()).toEqual(["ICON_ALIASES", "ICON_NAMES"]);
+    expect(mapping.ICON_ALIASES).toEqual({});
     expect(mapping.ICON_NAMES).toEqual({ alpha: [0xf0000, 0] });
-    expect(output["icons.ts"]).toContain('"alpha": Object.freeze([983040, 0] as const)');
     expect(Object.isFrozen(mapping.ICON_NAMES)).toBe(true);
     expect(Object.isFrozen(mapping.ICON_NAMES.alpha)).toBe(true);
     const catalog = await import(
@@ -292,3 +323,66 @@ describe("separated generated modules", () => {
     expect(() => packageStyles(source, "@import 'old';")).toThrow("@import");
   });
 });
+
+it("grows resource pages and catalog shards independently of categories and motion", async () => {
+  const { loadIconSource, canonicalJson } = await importScript("source.mjs");
+  const { generateArtwork, pageSize } = await importScript("codegen/compile-glyphs.mjs");
+  for (const count of [pageSize, pageSize + 1, 256, 257]) {
+    const directory = await mkdtemp(resolve(tmpdir(), "miaixz-icon-scaling-"));
+    temporary.push(directory);
+    const records = Array.from({ length: count }, (_, i) => ({
+      name: "item-" + i,
+      codepoint: 0xf0000 + i,
+      category: i ? "actions" : "custom",
+      opticalClass: "regular",
+      rtl: "none",
+      action: "lift",
+      motion: { y: -1 },
+    }));
+    const design = {
+      ...fixtureDesign,
+      appearance: { duration: 300, light: [0.3, 0.7], compact: 16 },
+    };
+    const { assetsRoot, fontsRoot } = await createIconFixture({
+      directory,
+      records,
+      design,
+      categories: [
+        { id: "actions", description: "Actions" },
+        { id: "custom", description: "Fixture" },
+      ],
+    });
+    const root = resolve(directory, "runtime");
+    const source = await loadIconSource({ assetsRoot });
+    expect(source.shardPaths).toHaveLength(Math.ceil(count / 256));
+    await generateArtwork(source, { input: fontsRoot, root });
+    const before = await snapshot(root);
+    expect(Object.keys(before).filter((path) => path.startsWith("pages/"))).toHaveLength(
+      Math.ceil(count / pageSize),
+    );
+    await generateArtwork(source, { input: fontsRoot, root });
+    expect(await snapshot(root)).toEqual(before);
+    if (count !== pageSize + 1) continue;
+    const old = await snapshot(fontsRoot);
+    const modules = await generateIcons({ assetsRoot });
+    records[0]!.motion.y = -2;
+    design.appearance.light = [0.4, 0.6];
+    await writeFile(
+      resolve(assetsRoot, source.shardPaths[0]),
+      canonicalJson({ icons: records }, "shard"),
+    );
+    await writeFile(resolve(assetsRoot, "design.json"), canonicalJson(design, "design"));
+    const after = await generateIcons({ assetsRoot });
+    expect(after["icons.ts"]).toEqual(modules["icons.ts"]);
+    expect(after["design.ts"]).not.toEqual(modules["design.ts"]);
+    await generateArtwork(await loadIconSource({ assetsRoot }), { input: fontsRoot, root });
+    expect(await snapshot(fontsRoot)).toEqual(old);
+    const changed = await snapshot(root);
+    expect(changed["pages/0.js"]).not.toEqual(before["pages/0.js"]);
+    expect(changed["pages/1.js"]).toEqual(before["pages/1.js"]);
+    const path = Object.keys(old).find((key) => key.endsWith("/miaixz.item-0.glif"))!;
+    await writeFile(resolve(fontsRoot, path), old[path]!.replace('x="100"', 'x="120"'));
+    await generateArtwork(await loadIconSource({ assetsRoot }), { input: fontsRoot, root });
+    expect(await snapshot(root)).not.toEqual(changed);
+  }
+}, 60000);

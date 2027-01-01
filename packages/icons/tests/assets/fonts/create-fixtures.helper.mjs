@@ -312,10 +312,18 @@ export function refinementGeometryCases(previous) {
 
 /**
  * Writes a fresh fixture with caller-supplied identities and design.
- * @param {{directory:string,categories:any[],records:any[],design:any}} input Required isolated source inputs; no process records are created.
+ * Set includeFonts to false to write only the JSON catalog. Other tests retain six masters.
+ *
+ * @param {{directory:string,categories:any[],records:any[],design:any,includeFonts?:boolean}} input Isolated source inputs.
  * @returns {Promise<{assetsRoot:string,fontsRoot:string,writtenFiles:string[]}>} Isolated roots/files.
  */
-export async function createIconFixture({ directory, categories, records, design }) {
+export async function createIconFixture({
+  directory,
+  categories,
+  records,
+  design,
+  includeFonts = true,
+}) {
   if (
     typeof directory !== "string" ||
     !Array.isArray(categories) ||
@@ -325,7 +333,8 @@ export async function createIconFixture({ directory, categories, records, design
     throw new TypeError("directory, categories, records and design are required.");
   const assetsRoot = resolve(directory, "assets"),
     fontsRoot = resolve(assetsRoot, "fonts"),
-    writtenFiles = [];
+    writtenFiles = [],
+    directories = new Set();
   /**
    * Creates one new fixture file and records its normalized relative path.
    *
@@ -335,7 +344,11 @@ export async function createIconFixture({ directory, categories, records, design
    */
   const write = async (path, text) => {
     const file = resolve(assetsRoot, path);
-    await mkdir(dirname(file), { recursive: true });
+    const directory = dirname(file);
+    if (!directories.has(directory)) {
+      await mkdir(directory, { recursive: true });
+      directories.add(directory);
+    }
     await writeFile(file, path.startsWith("fonts/") ? withFontCopyrightHeader(text) : text, {
       flag: "wx",
     });
@@ -408,6 +421,7 @@ export async function createIconFixture({ directory, categories, records, design
   await write("design.json", canonicalJson(design, "design"));
   for (const path of shardPaths)
     await write(path, canonicalJson({ icons: shards.get(path) }, "shard"));
+  if (!includeFonts) return { assetsRoot, fontsRoot, writtenFiles };
   const masterPaths = [],
     sources = [],
     order = [".notdef", ...records.map((r) => "miaixz." + r.name)];
@@ -454,8 +468,8 @@ export async function createIconFixture({ directory, categories, records, design
         ),
       };
       await write("fonts/" + path + "/glyphs/contents.plist", plist(contents));
-      for (const name of order) {
-        const record = records.find((r) => "miaixz." + r.name === name);
+      for (const [index, name] of order.entries()) {
+        const record = index === 0 ? undefined : records[index - 1];
         const rectangle =
           '<outline><contour><point x="100" y="-60" type="line"/><point x="860" y="-60" type="line"/><point x="860" y="700" type="line"/><point x="100" y="700" type="line"/></contour></outline>';
         await write(

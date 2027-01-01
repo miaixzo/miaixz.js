@@ -22,7 +22,7 @@
  * Provides shared npm registry request utilities for release verification.
  */
 
-import { randomUUID } from "node:crypto";
+import { randomBytes } from "node:crypto";
 
 /**
  * Creates an uncached npm registry URL for one exact package version.
@@ -39,7 +39,7 @@ function createVersionUrl(registry, name, version) {
     `${encodeURIComponent(name)}/${encodeURIComponent(version)}`,
     registryUrl,
   );
-  versionUrl.searchParams.set("cacheBust", `${Date.now()}-${randomUUID()}`);
+  versionUrl.searchParams.set("cacheBust", `${Date.now()}-${randomBytes(8).toString("hex")}`);
   return versionUrl;
 }
 

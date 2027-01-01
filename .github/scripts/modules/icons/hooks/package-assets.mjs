@@ -21,6 +21,7 @@
 /**
  * Owns only icon-package cleanup and deterministic design-derived resources.
  */
+import { generateArtwork } from "../codegen/compile-glyphs.mjs";
 import { readFile, readdir, writeFile, rm } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -80,6 +81,7 @@ export async function packageAssets(mode) {
   const fonts = (await readdir(resolve(packageRoot, "dist/assets/fonts"))).sort();
   if (JSON.stringify(fonts) !== JSON.stringify([source.design.font.outputFile]))
     throw new Error("Compiled font resource set mismatch.");
+  await generateArtwork(source);
   const styles = await readFile(resolve(packageRoot, "src/styles/index.css"), "utf8");
   await writeFile(resolve(packageRoot, "dist/styles.css"), packageStyles(source, styles));
 }

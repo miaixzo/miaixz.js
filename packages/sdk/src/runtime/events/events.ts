@@ -23,6 +23,7 @@
  */
 
 import { VERSION } from "../../version.js";
+import { createObjectId, isObjectId } from "../object-id.js";
 
 import { MiaixzSdkError } from "../../errors/errors.js";
 import { isMiaixzAppearanceSettings } from "../../display/validation.js";
@@ -43,8 +44,6 @@ import type {
 } from "./event-types.js";
 
 const miaixzEventChannelPattern = /^miaixz:[a-z][a-z0-9-]{1,63}:events$/;
-const miaixzUuidPattern =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const miaixzEventEnvelopeKeys = new Set(["version", "eventId", "sourceId", "type", "payload"]);
 const miaixzSdkConfigKeys = new Set([
   "apiBaseUrl",
@@ -248,16 +247,17 @@ function createMiaixzEventError(
 }
 
 /**
- * Creates a secure UUID for event sources and messages.
+ * Creates an ObjectId for event sources and messages.
  *
- * @returns A cryptographically secure UUID.
- * @throws MiaixzSdkError When the runtime cannot generate secure UUIDs.
+ * @returns A canonical ObjectId.
+ * @throws MiaixzSdkError When the runtime cannot generate ObjectIds.
  */
 function createMiaixzEventId(): string {
-  if (typeof globalThis.crypto?.randomUUID !== "function") {
+  const id = createObjectId();
+  if (id === undefined) {
     throw createMiaixzEventError("EVENT_CRYPTO_UNAVAILABLE");
   }
-  return globalThis.crypto.randomUUID();
+  return id;
 }
 
 /**
@@ -271,10 +271,8 @@ function isMiaixzEventEnvelope(value: unknown): value is MiaixzEventEnvelope {
     isPlainEventObject(value) &&
     hasExactEventKeys(value, miaixzEventEnvelopeKeys) &&
     value.version === VERSION &&
-    typeof value.eventId === "string" &&
-    miaixzUuidPattern.test(value.eventId) &&
-    typeof value.sourceId === "string" &&
-    miaixzUuidPattern.test(value.sourceId) &&
+    isObjectId(value.eventId) &&
+    isObjectId(value.sourceId) &&
     typeof value.type === "string" &&
     value.type.length > 0
   );
@@ -332,7 +330,7 @@ export class MiaixzEventBus<Events extends object = MiaixzSdkEventMap> {
    * Creates a local-first event bus and an optional validated BroadcastChannel.
    *
    * @param options - Channel factory and application-defined runtime validators.
-   * @throws MiaixzSdkError When an explicit channel name or secure UUID capability is invalid.
+   * @throws MiaixzSdkError When an explicit channel name or ObjectId generation capability is invalid.
    */
   constructor(options: MiaixzEventBusOptions = {}) {
     this.#validators = Object.freeze({
@@ -421,7 +419,7 @@ export class MiaixzEventBus<Events extends object = MiaixzSdkEventMap> {
    * @param type - Event name to publish.
    * @param payload - Typed event payload.
    * @param options - Optional cross-tab publication behavior.
-   * @throws MiaixzSdkError When the bus is closed, a required validator is missing, cloning fails, or secure UUIDs are unavailable.
+   * @throws MiaixzSdkError When the bus is closed, a required validator is missing, cloning fails, or ObjectIds are unavailable.
    */
   emit<Name extends MiaixzEventName<Events>>(
     type: Name,

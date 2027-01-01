@@ -26,7 +26,7 @@ import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { createRequire } from "node:module";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { chromium, firefox, webkit } from "@playwright/test";
 const repositoryRoot = resolve(process.cwd(), "../..");
 const refinementBrowsers = { chromium, firefox, webkit } as const;
@@ -97,19 +97,19 @@ const semanticDomains: Record<string, readonly string[]> = {
     "chevron-up",
   ],
   TC02: [
-    "arrow-down-from-line",
+    "arrow-down-from-bar",
     "arrow-down-to-dot",
     "arrow-down-to-line",
     "arrow-down-up",
-    "arrow-left-from-line",
+    "arrow-left-from-bar",
     "arrow-left-right",
     "arrow-left-to-line",
-    "arrow-right-from-line",
+    "arrow-right-from-bar",
     "arrow-right-left",
     "arrow-right-to-line",
     "arrow-up-down",
     "arrow-up-from-dot",
-    "arrow-up-from-line",
+    "arrow-up-from-bar",
     "arrow-up-to-line",
     "arrows-up-from-line",
   ],
@@ -136,10 +136,10 @@ const semanticDomains: Record<string, readonly string[]> = {
     "circle-alert",
     "circle-arrow-down",
     "circle-arrow-left",
-    "circle-arrow-out-down-left",
-    "circle-arrow-out-down-right",
-    "circle-arrow-out-up-left",
-    "circle-arrow-out-up-right",
+    "circle-arrow-out-sw",
+    "circle-arrow-out-se",
+    "circle-arrow-out-nw",
+    "circle-arrow-out-ne",
     "circle-arrow-right",
     "circle-arrow-up",
     "circle-check",
@@ -156,7 +156,7 @@ const semanticDomains: Record<string, readonly string[]> = {
     "circle-ellipsis",
     "circle-equal",
     "circle-euro",
-    "circle-fading-arrow-up",
+    "circle-fade-arrow-up",
     "circle-fading-plus",
     "circle-gauge",
     "circle-minus",
@@ -168,7 +168,7 @@ const semanticDomains: Record<string, readonly string[]> = {
     "circle-pile",
     "circle-play",
     "circle-plus",
-    "circle-pound-sterling",
+    "circle-gbp",
     "circle-power",
     "circle-slash",
     "circle-slashed",
@@ -190,23 +190,23 @@ const semanticDomains: Record<string, readonly string[]> = {
     "square",
     "square-activity",
     "square-arrow-down",
-    "square-arrow-down-left",
-    "square-arrow-down-right",
+    "square-arrow-sw",
+    "square-arrow-se",
     "square-arrow-left",
-    "square-arrow-out-down-left",
-    "square-arrow-out-down-right",
-    "square-arrow-out-up-left",
-    "square-arrow-out-up-right",
+    "square-arrow-out-sw",
+    "square-arrow-out-se",
+    "square-arrow-out-nw",
+    "square-arrow-out-ne",
     "square-arrow-right",
-    "square-arrow-right-enter",
-    "square-arrow-right-exit",
+    "square-enter-right",
+    "square-exit-right",
     "square-arrow-up",
-    "square-arrow-up-left",
-    "square-arrow-up-right",
+    "square-arrow-nw",
+    "square-arrow-ne",
     "square-asterisk",
-    "square-bottom-dashed-scissors",
-    "square-centerline-dashed-horizontal",
-    "square-centerline-dashed-vertical",
+    "square-cut-dash-base",
+    "square-mid-dash-h",
+    "square-mid-dash-v",
     "square-chart-gantt",
     "square-check",
     "square-check-big",
@@ -216,12 +216,12 @@ const semanticDomains: Record<string, readonly string[]> = {
     "square-chevron-up",
     "square-code",
     "square-dashed",
-    "square-dashed-bottom",
-    "square-dashed-bottom-code",
-    "square-dashed-kanban",
-    "square-dashed-mouse-pointer",
-    "square-dashed-text",
-    "square-dashed-top-solid",
+    "square-dash-bottom",
+    "square-dash-code-b",
+    "square-dash-kanban",
+    "square-dash-cursor",
+    "square-dash-text",
+    "square-dash-top-full",
     "square-dimensions",
     "square-divide",
     "square-dot",
@@ -248,8 +248,8 @@ const semanticDomains: Record<string, readonly string[]> = {
     "square-scissors",
     "square-sigma",
     "square-slash",
-    "square-split-horizontal",
-    "square-split-vertical",
+    "square-split-h",
+    "square-split-v",
     "square-square",
     "square-stack",
     "square-star",
@@ -269,14 +269,14 @@ const semanticDomains: Record<string, readonly string[]> = {
     "badge-x",
     "battery-plus",
     "calendar-check",
-    "calendar-check-outside",
+    "calendar-check-out",
     "calendar-minus",
-    "calendar-minus-outside",
+    "calendar-minus-out",
     "calendar-off",
     "calendar-plus",
-    "calendar-plus-outside",
+    "calendar-plus-out",
     "calendar-x",
-    "calendar-x-outside",
+    "calendar-x-out",
     "circle-alert",
     "circle-check",
     "circle-check-big",
@@ -307,16 +307,16 @@ const semanticDomains: Record<string, readonly string[]> = {
     "folder-minus",
     "folder-plus",
     "folder-x",
-    "message-circle-check",
-    "message-circle-help",
-    "message-circle-off",
-    "message-circle-plus",
-    "message-circle-x",
-    "message-square-check",
-    "message-square-lock",
-    "message-square-off",
-    "message-square-plus",
-    "message-square-x",
+    "msg-circle-check",
+    "msg-circle-help",
+    "msg-circle-off",
+    "msg-circle-plus",
+    "msg-circle-x",
+    "msg-square-check",
+    "msg-square-lock",
+    "msg-square-off",
+    "msg-square-plus",
+    "msg-square-x",
     "octagon-alert",
     "octagon-minus",
     "octagon-x",
@@ -361,7 +361,7 @@ const semanticDomains: Record<string, readonly string[]> = {
     "file-braces",
     "file-braces-corner",
     "file-chart-column",
-    "file-chart-column-increasing",
+    "file-chart-col-rise",
     "file-chart-line",
     "file-chart-pie",
     "file-check",
@@ -373,7 +373,7 @@ const semanticDomains: Record<string, readonly string[]> = {
     "file-diff",
     "file-digit",
     "file-down",
-    "file-exclamation-point",
+    "file-exclamation",
     "file-headphone",
     "file-heart",
     "file-help",
@@ -434,7 +434,7 @@ const semanticDomains: Record<string, readonly string[]> = {
     "folder-plus",
     "folder-root",
     "folder-search",
-    "folder-search-outside",
+    "folder-search-out",
     "folder-symlink",
     "folder-sync",
     "folder-tree",
@@ -454,35 +454,35 @@ const semanticDomains: Record<string, readonly string[]> = {
     "mail-search",
     "mail-warning",
     "mail-x",
-    "message-circle",
-    "message-circle-check",
-    "message-circle-code",
-    "message-circle-dashed",
-    "message-circle-heart",
-    "message-circle-help",
-    "message-circle-more",
-    "message-circle-off",
-    "message-circle-plus",
-    "message-circle-reply",
-    "message-circle-warning",
-    "message-circle-x",
-    "message-square",
-    "message-square-check",
-    "message-square-code",
-    "message-square-dashed",
-    "message-square-diff",
-    "message-square-dot",
-    "message-square-heart",
-    "message-square-lock",
-    "message-square-more",
-    "message-square-off",
-    "message-square-plus",
-    "message-square-quote",
-    "message-square-reply",
-    "message-square-share",
-    "message-square-text",
-    "message-square-warning",
-    "message-square-x",
+    "msg-circle",
+    "msg-circle-check",
+    "msg-circle-code",
+    "msg-circle-dashed",
+    "msg-circle-heart",
+    "msg-circle-help",
+    "msg-circle-more",
+    "msg-circle-off",
+    "msg-circle-plus",
+    "msg-circle-reply",
+    "msg-circle-warning",
+    "msg-circle-x",
+    "msg-square",
+    "msg-square-check",
+    "msg-square-code",
+    "msg-square-dashed",
+    "msg-square-diff",
+    "msg-square-dot",
+    "msg-square-heart",
+    "msg-square-lock",
+    "msg-square-more",
+    "msg-square-off",
+    "msg-square-plus",
+    "msg-square-quote",
+    "msg-square-reply",
+    "msg-square-share",
+    "msg-square-text",
+    "msg-square-warning",
+    "msg-square-x",
     "messages-square",
     "mic",
     "mic-audio-lines",
@@ -530,7 +530,7 @@ const semanticDomains: Record<string, readonly string[]> = {
     "calendar-arrow-down",
     "calendar-arrow-up",
     "calendar-check",
-    "calendar-check-outside",
+    "calendar-check-out",
     "calendar-clock",
     "calendar-cog",
     "calendar-date-one",
@@ -538,15 +538,15 @@ const semanticDomains: Record<string, readonly string[]> = {
     "calendar-fold",
     "calendar-heart",
     "calendar-minus",
-    "calendar-minus-outside",
+    "calendar-minus-out",
     "calendar-off",
     "calendar-plus",
-    "calendar-plus-outside",
+    "calendar-plus-out",
     "calendar-range",
     "calendar-search",
     "calendar-sync",
     "calendar-x",
-    "calendar-x-outside",
+    "calendar-x-out",
     "clock",
     "clock-alert",
     "clock-arrow-down",
@@ -569,28 +569,28 @@ const semanticDomains: Record<string, readonly string[]> = {
     "clock-plus",
   ],
   TC09: [
-    "align-center-horizontal",
-    "align-center-vertical",
-    "align-end-horizontal",
-    "align-end-vertical",
-    "align-horizontal-distribute-center",
-    "align-horizontal-distribute-end",
-    "align-horizontal-distribute-start",
-    "align-horizontal-justify-center",
-    "align-horizontal-justify-end",
-    "align-horizontal-justify-start",
-    "align-horizontal-space-around",
-    "align-horizontal-space-between",
-    "align-start-horizontal",
-    "align-start-vertical",
-    "align-vertical-distribute-center",
-    "align-vertical-distribute-end",
-    "align-vertical-distribute-start",
-    "align-vertical-justify-center",
-    "align-vertical-justify-end",
-    "align-vertical-justify-start",
-    "align-vertical-space-around",
-    "align-vertical-space-between",
+    "align-h-center",
+    "align-v-center",
+    "align-h-end",
+    "align-v-end",
+    "align-h-dist-center",
+    "align-h-dist-end",
+    "align-h-dist-start",
+    "align-h-just-center",
+    "align-h-just-end",
+    "align-h-just-start",
+    "align-h-around",
+    "align-h-between",
+    "align-h-start",
+    "align-v-start",
+    "align-v-dist-center",
+    "align-v-dist-end",
+    "align-v-dist-start",
+    "align-v-just-center",
+    "align-v-just-end",
+    "align-v-just-start",
+    "align-v-around",
+    "align-v-between",
     "columns",
     "columns-4",
     "columns-settings",
@@ -610,8 +610,8 @@ const semanticDomains: Record<string, readonly string[]> = {
     "list",
     "list-check",
     "list-checks",
-    "list-chevrons-down-up",
-    "list-chevrons-up-down",
+    "list-chevs-down-up",
+    "list-chevs-up-down",
     "list-clock",
     "list-collapse",
     "list-end",
@@ -639,13 +639,13 @@ const semanticDomains: Record<string, readonly string[]> = {
     "panel-left-close",
     "panel-left-dashed",
     "panel-left-open",
-    "panel-left-right-dashed",
+    "panel-lr-dashed",
     "panel-right",
     "panel-right-close",
     "panel-right-dashed",
     "panel-right-open",
     "panel-top",
-    "panel-top-bottom-dashed",
+    "panel-tb-dashed",
     "panel-top-close",
     "panel-top-dashed",
     "panel-top-open",
@@ -668,22 +668,22 @@ const semanticDomains: Record<string, readonly string[]> = {
     "chart-candlestick",
     "chart-column",
     "chart-column-big",
-    "chart-column-decreasing",
-    "chart-column-increasing",
+    "chart-column-fall",
+    "chart-column-rise",
     "chart-column-stacked",
     "chart-gantt",
     "chart-line",
     "chart-network",
-    "chart-no-axes-column",
-    "chart-no-axes-column-decreasing",
-    "chart-no-axes-column-increasing",
-    "chart-no-axes-combined",
-    "chart-no-axes-gantt",
+    "chart-bare-col",
+    "chart-bare-col-fall",
+    "chart-bare-col-rise",
+    "chart-bare-combined",
+    "chart-bare-gantt",
     "chart-pie",
     "chart-scatter",
     "chart-spline",
     "file-chart-column",
-    "file-chart-column-increasing",
+    "file-chart-col-rise",
     "file-chart-line",
     "file-chart-pie",
     "square-chart-gantt",
@@ -738,20 +738,20 @@ const semanticDomains: Record<string, readonly string[]> = {
     "git-branch",
     "git-branch-minus",
     "git-branch-plus",
-    "git-commit-horizontal",
-    "git-commit-vertical",
+    "git-commit-h",
+    "git-commit-v",
     "git-compare",
     "git-compare-arrows",
     "git-fork",
     "git-graph",
     "git-merge",
     "git-merge-conflict",
-    "git-pull-request",
-    "git-pull-request-arrow",
-    "git-pull-request-closed",
-    "git-pull-request-create",
-    "git-pull-request-create-arrow",
-    "git-pull-request-draft",
+    "git-pr",
+    "git-pr-arrow",
+    "git-pr-closed",
+    "git-pr-create",
+    "git-pr-create-arrow",
+    "git-pr-draft",
     "link",
     "link-horizontal",
     "link-horizontal-off",
@@ -771,7 +771,7 @@ const semanticDomains: Record<string, readonly string[]> = {
     "rotate-ccw-key",
     "rotate-ccw-square",
     "rotate-cw",
-    "rotate-cw-fading-clock",
+    "rotate-cw-fade-clock",
     "rotate-cw-square",
     "undo-back",
     "undo-circular",
@@ -889,7 +889,7 @@ function projectedExtent(contour: number[][], axis: readonly number[]): number[]
  */
 function endpointFeatures(name: string, contours: number[][][]): string[] {
   const suffix = name.replace(/^arrows?-/u, "");
-  const marker = /^(up|down|left|right)-(from|to)-(line|dot)$/u.exec(suffix);
+  const marker = /^(up|down|left|right)-(from|to)-(line|bar|dot)$/u.exec(suffix);
   if (!marker) return directionalFeatures("arrow-" + suffix, contours);
   const key = marker[1]!,
     axis = directions[key]!,
@@ -2679,7 +2679,7 @@ function foregroundComponents(
  */
 function communicationFeatures(name: string, contours: number[][][]): string[] {
   const geometry = contours.map(carrierGeometry);
-  if (name === "message-circle-dashed" || name === "message-square-dashed") {
+  if (name === "msg-circle-dashed" || name === "msg-square-dashed") {
     if (!contours.length) return ["interrupted bubble border and tail"];
     const body = carrierGeometry(contours.flat());
     const tailArms = symbolRods(contours)
@@ -2711,7 +2711,7 @@ function communicationFeatures(name: string, contours: number[][][]): string[] {
       coverage.filter(Boolean).length >= 90 &&
       [0, 90, 180, 270].every((start) => coverage.slice(start, start + 90).some(Boolean)) &&
       coverage.some((present) => !present);
-    const border = name === "message-circle-dashed" ? circular : squareFrame(contours, false);
+    const border = name === "msg-circle-dashed" ? circular : squareFrame(contours, false);
     return interrupted && tail && border ? [] : ["interrupted bubble border and tail"];
   }
   if (/^mail(?:-|$)/u.test(name)) {
@@ -2746,10 +2746,10 @@ function communicationFeatures(name: string, contours: number[][][]): string[] {
     );
     return seal ? [] : ["envelope and folded seal"];
   }
-  if (/^messages?-square(?:-|$)/u.test(name) || /^message-circle(?:-|$)/u.test(name)) {
+  if (/^(?:msg|messages)-square(?:-|$)/u.test(name) || /^msg-circle(?:-|$)/u.test(name)) {
     const exteriors = bubbleExteriors(contours);
     const valid = exteriors.filter((contour) =>
-      name.startsWith("message-circle")
+      name.startsWith("msg-circle")
         ? circularArcCoverage([contour]).filter(Boolean).length >= 270
         : carrierGeometry(contour).horizontal.length >= 2 &&
           carrierGeometry(contour).vertical.length >= 2,
@@ -2767,7 +2767,7 @@ function communicationFeatures(name: string, contours: number[][][]): string[] {
       : [
           name === "messages-square"
             ? "two tailed square bubbles"
-            : name.startsWith("message-circle")
+            : name.startsWith("msg-circle")
               ? "circular bubble and tail"
               : "square bubble and tail",
         ];
@@ -3917,12 +3917,16 @@ function chartFeatures(name: string, contours: number[][][]): string[] {
         b.b[1]! - b.a[1]! >= 400,
     ),
   );
-  if (bare.includes("no-axes") && axes) failures.push("chart has no coordinate axes");
-  const increasing = bare.includes("increasing"),
-    decreasing = bare.includes("decreasing"),
+  if (bare.includes("-bare-") && axes) failures.push("chart has no coordinate axes");
+  const increasing = /(?:^|-)(increasing|rise)(?:-|$)/u.test(bare),
+    decreasing = /(?:^|-)(decreasing|fall)(?:-|$)/u.test(bare),
     stacked = bare.includes("stacked");
-  if (bare.includes("column") || bare.includes("bar") || bare.includes("combined")) {
-    const columns = !bare.includes("bar");
+  if (
+    /(?:^|-)(column|col)(?:-|$)/u.test(bare) ||
+    bare.split("-").includes("bar") ||
+    bare.includes("combined")
+  ) {
+    const columns = !bare.split("-").includes("bar");
     const selected = boxes.filter((box) => (columns ? box.width <= 180 : box.height <= 180));
     const groups: ReturnType<typeof carrierGeometry>[][] = [];
     for (const box of selected) {
@@ -4372,6 +4376,17 @@ function gridLayoutFeatures(name: string, contours: number[][][]): string[] {
 }
 
 /**
+ * Expands both edges of paired dividers before measuring panel geometry.
+ * @param name - Canonical panel identity.
+ * @returns Edges where the panel needs a divider.
+ */
+function panelSides(name: string): string[] {
+  if (name === "panel-lr-dashed") return ["left", "right"];
+  if (name === "panel-tb-dashed") return ["top", "bottom"];
+  return name.split("-").filter((token) => ["left", "right", "top", "bottom"].includes(token));
+}
+
+/**
  * Checks TC09 panel sides, genuine dashed separators and open/close arrow directions.
  * Opening moves away from the named panel; closing points toward that panel.
  * @param name - Exact panel identity from the closed TC09 table.
@@ -4390,8 +4405,8 @@ function panelFeatures(name: string, contours: number[][][]): string[] {
     )
     .sort((a, b) => b.width * b.height - a.width * a.height)[0];
   if (!frame) return ["panel outer frame"];
-  const tokens = name.replace(/^layout-/u, "").split("-"),
-    sides = tokens.filter((token) => ["left", "right", "top", "bottom"].includes(token));
+  const tokens = name.split("-"),
+    sides = panelSides(name);
   if (!sides.length) throw new Error("Unsupported closed panel identity: " + name);
   const rods = symbolRods(contours),
     failures: string[] = [];
@@ -4740,7 +4755,7 @@ function tableMutationFeatures(
  * @returns Explicit baseline, anchor, count or spacing failures.
  */
 function alignmentFeatures(name: string, contours: number[][][]): string[] {
-  const horizontal = name.includes("horizontal"),
+  const horizontal = name.startsWith("align-h-"),
     tokens = name.split("-"),
     anchor = tokens.find((token) => ["start", "end", "center"].includes(token)) ?? "center";
   const objects = chartRectangles(contours).filter(
@@ -4772,10 +4787,13 @@ function alignmentFeatures(name: string, contours: number[][][]): string[] {
             : box.cy,
     )
     .sort((a, b) => (horizontal ? a - b : b - a));
-  if (objects.length < (tokens.includes("distribute") || tokens.includes("space") ? 3 : 2))
+  if (
+    objects.length <
+    (tokens.includes("dist") || tokens.includes("around") || tokens.includes("between") ? 3 : 2)
+  )
     return ["alignment object count"];
   if (
-    (tokens.includes("distribute") || tokens.includes("space")) &&
+    (tokens.includes("dist") || tokens.includes("around") || tokens.includes("between")) &&
     objects.some(
       (box) =>
         Math.abs((horizontal ? box.cy : box.cx) - (horizontal ? objects[0]!.cy : objects[0]!.cx)) >
@@ -4783,7 +4801,7 @@ function alignmentFeatures(name: string, contours: number[][][]): string[] {
     )
   )
     return ["objects on the same named axis"];
-  if (tokens.includes("distribute")) {
+  if (tokens.includes("dist")) {
     const step = Math.abs(positions[1]! - positions[0]!);
     return step > designRules.grid.lengthTolerance &&
       positions
@@ -4796,7 +4814,7 @@ function alignmentFeatures(name: string, contours: number[][][]): string[] {
       ? []
       : ["equal named-axis anchor spacing"];
   }
-  if (tokens.includes("space")) {
+  if (tokens.includes("around") || tokens.includes("between")) {
     const boundaries = layoutPositions(guides.map((rod) => (horizontal ? rod.a[0]! : rod.a[1]!)));
     if (boundaries.length !== 2) return ["two spacing end guides"];
     const sorted = [...objects].sort((a, b) => (horizontal ? a.x0 - b.x0 : a.y0 - b.y0));
@@ -5364,7 +5382,7 @@ function gitFeatures(name: string, contours: number[][][]): string[] {
     failures: string[] = [];
   if (!nodes.length) return ["open Git node holes"];
   if (/^git-commit-/u.test(name)) {
-    const horizontal = name.endsWith("horizontal");
+    const horizontal = name.endsWith("-h");
     const commit = nodes.some(
       (node) =>
         rods.some((rod) => {
@@ -5436,7 +5454,7 @@ function gitFeatures(name: string, contours: number[][][]): string[] {
     )
       failures.push("connected three-node Git fork/merge");
   }
-  if (/^git-(?:compare|pull-request)(?:-|$)/u.test(name)) {
+  if (/^git-(?:compare|pr)(?:-|$)/u.test(name)) {
     const vertical = rods.filter(
       (rod) =>
         Math.abs(rod.b[0]! - rod.a[0]!) <= designRules.grid.lengthTolerance &&
@@ -5451,7 +5469,7 @@ function gitFeatures(name: string, contours: number[][][]): string[] {
   }
   const heads = strokeArrowheads(contours);
   if (
-    name.includes("pull-request") &&
+    name.startsWith("git-pr") &&
     !heads.some((head) => {
       const routes = rods.filter(
         (rod) =>
@@ -5616,7 +5634,7 @@ function semanticFeatures(name: string, contours: number[][][]): string[] {
     failures.push(...clockFeatures(name, contours));
   if (
     semanticDomains.TC06!.includes(name) ||
-    (semanticDomains.TC04!.includes(name) && /^(?:message|phone)/u.test(name))
+    (semanticDomains.TC04!.includes(name) && /^(?:msg|messages|phone)/u.test(name))
   )
     failures.push(...communicationFeatures(name, contours));
   if (semanticDomains.TC06!.includes(name))
@@ -6500,8 +6518,8 @@ function fixtureStateCarrier(name: string): number[][][] {
       body.map(([x, y]) => [480 + (x! - 480) * 0.78, 320 + (y! - 320) * 0.78]).reverse(),
     ];
   }
-  if (name.startsWith("message")) {
-    const body = name.startsWith("message-circle")
+  if (/^(?:msg|messages)-/u.test(name)) {
+    const body = name.startsWith("msg-circle")
       ? fixtureCircle(480, 320, 350).flatMap((point, step) =>
           step === 450 ? [[200, -90]] : step > 440 && step < 480 ? [] : [point],
         )
@@ -6667,18 +6685,15 @@ describe("refinement contract fixtures", () => {
           ).not.toEqual([]);
       }
     }
-    const bubble = fixtureStateCarrier("message-square-more");
+    const bubble = fixtureStateCarrier("msg-square-more");
     for (const dots of [more.slice(0, 2), [...more, fixtureCircle(480, 450, 35)]])
-      expect(semanticFeatures("message-square-more", [...bubble, ...dots])).not.toEqual([]);
+      expect(semanticFeatures("msg-square-more", [...bubble, ...dots])).not.toEqual([]);
     expect(
-      semanticFeatures("message-square-text", [
-        ...fixtureStateCarrier("message-square-text"),
-        text[0]!,
-      ]),
+      semanticFeatures("msg-square-text", [...fixtureStateCarrier("msg-square-text"), text[0]!]),
     ).not.toEqual([]);
     expect(
-      semanticFeatures("message-square-heart", [
-        ...fixtureStateCarrier("message-square-heart"),
+      semanticFeatures("msg-square-heart", [
+        ...fixtureStateCarrier("msg-square-heart"),
         fixtureCircle(480, 320, 120),
       ]),
     ).not.toEqual([]);
@@ -7351,8 +7366,8 @@ describe("refinement contract fixtures", () => {
     for (const name of semanticDomains.TC13!.filter((identity) => identity.startsWith("git-"))) {
       const commit = name.includes("commit"),
         comparison = name.includes("compare"),
-        pull = name.includes("pull-request");
-      const horizontal = name.endsWith("horizontal");
+        pull = name.startsWith("git-pr");
+      const horizontal = name.endsWith("-h");
       const carriers = commit
         ? nodes([[480, 320]])
         : comparison
@@ -7764,11 +7779,11 @@ describe("refinement contract fixtures", () => {
       objects: number[][][];
       guides: number[][][];
     } {
-      const horizontal = name.includes("horizontal"),
+      const horizontal = name.startsWith("align-h-"),
         tokens = name.split("-"),
         anchor = tokens.find((token) => ["start", "end", "center"].includes(token)) ?? "center",
         lengths = [100, 220, 160];
-      if (tokens.includes("distribute"))
+      if (tokens.includes("dist"))
         return {
           objects: lengths.map((length, index) => {
             const position = (horizontal ? [210, 460, 710] : [600, 350, 100])[index]!;
@@ -7789,7 +7804,7 @@ describe("refinement contract fixtures", () => {
           }),
           guides: [],
         };
-      if (tokens.includes("space")) {
+      if (tokens.includes("around") || tokens.includes("between")) {
         const lower = horizontal ? 100 : -60,
           upper = horizontal ? 860 : 700,
           gap =
@@ -7872,7 +7887,10 @@ describe("refinement contract fixtures", () => {
       expect(alignmentFeatures(name, complete), name).toEqual([]);
       expect(
         alignmentFeatures(name, [
-          ...objects.slice(0, name.includes("distribute") || name.includes("space") ? 2 : 1),
+          ...objects.slice(
+            0,
+            name.includes("-dist-") || /-(?:around|between)$/u.test(name) ? 2 : 1,
+          ),
           ...guides,
         ]),
         name,
@@ -7883,7 +7901,7 @@ describe("refinement contract fixtures", () => {
       expect(alignmentFeatures(name, wrongAxis), name + " wrong axis").not.toEqual([]);
       const moved = objects.map((part, index) =>
         part.map(([x, y]) =>
-          name.includes("horizontal")
+          name.startsWith("align-h-")
             ? [x! + (index === 1 ? 35 : 0), y!]
             : [x!, y! + (index === 1 ? 35 : 0)],
         ),
@@ -7894,10 +7912,10 @@ describe("refinement contract fixtures", () => {
       ).not.toEqual([]);
       if (guides.length)
         expect(alignmentFeatures(name, objects), name + " missing reference").not.toEqual([]);
-      if (name.includes("distribute")) {
+      if (name.includes("-dist-")) {
         const crossAxis = objects.map((part, index) =>
           part.map(([x, y]) =>
-            name.includes("horizontal") ? [x!, y! + index * 40] : [x! + index * 40, y!],
+            name.startsWith("align-h-") ? [x!, y! + index * 40] : [x! + index * 40, y!],
           ),
         );
         expect(alignmentFeatures(name, crossAxis), name).toContain(
@@ -7911,7 +7929,7 @@ describe("refinement contract fixtures", () => {
           "equal named-axis anchor spacing",
         );
       }
-      if (name.includes("space")) {
+      if (/-(?:around|between)$/u.test(name)) {
         const otherSpace = name.replace(
           /(?:around|between)$/u,
           name.endsWith("around") ? "between" : "around",
@@ -8239,9 +8257,7 @@ describe("refinement contract fixtures", () => {
     for (const name of semanticDomains.TC09!.filter((identity) =>
       /^(?:panel-|layout-panel-)/u.test(identity),
     )) {
-      const sides = name
-          .split("-")
-          .filter((token) => ["left", "right", "top", "bottom"].includes(token)),
+      const sides = panelSides(name),
         dashed = name.includes("dashed"),
         mark = /-(?:open|close)$/u.test(name) ? directionsBySide[sides[0]!]! : null;
       const key = mark && name.endsWith("open") ? opposite[mark]! : mark;
@@ -8726,12 +8742,16 @@ describe("refinement contract fixtures", () => {
     const errors: { name: string; failures: string[] }[] = [];
     for (const name of semanticDomains.TC10!) {
       let shape: number[][][];
-      if (name.includes("column") || name.includes("bar")) {
-        const column = name.includes("column"),
+      if (/(?:^|-)(column|col)(?:-|$)/u.test(name) || name.split("-").includes("bar")) {
+        const column = /(?:^|-)(column|col)(?:-|$)/u.test(name),
           objects = column ? columns : bars;
         shape = objects.map((part) =>
           part.map(([x, y]) =>
-            name.includes("decreasing") ? (column ? [960 - x!, y!] : [x!, 720 - y!]) : [x!, y!],
+            /(?:^|-)(decreasing|fall)(?:-|$)/u.test(name)
+              ? column
+                ? [960 - x!, y!]
+                : [x!, 720 - y!]
+              : [x!, y!],
           ),
         );
         if (name.includes("stacked"))
@@ -8769,19 +8789,19 @@ describe("refinement contract fixtures", () => {
       const failures = semanticFeatures(name, shape);
       if (failures.length) errors.push({ name, failures });
       expect(chartFeatures(name, []), name).not.toEqual([]);
-      if (name.includes("no-axes"))
+      if (name.includes("-bare-"))
         expect(chartFeatures(name, [...shape, ...axes]), name).toContain(
           "chart has no coordinate axes",
         );
     }
     expect(errors).toEqual([]);
     for (const name of [
-      "chart-column-increasing",
+      "chart-column-rise",
       "chart-bar-increasing",
-      "chart-column-decreasing",
+      "chart-column-fall",
       "chart-bar-decreasing",
     ]) {
-      const column = name.includes("column"),
+      const column = /(?:^|-)(column|col)(?:-|$)/u.test(name),
         correct = column ? columns : bars;
       const equal = Array.from({ length: 3 }, (_, index) =>
         column
@@ -8792,7 +8812,7 @@ describe("refinement contract fixtures", () => {
       const reversed = correct.map((part) =>
         part.map(([x, y]) => (column ? [960 - x!, y!] : [x!, 720 - y!])),
       );
-      const wrongTrend = name.includes("increasing") ? reversed : correct;
+      const wrongTrend = /(?:^|-)(increasing|rise)(?:-|$)/u.test(name) ? reversed : correct;
       expect(chartFeatures(name, wrongTrend), name).toContain("strict chart reading-order trend");
       expect(chartFeatures(name, correct.slice(0, 2)), name).toContain(
         column ? "at least three chart columns" : "at least three chart bars",
@@ -8835,20 +8855,20 @@ describe("refinement contract fixtures", () => {
     expect(chartFeatures("chart-network", network.slice(0, 3))).toContain(
       "chart nodes and connecting edges",
     );
-    expect(chartFeatures("chart-no-axes-combined", columns)).toContain("connected chart polyline");
-    expect(chartFeatures("chart-no-axes-combined", line)).toContain("at least three chart columns");
+    expect(chartFeatures("chart-bare-combined", columns)).toContain("connected chart polyline");
+    expect(chartFeatures("chart-bare-combined", line)).toContain("at least three chart columns");
     for (const [name, wrong] of [
       ["chart-column", bars],
       ["chart-column-big", bars],
       ["chart-bar", columns],
       ["chart-bar-big", columns],
-      ["chart-no-axes-column", bars],
+      ["chart-bare-col", bars],
       ["chart-pie", columns],
       ["chart-scatter", line],
       ["chart-candlestick", columns],
       ["chart-network", scatter],
       ["chart-gantt", line],
-      ["chart-no-axes-gantt", columns],
+      ["chart-bare-gantt", columns],
       ["chart-spline", area],
       ["chart-line", spline],
       ["chart-area", spline],
@@ -9009,9 +9029,9 @@ describe("refinement contract fixtures", () => {
     ];
     for (const name of semanticDomains.TC06!) {
       const shape =
-        name === "message-circle-dashed"
+        name === "msg-circle-dashed"
           ? dashedCircle
-          : name === "message-square-dashed"
+          : name === "msg-square-dashed"
             ? dashedSquare
             : name === "microwave"
               ? microwave
@@ -9023,7 +9043,7 @@ describe("refinement contract fixtures", () => {
                     ? envelope
                     : name === "messages-square"
                       ? bubbles
-                      : name.startsWith("message-circle")
+                      : name.startsWith("msg-circle")
                         ? [circleBubble]
                         : [squareBubble];
       expect(communicationFeatures(name, shape), name).toEqual([]);
@@ -9033,16 +9053,16 @@ describe("refinement contract fixtures", () => {
       "envelope and folded seal",
     );
     expect(communicationFeatures("mail", [squareBubble])).toContain("envelope and folded seal");
-    expect(communicationFeatures("message-circle", [circle])).toContain("circular bubble and tail");
-    expect(communicationFeatures("message-square", [rectangle(100, -60, 860, 700)])).toContain(
+    expect(communicationFeatures("msg-circle", [circle])).toContain("circular bubble and tail");
+    expect(communicationFeatures("msg-square", [rectangle(100, -60, 860, 700)])).toContain(
       "square bubble and tail",
     );
-    expect(communicationFeatures("message-circle", [squareBubble])).toContain(
+    expect(communicationFeatures("msg-circle", [squareBubble])).toContain(
       "circular bubble and tail",
     );
     for (const [name, parts, continuous, other] of [
-      ["message-circle-dashed", dashedCircle, [circleBubble], dashedSquare],
-      ["message-square-dashed", dashedSquare, [squareBubble], dashedCircle],
+      ["msg-circle-dashed", dashedCircle, [circleBubble], dashedSquare],
+      ["msg-square-dashed", dashedSquare, [squareBubble], dashedCircle],
     ] as const) {
       expect(communicationFeatures(name, parts)).toEqual([]);
       expect(communicationFeatures(name, parts.slice(0, -2))).not.toEqual([]);
@@ -9050,10 +9070,8 @@ describe("refinement contract fixtures", () => {
       expect(communicationFeatures(name, [...continuous])).not.toEqual([]);
       expect(communicationFeatures(name, other)).not.toEqual([]);
     }
-    expect(communicationFeatures("message-square", [circleBubble])).toContain(
-      "square bubble and tail",
-    );
-    expect(communicationFeatures("message-square", envelope)).toContain("square bubble and tail");
+    expect(communicationFeatures("msg-square", [circleBubble])).toContain("square bubble and tail");
+    expect(communicationFeatures("msg-square", envelope)).toContain("square bubble and tail");
     expect(communicationFeatures("messages-square", [squareBubble])).toContain(
       "two tailed square bubbles",
     );
@@ -9851,7 +9869,7 @@ describe("refinement contract fixtures", () => {
     }
     for (const name of endpointNames) {
       const suffix = name.replace(/^arrows?-/u, ""),
-        marker = /^(up|down|left|right)-(from|to)-(line|dot)$/u.exec(suffix);
+        marker = /^(up|down|left|right)-(from|to)-(line|bar|dot)$/u.exec(suffix);
       if (!marker) {
         const keys = suffix.split("-"),
           both = keys.map((key) => rotate(arrow, key));
@@ -9862,7 +9880,7 @@ describe("refinement contract fixtures", () => {
       const key = marker[1]!,
         position = marker[2] === "from" ? -350 : 350;
       const terminal =
-        marker[3] === "line"
+        marker[3] !== "dot"
           ? [
               [-270, position - 35],
               [270, position - 35],
@@ -10730,9 +10748,35 @@ describe("refinement contract fixtures", () => {
 });
 
 describe("refinement source semantics", () => {
-  it("keeps the repaired small counters oriented on the font integer grid in every source state", async () => {
-    const reader = await load(".github/scripts/modules/icons/fonts/read-font-source.mjs"),
-      font = await reader.inspectFontSource({ fontsRoot: sourceTools.fontsRoot });
+  /**
+   * Read the six immutable production masters once for all semantic checks.
+   * @returns The catalog's complete source outlines.
+   */
+  async function readMasters() {
+    const reader = await load(".github/scripts/modules/icons/fonts/read-font-source.mjs");
+    return reader.inspectFontSource({ fontsRoot: sourceTools.fontsRoot });
+  }
+  let font: Awaited<ReturnType<typeof readMasters>>;
+  beforeAll(async () => {
+    font = await readMasters();
+  }, 120_000);
+
+  it("matches every public name to its glyph, codepoint and filename in all six masters", async () => {
+    const { ICON_NAMES } = await import("../../../src/values/icons.js");
+    const names = Object.keys(ICON_NAMES);
+    expect(font.glyphOrder).toEqual([".notdef", ...names.map((name) => "miaixz." + name)]);
+    expect(font.rawMasters).toHaveLength(6);
+    for (const [name, [codepoint]] of Object.entries(ICON_NAMES)) {
+      const key = "miaixz." + name;
+      for (const master of font.rawMasters) {
+        const glyph = master.get(key);
+        expect(glyph?.sourcePath, key).toMatch("/glyphs/" + key + ".glif");
+        expect(glyph.codepoints, key).toEqual([codepoint]);
+      }
+    }
+  }, 30_000);
+
+  it("keeps the repaired small counters oriented on the font integer grid in every source state", () => {
     for (const [name, holes] of [
       ["roller-coaster", [6]],
       ["square-scissors", [3, 5]],
@@ -10769,12 +10813,7 @@ describe("refinement source semantics", () => {
   }, 30_000);
 
   it("checks every closed TC01–TC13 semantic identity in all six masters", async () => {
-    const sourceTools = await load(".github/scripts/modules/icons/source.mjs"),
-      reader = await load(".github/scripts/modules/icons/fonts/read-font-source.mjs");
-    const source = await sourceTools.loadIconSource(),
-      font = await reader.inspectFontSource({
-        fontsRoot: sourceTools.fontsRoot,
-      });
+    const source = await sourceTools.loadIconSource();
     const selected = source.icons.filter((icon: { name: string }) =>
       activeSemanticNames.has(icon.name),
     );
@@ -10821,9 +10860,7 @@ describe("refinement source semantics", () => {
       }
     }
   }, 120_000);
-});
 
-describe("refinement contract fixtures", () => {
   it("rejects missing frames, false half-stars, identical hour directions and filled-in essential holes", () => {
     const rectangle = [
       [100, -60],
@@ -10843,25 +10880,16 @@ describe("refinement contract fixtures", () => {
     );
     expect(semanticFeatures("dice-6", [rectangle])).toContain("exact dice dot count");
   });
-});
 
-describe("refinement source semantics", () => {
   it("keeps the application's action and object glyphs compatible and within the unchanged design bounds", async () => {
-    const sourceTools = await load(".github/scripts/modules/icons/source.mjs"),
-      reader = await load(".github/scripts/modules/icons/fonts/read-font-source.mjs"),
-      interpolation = await load(".github/scripts/modules/icons/fonts/interpolate-icon-source.mjs"),
-      geometry = await load(".github/scripts/modules/icons/fonts/font-geometry.mjs"),
-      source = await sourceTools.loadIconSource(),
-      font = await reader.inspectFontSource({
-        fontsRoot: sourceTools.fontsRoot,
-      });
+    const source = await sourceTools.loadIconSource();
     const names = source.icons.map((icon: { name: string }) => icon.name);
     expect(new Set(names).size).toBe(names.length);
     for (const name of names) {
       const icon = source.icons.find((item: { name: string }) => item.name === name);
       expect(icon, name).toBeDefined();
       expect(() =>
-        interpolation.compatibleSourceContours({
+        interpolationTools.compatibleSourceContours({
           source: font,
           glyphName: "miaixz." + name,
         }),
@@ -10869,10 +10897,10 @@ describe("refinement source semantics", () => {
       for (const glyphs of font.rawMasters) {
         const glyphName = "miaixz." + name,
           glyph = glyphs.get(glyphName),
-          measurement = geometry.measureGlyph({ glyphName, glyphs });
+          measurement = geometryTools.measureGlyph({ glyphName, glyphs });
         expect(glyph.codepoints, name).toContain(icon.codepoint);
         expect(
-          geometry.validateGlyphGeometry({
+          geometryTools.validateGlyphGeometry({
             measurement,
             opticalClass: icon.opticalClass,
             design: source.design,
@@ -10881,7 +10909,7 @@ describe("refinement source semantics", () => {
         ).toEqual([]);
         const segments = new Set<string>();
         for (const contour of glyph.contours) {
-          for (const segment of geometry.contourSegments(contour)) {
+          for (const segment of geometryTools.contourSegments(contour)) {
             const points = segment.map((point: number[]) =>
                 point.map((value: number) => Math.round(value * 1000) / 1000),
               ),
@@ -10899,12 +10927,7 @@ describe("refinement source semantics", () => {
     }
   }, 120_000);
 
-  it("does not collapse unrelated semantic bodies back to the shared prototype", async () => {
-    const sourceTools = await load(".github/scripts/modules/icons/source.mjs"),
-      reader = await load(".github/scripts/modules/icons/fonts/read-font-source.mjs"),
-      font = await reader.inspectFontSource({
-        fontsRoot: sourceTools.fontsRoot,
-      });
+  it("does not collapse unrelated semantic bodies back to the shared prototype", () => {
     for (const glyphs of font.rawMasters) {
       const body = (name: string) => JSON.stringify(glyphs.get("miaixz." + name).contours);
       for (const [left, right] of [

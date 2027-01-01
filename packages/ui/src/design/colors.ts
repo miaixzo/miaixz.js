@@ -48,12 +48,3 @@ export type {
   MiaixzThemeColorToken,
   MiaixzThemeOverrides,
 };
-
-/**
- * Maps every SDK color token to its public CSS custom property.
- *
- * @public
- */
-export const miaixzThemeColorProperties = Object.freeze(
-  Object.fromEntries(miaixzThemeColorTokens.map((token) => [token, `--miaixz-color-${token}`])),
-) as Readonly<Record<MiaixzThemeColorToken, `--miaixz-color-${MiaixzThemeColorToken}`>>;

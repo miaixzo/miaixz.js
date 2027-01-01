@@ -24,6 +24,7 @@
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { hasOnlyKeys, isPlainRecord } from "../../../src/shared/object.js";
 import { MiaixzSdkError } from "../../../src/errors/errors.js";
 import {
   bridgeError,
@@ -32,8 +33,6 @@ import {
   deserializeError,
   getCapabilities,
   getRuntimeWindow,
-  hasOnlyKeys,
-  isPlainRecord,
   parseEnvelope,
   parseEventType,
   parseMessageCatalog,
@@ -127,6 +126,7 @@ describe("postMessage protocol primitives", () => {
   it("accepts only plain records and exact registered fields", () => {
     expect(isPlainRecord({ value: 1 })).toBe(true);
     expect(isPlainRecord(Object.create(null))).toBe(true);
+    expect(isPlainRecord(Object.create({ inherited: true }))).toBe(false);
     for (const value of [null, [], new Date(), "record"]) expect(isPlainRecord(value)).toBe(false);
     expect(hasOnlyKeys({ a: 1 }, new Set(["a", "b"]))).toBe(true);
     expect(hasOnlyKeys({ c: 1 }, new Set(["a", "b"]))).toBe(false);
@@ -171,11 +171,30 @@ describe("postMessage protocol primitives", () => {
     expect(() => getRuntimeWindow()).toThrowError(
       expect.objectContaining({ code: "BRIDGE_CAPABILITY_UNAVAILABLE" }),
     );
-    expect(createMessageId()).toMatch(/^[0-9a-f-]{36}$/iu);
+    expect(createMessageId()).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu,
+    );
     vi.stubGlobal("crypto", {});
     expect(() => createMessageId()).toThrowError(
       expect.objectContaining({ code: "BRIDGE_CRYPTO_UNAVAILABLE" }),
     );
+  });
+
+  it("accepts the published 0.8.6 handshake and rejects IDs outside its UUID contract", () => {
+    const request = {
+      channel: "miaixz.bridge",
+      protocolVersion: "0.8.6",
+      moduleId: "module-one",
+      method: "bridge.handshake",
+      kind: "request",
+      messageId,
+      payload: { moduleId: "module-one", moduleVersion: "1.2.3", protocolVersion: "0.8.6" },
+    };
+    expect(parseEnvelope(request)).toEqual(request);
+    expect(parseEnvelope({ ...request, messageId: messageId.toUpperCase() })).toBeDefined();
+    for (const id of ["123e4567e89b42d3a4564266", messageId.replace("-a456-", "-0456-"), 1]) {
+      expect(parseEnvelope({ ...request, messageId: id })).toBeUndefined();
+    }
   });
 
   it("creates, validates, freezes, and rejects complete envelopes", () => {

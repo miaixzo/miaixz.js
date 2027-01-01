@@ -22,7 +22,7 @@
  * Normalizes request options and resolves request identifiers, context headers, and credentials.
  */
 
-import { miaixzDefaultRequestTimeoutMs, miaixzHeaders } from "./constants.js";
+import { miaixzHeaders } from "./constants.js";
 import { MiaixzApiError, MiaixzSdkError } from "../../errors/errors.js";
 import type { MiaixzEnvironment } from "../../runtime/config/config.types.js";
 import { normalizeMiaixzApiEndpoint } from "./endpoint.js";

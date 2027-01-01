@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
+ ~                                                                           ~
+ ~ Copyright (c) 2015-2026 miaixz.org and other contributors.                ~
+ ~                                                                           ~
+ ~ Licensed under the Apache License, Version 2.0 (the "License");           ~
+ ~ you may not use this file except in compliance with the License.          ~
+ ~ You may obtain a copy of the License at                                   ~
+ ~                                                                           ~
+ ~      https://www.apache.org/licenses/LICENSE-2.0                          ~
+ ~                                                                           ~
+ ~ Unless required by applicable law or agreed to in writing, software       ~
+ ~ distributed under the License is distributed on an "AS IS" BASIS,         ~
+ ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  ~
+ ~ See the License for the specific language governing permissions and       ~
+ ~ limitations under the License.                                            ~
+ ~                                                                           ~
+ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
+-->
+<glyph name="miaixz.peeler" format="2">
+  <advance width="960"/>
+  <unicode hex="F1436"/>
+  <outline>
+    <contour>
+      <point x="194" y="695" type="line"/>
+      <point x="147" y="695"/>
+      <point x="147" y="648" type="qcurve"/>
+      <point x="147" y="410" type="line"/>
+      <point x="147" y="363"/>
+      <point x="194" y="363" type="qcurve"/>
+      <point x="766" y="363" type="line"/>
+      <point x="813" y="363"/>
+      <point x="813" y="410" type="qcurve"/>
+      <point x="813" y="648" type="line"/>
+      <point x="813" y="695"/>
+      <point x="766" y="695" type="qcurve"/>
+    </contour>
+    <contour>
+      <point x="725" y="615" type="line"/>
+      <point x="733" y="615"/>
+      <point x="733" y="606" type="qcurve"/>
+      <point x="733" y="452" type="line"/>
+      <point x="733" y="443"/>
+      <point x="725" y="443" type="qcurve"/>
+      <point x="235" y="443" type="line"/>
+      <point x="227" y="443"/>
+      <point x="227" y="452" type="qcurve"/>
+      <point x="227" y="606" type="line"/>
+      <point x="227" y="615"/>
+      <point x="235" y="615" type="qcurve"/>
+    </contour>
+    <contour>
+      <point x="483" y="396" type="qcurve"/>
+      <point x="566" y="-23" type="line"/>
+      <point x="574" y="-62"/>
+      <point x="613" y="-55" type="qcurve"/>
+      <point x="653" y="-47"/>
+      <point x="645" y="-8" type="qcurve"/>
+      <point x="561" y="411" type="line"/>
+      <point x="553" y="450"/>
+      <point x="514" y="443" type="qcurve"/>
+      <point x="475" y="435"/>
+    </contour>
+    <contour>
+      <point x="174" y="198" type="qcurve"/>
+      <point x="677" y="30" type="line"/>
+      <point x="715" y="18"/>
+      <point x="727" y="56" type="qcurve"/>
+      <point x="740" y="94"/>
+      <point x="702" y="106" type="qcurve"/>
+      <point x="200" y="274" type="line"/>
+      <point x="162" y="286"/>
+      <point x="149" y="249" type="qcurve"/>
+      <point x="136" y="211"/>
+    </contour>
+    <contour>
+      <point x="271" y="531" type="qcurve"/>
+      <point x="522" y="531" type="line"/>
+      <point x="562" y="531"/>
+      <point x="562" y="571" type="qcurve"/>
+      <point x="562" y="611"/>
+      <point x="522" y="611" type="qcurve"/>
+      <point x="271" y="611" type="line"/>
+      <point x="231" y="611"/>
+      <point x="231" y="571" type="qcurve"/>
+      <point x="231" y="531"/>
+    </contour>
+  </outline>
+</glyph>

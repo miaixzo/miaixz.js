@@ -45,17 +45,22 @@ generateProjectVersions(true, repository.root);
  *
  * @param directory - Workspace source directory to inspect recursively.
  * @param packageName - Workspace package identity.
+ * @param moduleManifestPath - The SDK file that declares its independent module protocol.
  */
-function checkSourceVersions(directory, packageName) {
+function checkSourceVersions(directory, packageName, moduleManifestPath) {
   for (const entry of readdirSync(directory, { withFileTypes: true })) {
     const path = resolve(directory, entry.name);
     if (entry.isDirectory()) {
-      checkSourceVersions(path, packageName);
+      checkSourceVersions(path, packageName, moduleManifestPath);
       continue;
     }
     if (entry.name === "version.ts" || !/\.(?:tsx?|json)$/u.test(entry.name)) continue;
     const source = readFileSync(path, "utf8");
     const repositoryPath = path.replaceAll("\\", "/");
+    const projectVersionSource =
+      path === moduleManifestPath
+        ? source.replace(/^export const MIAIXZ_MODULE_PROTOCOL_VERSION = "\d+\.\d+\.\d+";$/mu, "")
+        : source;
     const removedMetadataVersion =
       (packageName === "@miaixz/ui" && repositoryPath.includes("/theme/")) ||
       (packageName === "@miaixz/sdk" && repositoryPath.endsWith("/i18n/locale-catalog.ts"));
@@ -75,7 +80,7 @@ function checkSourceVersions(directory, packageName) {
     } else if (
       /\b(?:schemaVersion|layoutVersion|protocolVersion)\s*:\s*(?:\d+|["']\d)/u.test(source) ||
       /\b(?:MIAIXZ_MODULE_PROTOCOL_VERSION|WORKER_PROTOCOL_VERSION|CONTEXT_SCHEMA_VERSION|miaixzAppearanceSchemaVersion)\s*=\s*(?:\d+|["']\d)/u.test(
-        source,
+        projectVersionSource,
       ) ||
       ((path.includes("/theme/") || path.endsWith("/locale-catalog.ts")) &&
         /\bversion\s*:\s*["']\d/u.test(source))
@@ -85,7 +90,12 @@ function checkSourceVersions(directory, packageName) {
   }
 }
 for (const { name, rootPath } of repository.workspaces) {
-  checkSourceVersions(resolve(rootPath, "src"), name);
+  const sourceRoot = resolve(rootPath, "src");
+  const moduleManifestPath =
+    name === "@miaixz/sdk"
+      ? resolve(sourceRoot, "runtime/contracts/module-manifest.ts")
+      : undefined;
+  checkSourceVersions(sourceRoot, name, moduleManifestPath);
 }
 for (const path of [
   resolve(repository.root, ".github/scripts/modules/ui/codegen/generate-theme-presets.mjs"),

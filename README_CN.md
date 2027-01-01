@@ -146,8 +146,7 @@ export function PreviewExample() {
 │   ├── ui/             @miaixz/ui 源码及包配置
 │   └── view/           @miaixz/view 源码及包配置
 ├── examples/           Next.js 指南应用
-│   ├── src/module/     UI、Icons、SDK 和 View 指南模块
-│   └── miaixz.org/     独立公共网站示例
+│   └── src/module/     UI、Icons、SDK 和 View 指南模块
 ├── VERSION             唯一权威共享发布版本
 └── package.json        私有 npm workspace 根配置
 ```
@@ -207,30 +206,35 @@ npm run version:set -- 1.2.3
 
 脚本会同步：
 
-- `VERSION`；
-- 根 Workspace 版本；
-- 每个 Workspace Manifest 的版本；
-- 内部开发、运行时和可选依赖的精确版本；
-- 内部 peer dependency 的兼容范围及其开发依赖；
-- 从根版本生成的浏览器安全 SDK、UI 和 View `VERSION` 导出；
-- 通过这些导出使用的协议、Schema、主题、语言和持久化版本。
+- `VERSION`
+- 根 Workspace 版本
+- 每个 Workspace Manifest 的版本
+- 内部开发、运行时和可选依赖的精确版本
+- 内部 peer dependency 的兼容范围及其开发依赖
+- 四个公开包中可供浏览器使用的 `VERSION` 导出
+- 随发布版本更新的 Schema、主题、语言和持久化格式
 
-项目自有运行时版本必须引用 `VERSION`，不能另建数字或语义化版本常量。静态配置 JSON 不保存独立版本，生成的运行时描述符会注入 `VERSION`。`npm run version:check` 会拒绝过期的生成常量。旧持久化版本标识只存在于兼容读取边界；依赖版本和标准文件格式标识继续使用各自真实外部值。
+四个公开包使用同一发布版本。生成的运行时描述符使用 `VERSION`。静态 JSON 配置不单独维护版本号，由生成器在构建时注入。依赖和标准文件格式沿用各自的版本。运行 `npm run version:check` 检查过期常量。模块协议独立管理，使用 `@miaixz/sdk/contracts` 导出的 `MIAIXZ_MODULE_PROTOCOL_VERSION`。
 
-所有公开包必须始终使用完全相同的发布版本。
+### 从 0.8.6 升级到 0.8.8 与回退
+
+- **升级前**，保留旧版依赖锁文件和可部署产物，按应用和租户备份需要恢复的外观偏好。将每个应用使用的 Miaixz 包一起升级。重新构建并一同部署配套的 JavaScript、样式、字体和 Worker。
+- **分批部署时**，两个版本的 Host 与 Child 均可使用协议 `0.8.6` 的 postMessage Bridge。确保 Manifest 允许实际宿主版本，并配置精确来源。SDK 事件总线忽略其他版本的广播，依赖跨标签页同步前请刷新旧页面。HTTP 请求和事件 ID 改用 24 位小写 ObjectId，请核对下游 UUID 校验逻辑。Bridge 标识仍为 UUID。
+- **升级后**，SDK 读取有效的 0.8.6 外观记录时会将其写回为新版格式。检查使用 `getFormatParityRecords()` 的预览筛选逻辑。基线仍有 274 个扩展名，其中 155 项因缺少就绪的内置预览驱动，从 R2 更正为 R1。自定义格式请查询注册表。
+- **回退时**，恢复旧版构建及配套资源，或使用旧版源码和锁文件重新构建。先关闭运行新版的页面，再按原应用和租户恢复备份偏好。SDK 0.8.6 忽略更新版本的记录，缺少可读记录时使用默认值。回退后复查登录、外观、消息收发和文件预览。
 
 ## 发布流程
 
 发布由不带前缀的语义化版本 Git 标签触发。例如版本 `1.2.3` 使用标签 `1.2.3`，不能使用 `v1.2.3`。
 
-标准发布顺序：
+推送标签后，发布工作流会立即查找标签所指提交的成功构建。为避免构建尚未结束就触发发布，请按以下顺序操作。
 
 1. 在 `dev` 完成并校验修改。
 2. 使用明确的合并提交将 `dev` 合并到 `main`。
-3. 在该合并提交上创建准确的版本标签。
-4. 推送 `main` 和标签。
-5. GitHub Actions 构建并校验所有 Workspace。
-6. 工作流以同一版本发布全部公开 Workspace。
+3. 仅推送 `main`，记录合并提交的完整 SHA，暂不推送标签。
+4. 等待本次 `main` 推送触发的 [Build Project](.github/workflows/build-project.yml) 在该 SHA 上成功完成，确认该次构建的 `packages-<SHA>` 归档仍然可用。
+5. 读取该提交中的 [VERSION](VERSION)，以其内容为标签名，在同一提交上创建并推送标签。
+6. [发布工作流](.github/workflows/npm-registry.yml) 从该次构建下载已验证的包，按 `SHA256SUMS` 校验后，以同一版本发布全部公开 Workspace。
 7. 工作流等待所有包版本在 npm Registry 中可见。
 8. npm 发布成功后，工作流创建对应 GitHub Release，并根据上一个标签之后的提交及合并 PR 生成 Release Notes。
 

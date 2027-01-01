@@ -41,8 +41,6 @@ import {
   parseOfficeTheme,
   resolveOfficeColor,
 } from "../../src/codecs/office/theme-codec.js";
-import { emailDriver } from "../../src/codecs/text/email-codec.js";
-import { textDriver } from "../../src/codecs/text/legacy-codec.js";
 import {
   elementsByLocalName,
   firstElementByLocalName,
@@ -64,14 +62,9 @@ const encoder = new TextEncoder();
  *
  * @param bytes - Complete source bytes.
  * @param extension - Optional format extension supplied to the driver.
- * @param budgetCharacters - Optional text character limit.
  * @returns Bounded driver context.
  */
-function context(
-  bytes: Uint8Array,
-  extension?: string,
-  budgetCharacters = defaultResourceBudget.maxTextCharacters,
-): DriverContext {
+function context(bytes: Uint8Array, extension?: string): DriverContext {
   return {
     resource: {
       id: "codec-edge-fixture",
@@ -116,7 +109,7 @@ function context(
       evidence: [],
       conflicts: [],
     },
-    budget: { ...defaultResourceBudget, maxTextCharacters: budgetCharacters },
+    budget: defaultResourceBudget,
     signal: new AbortController().signal,
     /**
      * Accepts parser progress without side effects.
@@ -220,49 +213,7 @@ describe("primitive codecs", () => {
   });
 });
 
-describe("text, email, and WebAssembly codecs", () => {
-  it("opens text with BOM, line counting, language, empty content, and limits", async () => {
-    const text = await textDriver.open(context(encoder.encode("\uFEFFone\r\ntwo\nthree"), "txt"));
-    expect(text).toMatchObject({
-      status: "complete",
-      model: { content: "one\r\ntwo\nthree", lineCount: 3, language: "txt" },
-    });
-    const empty = await textDriver.open(context(new Uint8Array()));
-    expect(empty).toMatchObject({ status: "complete", model: { lineCount: 0 } });
-    const limited = await textDriver.open(context(encoder.encode("long"), "txt", 2));
-    expect(limited).toMatchObject({
-      status: "rejected",
-      error: { code: "RESOURCE_LIMIT_EXCEEDED" },
-    });
-  });
-
-  it("opens inert EML and MBOX content while rejecting MSG", async () => {
-    const eml = await emailDriver.open(
-      context(encoder.encode("Subject: Example\r\n X\r\nFrom: sender\r\n\r\n<p>Hello</p>"), "eml"),
-    );
-    expect(eml).toMatchObject({
-      status: "complete",
-      model: { sections: [{ title: "Example X", text: "Hello" }] },
-    });
-    const mbox = await emailDriver.open(
-      context(
-        encoder.encode(
-          "From sender@example.test\nSubject: First\n\nOne\nFrom other@example.test\n\nTwo",
-        ),
-        "mbox",
-      ),
-    );
-    expect(mbox.status === "complete" ? mbox.model.sections : []).toHaveLength(2);
-    expect(mbox).toMatchObject({
-      status: "complete",
-      model: { sections: [{ title: "First" }, { title: "Message 2" }] },
-    });
-    const headerOnly = await emailDriver.open(context(encoder.encode("Subject: Header"), "eml"));
-    expect(headerOnly).toMatchObject({ status: "complete", model: { sections: [{ text: "" }] } });
-    const msg = await emailDriver.open(context(new Uint8Array(), "msg"));
-    expect(msg).toMatchObject({ status: "rejected", error: { code: "FORMAT_UNSUPPORTED" } });
-  });
-
+describe("WebAssembly codec", () => {
   it("inspects valid modules and rejects malformed section encodings", async () => {
     const header = [0, 0x61, 0x73, 0x6d, 1, 0, 0, 0];
     const valid = await wasmDriver.open(context(new Uint8Array([...header, 1, 1, 0]), "wasm"));
